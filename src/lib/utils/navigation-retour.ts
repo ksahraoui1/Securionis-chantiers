@@ -27,6 +27,8 @@ const REGLES: Array<[RegExp, string]> = [
   // Un chantier, les archives et le formulaire de création remontent à la liste.
   [/^\/chantiers\/[^/]+$/, "/chantiers"],
   [/^\/chantiers$/, RACINE],
+  // Facturation : revue d'une facture, clients et paramètres remontent à la liste.
+  [/^\/admin\/facturation\/[^/]+$/, "/admin/facturation"],
   [/^\/admin\/[^/]+$/, "/admin"],
   [/^\/admin$/, RACINE],
   [/^\/dashboard\/[^/]+$/, RACINE],
@@ -40,6 +42,7 @@ const LIBELLES: Array<[RegExp, string]> = [
   [/^\/chantiers\/[^/]+\/visites\/[^/]+$/, "Retour à la visite"],
   [/^\/chantiers\/[^/]+$/, "Retour au chantier"],
   [/^\/chantiers$/, "Retour aux chantiers"],
+  [/^\/admin\/facturation$/, "Retour à la facturation"],
   [/^\/admin$/, "Retour à l'administration"],
   [/^\/dashboard$/, "Retour au tableau de bord"],
 ];

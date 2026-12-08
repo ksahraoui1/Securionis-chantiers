@@ -64,3 +64,13 @@ export function getResendFromEmail(): string {
 export function getAnthropicApiKey(): string {
   return requireServer("ANTHROPIC_API_KEY", process.env.ANTHROPIC_API_KEY);
 }
+
+/**
+ * Secret de la tâche mensuelle de facturation (minuterie du serveur). Absent,
+ * la route refuse tout appel : la génération automatique est alors inactive.
+ */
+export function getFacturationCronSecret(): string | null {
+  requireServer("FACTURATION_CRON_SECRET", "present");
+  const valeur = process.env.FACTURATION_CRON_SECRET;
+  return valeur && valeur.length >= 32 ? valeur : null;
+}

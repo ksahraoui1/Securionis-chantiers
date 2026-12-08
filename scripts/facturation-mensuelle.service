@@ -1,0 +1,8 @@
+[Unit]
+Description=Generation mensuelle des brouillons de factures
+Documentation=https://github.com/ksahraoui1/Securionis-chantiers
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/facturation-mensuelle.sh

@@ -6,7 +6,13 @@ const nextConfig: NextConfig = {
   // autonome avec les seuls modules importés, au lieu d'embarquer le code
   // source et tout `node_modules` dans l'image livrée.
   output: "standalone",
-  serverExternalPackages: ["@react-pdf/renderer"],
+  // La page QR-facture est dessinée par swissqrbill sur PDFKit, qui lit ses
+  // polices standard et son profil ICC à l'exécution : ces fichiers doivent
+  // suivre dans l'image `standalone`.
+  serverExternalPackages: ["@react-pdf/renderer", "pdfkit", "swissqrbill", "exceljs"],
+  outputFileTracingIncludes: {
+    "/api/factures/**": ["./node_modules/pdfkit/js/data/**", "./node_modules/pdfkit/js/standard-fonts/**"],
+  },
   poweredByHeader: false,
   async headers() {
     return [

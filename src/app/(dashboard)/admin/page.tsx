@@ -1,7 +1,7 @@
 import { PhotosExportButton } from "@/components/admin/photos-export-button";
 import { RapportsExportButton } from "@/components/admin/rapports-export-button";
 import Link from "next/link";
-import { Users, FileText, Building2, CheckSquare, Images, File } from "lucide-react";
+import { Users, FileText, Building2, CheckSquare, Images, File, Receipt } from "lucide-react";
 
 export default function AdminPage() {
   return (
@@ -15,6 +15,23 @@ export default function AdminPage() {
 
       {/* Grille des options admin */}
       <div className="grid gap-6 md:grid-cols-2">
+        {/* Facturation */}
+        <Link href="/admin/facturation">
+          <div className="group rounded-lg border border-gray-200 p-6 hover:border-teal-500 hover:shadow-lg transition-all">
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg bg-teal-100 p-3">
+                <Receipt className="h-6 w-6 text-teal-600" />
+              </div>
+              <div>
+                <h2 className="font-semibold text-gray-900">Facturation</h2>
+                <p className="text-sm text-gray-600">
+                  Factures mensuelles, clients et paramètres
+                </p>
+              </div>
+            </div>
+          </div>
+        </Link>
+
         {/* Utilisateurs */}
         <Link href="/admin/utilisateurs">
           <div className="group rounded-lg border border-gray-200 p-6 hover:border-blue-500 hover:shadow-lg transition-all">
