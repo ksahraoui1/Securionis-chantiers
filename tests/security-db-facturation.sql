@@ -3,6 +3,7 @@
 \set ON_ERROR_STOP on
 \connect securionis_tenant_test
 \ir ../supabase/migrations/069_facturation_mensuelle.sql
+\ir ../supabase/migrations/070_facturation_date_debut.sql
 
 create function fact_code(requete text, attendu text) returns void language plpgsql as $$ begin
   begin execute requete; exception when others then

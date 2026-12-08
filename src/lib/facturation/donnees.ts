@@ -26,7 +26,7 @@ export const PARAMETRES_VIDES: Omit<ParametresFacturation, "entreprise_id"> = {
   emetteur_nom: "", sous_titre: "", rue: "", npa: "", localite: "", email: "", telephone: "", mobile: "",
   banque: "", titulaire_compte: "", bic: "", iban: "", creancier_nom: "", creancier_rue: "", creancier_npa: "",
   creancier_localite: "", signataire: "", assujetti_tva: false, prefixe_numero: "RE-", prochain_numero: 1,
-  date_facture_mode: "dernier_jour_mois", tardives_mode: "reporter", generation_auto: true, email_notification: "",
+  date_facture_mode: "dernier_jour_mois", tardives_mode: "reporter", facturer_depuis: null, generation_auto: true, email_notification: "",
 };
 
 const nombre = (v: unknown) => (v == null ? null : Number(v));

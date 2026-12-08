@@ -215,3 +215,19 @@ test('Montants : arrondi au centime sans erreur de flottant', () => {
   assert.equal(S.montantLigne(0.1, 0.2), 0.02);
   assert.equal(F.formatMontant(0.1 + 0.2), '0.30');
 });
+
+test('Date de début : l\'historique facturé hors application n\'est jamais repris', () => {
+  const entree = entreeA();
+  entree.periode = '2026-12-01';
+  entree.visites.push({ id: 'dec-1', chantier_id: 'd1', date_visite: '2026-12-04' });
+  const sans = S.construireBrouillon(entree);
+  assert.equal(sans.sources.length, 20, 'sans date de début, novembre revient en tardive');
+  entree.parametres = { ...entree.parametres, facturer_depuis: '2026-12-01' };
+  const avec = S.construireBrouillon(entree);
+  assert.equal(avec.sources.length, 1);
+  assert.equal(avec.total, 100);
+  assert.ok(avec.sources.every((x) => !x.tardive));
+  entree.visites = entree.visites.filter((v) => v.id !== 'dec-1');
+  assert.equal(S.construireBrouillon(entree), null, 'rien après la date de début : aucune facture');
+});
+

@@ -148,17 +148,19 @@ export interface EntreeGeneration {
 /**
  * Brouillon d'un client pour un mois, ou `null` s'il n'y a rien à facturer
  * (jamais de facture à 0.00). Les prestations antérieures au mois non encore
- * facturées sont reprises (« tardives ») ; celles postérieures sont ignorées.
+ * facturées sont reprises (« tardives ») ; celles postérieures sont ignorées,
+ * comme celles antérieures à `facturer_depuis` (facturées hors application).
  */
 export function construireBrouillon(entree: EntreeGeneration): Brouillon | null {
   const { client, periode, parametres } = entree;
   if (!client.actif) return null;
   const fin = finDePeriode(periode);
   const dossiers = new Map(entree.chantiers.filter((c) => c.client_id === client.id).map((c) => [c.id, c]));
+  const debut = parametres.facturer_depuis ?? "";
 
   const sources: SourceBrouillon[] = [];
   for (const visite of entree.visites) {
-    if (!dossiers.has(visite.chantier_id) || visite.date_visite > fin) continue;
+    if (!dossiers.has(visite.chantier_id) || visite.date_visite > fin || visite.date_visite < debut) continue;
     sources.push({
       visite_id: visite.id, prestation_id: null, chantier_id: visite.chantier_id,
       date_source: visite.date_visite,
@@ -167,7 +169,7 @@ export function construireBrouillon(entree: EntreeGeneration): Brouillon | null 
     });
   }
   for (const prestation of entree.prestations) {
-    if (prestation.client_id !== client.id || prestation.date_prestation > fin) continue;
+    if (prestation.client_id !== client.id || prestation.date_prestation > fin || prestation.date_prestation < debut) continue;
     sources.push({
       visite_id: null, prestation_id: prestation.id, chantier_id: prestation.chantier_id,
       date_source: prestation.date_prestation,
