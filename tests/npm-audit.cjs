@@ -14,10 +14,19 @@
 
 const { execFileSync } = require("node:child_process");
 
-// Aucune exemption en cours. La dernière, braces (GHSA-vfj7-8cjw-p6xm, lint
-// seulement), a été retirée le 26 octobre 2026 : l'avis n'est plus rapporté
-// depuis la montée d'eslint-config-next en 16.4.3.
-const EXEMPTIONS = {};
+// Exemptions accordées par le propriétaire le 8 décembre 2026. Les quatre avis
+// portent sur des motifs glob (`ignore`, `escape()`, accolades) : dans ce
+// projet ils ne sont écrits que par des dépendances — le plugin de build Sentry
+// et l'archivage ZIP d'exceljs —, jamais à partir d'une saisie. La correction
+// exige @sentry/nextjs 11 et une version d'exceljs qui n'existe pas encore : à
+// retirer dès que l'un ou l'autre les fait disparaître. (La précédente
+// exemption, braces, a été retirée le 26 octobre 2026.)
+const EXEMPTIONS = {
+  "GHSA-qxr8-q827-836c": "glob : limite d'accolades des motifs `ignore` — motifs fixes des dépendances",
+  "GHSA-c6wh-w8c3-cv3g": "glob : `ignore` absolu avec accolades dans le chemin — motifs fixes, chemins sans accolades",
+  "GHSA-g3hv-75wg-m249": "minimatch : amplification de motifs — aucun motif issu d'une saisie",
+  "GHSA-c859-jr93-m5j4": "minimatch : escape() — jamais appelé par l'application",
+};
 
 const NIVEAUX = { info: 0, low: 1, moderate: 2, high: 3, critical: 4 };
 
