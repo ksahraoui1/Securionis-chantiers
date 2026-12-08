@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   // La page QR-facture est dessinée par swissqrbill sur PDFKit, qui lit ses
   // polices standard et son profil ICC à l'exécution : ces fichiers doivent
   // suivre dans l'image `standalone`.
-  serverExternalPackages: ["@react-pdf/renderer", "pdfkit", "swissqrbill"],
+  serverExternalPackages: ["@react-pdf/renderer", "pdfkit", "swissqrbill", "exceljs"],
   outputFileTracingIncludes: {
     "/api/factures/**": ["./node_modules/pdfkit/js/data/**", "./node_modules/pdfkit/js/standard-fonts/**"],
   },
