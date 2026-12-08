@@ -50,11 +50,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const revision = Number(request.nextUrl.searchParams.get("revision"));
-  if (!UUID.test(id) || !Number.isInteger(revision)) return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
   const supabase = await createClient();
   const acces = await exigerAdministrateur(supabase);
   if (acces.response) return acces.response;
+  const revision = Number(request.nextUrl.searchParams.get("revision") ?? "x");
+  if (!UUID.test(id) || !Number.isInteger(revision)) return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
   const { error } = await supabase.rpc("supprimer_brouillon_facture", { p_facture: id, p_revision: revision });
   if (error) return reponseErreurSql(error);
   return NextResponse.json({ supprimee: true });

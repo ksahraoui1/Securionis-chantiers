@@ -98,6 +98,11 @@ jobs:
             PGPASSWORD: security-test-only
           run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/security-db-preuves.sql
 
+        - name: Monthly invoicing, numbering and immutability
+          env:
+            PGPASSWORD: security-test-only
+          run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/security-db-facturation.sql
+
         - name: Type-check
           run: npx tsc --noEmit
 
