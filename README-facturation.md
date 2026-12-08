@@ -25,7 +25,10 @@ par entreprise.
 1. **Paramètres** : renseigner l'émetteur, la banque, l'IBAN (IBAN suisse
    classique, pas un QR-IBAN), le créancier de la QR-facture, et le **prochain
    numéro** (par exemple 61 si la dernière facture papier était RE-00060).
-   Aucune de ces données n'est écrite dans le code.
+   Aucune de ces données n'est écrite dans le code. Régler aussi **« Facturer
+   les prestations à partir du »** sur le premier jour non encore facturé sur
+   papier : sans cette date, la première génération reprendrait tout
+   l'historique comme prestations tardives.
 2. **Clients** : créer chaque client facturé (nom, case postale, adresse, mode
    *forfait par visite* ou *horaire*, tarif), puis rattacher ses dossiers. Un
    dossier peut avoir son propre tarif et son propre libellé.
@@ -46,6 +49,8 @@ par entreprise.
   dans l'écran des clients.
 - Seules les visites **terminées** comptent, et une visite ne figure jamais sur
   deux factures (unicité en base).
+- **Avant la date de début** (paramètre) : jamais facturé, c'est l'historique
+  facturé hors de l'application.
 - **Prestation tardive** (d'un mois déjà facturé) : reportée sur la facture
   suivante, et signalée dans le brouillon si le paramètre le demande.
 - Un dossier qui a des visites mais **aucun client** n'est pas facturé : il est

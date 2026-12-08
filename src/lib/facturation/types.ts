@@ -48,6 +48,11 @@ export interface PrestationFacturable {
 export interface ParametresGeneration {
   date_facture_mode: "dernier_jour_mois" | "date_generation";
   tardives_mode: "reporter" | "signaler";
+  /**
+   * Première date facturable (`AAAA-MM-JJ`), ou `null`. Ce qui précède a été
+   * facturé hors de l'application et n'est jamais repris, même en tardive.
+   */
+  facturer_depuis?: string | null;
 }
 
 /** Une prestation (visite ou prestation libre) rattachée au brouillon. */
