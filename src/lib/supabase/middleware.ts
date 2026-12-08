@@ -40,7 +40,11 @@ export async function updateSession(request: NextRequest) {
   // directement avec la clé publique (piège n° 51).
   const publicPaths = ["/login", "/forgot-password", "/reset-password", "/auth"];
   const pathname = request.nextUrl.pathname;
-  const isPublic = publicPaths.some((p) => pathname === p || pathname.startsWith(p + "/"));
+  // Appelée par la minuterie du serveur, sans session : authentifiée par un
+  // secret dans la route elle-même. Correspondance exacte, jamais par préfixe.
+  const routesMachine = ["/api/facturation/tache-mensuelle"];
+  const isPublic = routesMachine.includes(pathname)
+    || publicPaths.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   if (!user && !isPublic) {
     if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
