@@ -61,7 +61,16 @@ export default function ParametresFacturationPage() {
       }
       const { data, error } = await sb.from("facturation_parametres").select("*").eq("entreprise_id", profil.entreprise_id).maybeSingle();
       if (error) setMessage({ ok: false, texte: `Paramètres illisibles : ${error.message}` });
-      const valeurs = { ...PARAMETRES_VIDES, ...(data ?? {}), entreprise_id: profil.entreprise_id } as ParametresFacturation;
+      // Premier réglage : l'historique antérieur au mois courant a été facturé
+      // hors de l'application. Sans date, la première génération le reprendrait
+      // en entier comme prestations tardives.
+      const maintenant = new Date();
+      const debutDuMois = `${maintenant.getFullYear()}-${String(maintenant.getMonth() + 1).padStart(2, "0")}-01`;
+      const valeurs = {
+        ...PARAMETRES_VIDES,
+        ...(data ?? { facturer_depuis: debutDuMois }),
+        entreprise_id: profil.entreprise_id,
+      } as ParametresFacturation;
       setForm(valeurs);
       setNumeroMin(valeurs.prochain_numero);
     }
@@ -142,7 +151,7 @@ export default function ParametresFacturationPage() {
           <label className="text-sm">
             <span className="block text-gray-700">Facturer les prestations à partir du</span>
             <input type="date" value={form.facturer_depuis ?? ""} onChange={(e) => modifier("facturer_depuis", e.target.value || null)} className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-300 px-3" />
-            <span className="mt-1 block text-xs text-gray-500">Ce qui précède a été facturé hors de l&apos;application et ne sera jamais repris. Vide : tout l&apos;historique non facturé est repris.</span>
+            <span className="mt-1 block text-xs text-gray-500">Ce qui précède a été facturé hors de l&apos;application et ne sera jamais repris. Proposé au premier jour du mois lors du premier réglage. Vide : tout l&apos;historique non facturé est repris.</span>
           </label>
           <label className="text-sm">
             <span className="block text-gray-700">Prestations d&apos;un mois déjà facturé</span>
