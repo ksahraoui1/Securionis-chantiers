@@ -83,3 +83,19 @@ test('QR-facture : données conformes, IBAN invalide refusé par la bibliothèqu
   assert.deepEqual(Q.separerRue('Case postale 16'), { address: 'Case postale', buildingNumber: '16' });
   assert.deepEqual(Q.separerRue('Rue de la Cure'), { address: 'Rue de la Cure' });
 });
+
+test('Duplicata : titre et filigrane marqués, page QR seulement si la facture reste à payer', async () => {
+  const b = brouillonA();
+  const base = {
+    numero: 'RE-00060', provisoire: false, date_facture: b.date_facture, montant_total: b.total,
+    emetteur, client: villeneuve, lignes: b.lignes,
+  };
+  const aPayer = await rendre('duplicata-emise.pdf', { ...base, duplicata: { imprime_le: '2026-12-09' } });
+  assert.equal(aPayer.getPageCount(), 3);
+  assert.equal(aPayer.getTitle(), 'Duplicata facture RE-00060');
+  const papier = await rendre('duplicata-papier.pdf', {
+    ...base, numero: 'RE-00045', duplicata: { imprime_le: '2026-12-09', mention: 'Reconstitué depuis les prestations enregistrées.' }, sans_qr: true,
+  });
+  assert.equal(papier.getPageCount(), 2);
+  assert.equal(papier.getTitle(), 'Duplicata facture RE-00045');
+});

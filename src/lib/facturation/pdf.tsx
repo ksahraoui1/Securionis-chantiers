@@ -33,12 +33,12 @@ async function pageQr(facture: DocumentFacture): Promise<Buffer> {
 export async function genererPdfFacture(facture: DocumentFacture, logo: string | null): Promise<Buffer> {
   const corps = await renderToBuffer(<FactureDocument facture={facture} logo={logo} />);
   const assemble = await PdfLib.load(corps);
-  if (facture.emetteur.iban) {
+  if (facture.emetteur.iban && !facture.sans_qr) {
     const qr = await PdfLib.load(await pageQr(facture));
     const pages = await assemble.copyPages(qr, qr.getPageIndices());
     pages.forEach((page) => assemble.addPage(page));
   }
-  assemble.setTitle(facture.provisoire ? "Facture (brouillon)" : `Facture ${facture.numero}`);
+  assemble.setTitle(facture.provisoire ? "Facture (brouillon)" : facture.duplicata ? `Duplicata facture ${facture.numero}` : `Facture ${facture.numero}`);
   assemble.setCreator("Securionis Chantiers");
   assemble.setProducer("Securionis Chantiers");
   return Buffer.from(await assemble.save());

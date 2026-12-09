@@ -231,3 +231,28 @@ test('Date de début : l\'historique facturé hors application n\'est jamais rep
   assert.equal(S.construireBrouillon(entree), null, 'rien après la date de début : aucune facture');
 });
 
+
+test('Duplicata papier : mois antérieur à la date de début, prestations du seul mois', () => {
+  const entree = entreeA();
+  // Une visite d'octobre ne doit pas remonter : elle a eu sa propre facture papier.
+  entree.visites.push({ id: 'oct', chantier_id: 'd1', date_visite: '2026-10-28' });
+  entree.parametres = { ...parametres, facturer_depuis: '2026-12-01', date_facture_mode: 'date_generation', tardives_mode: 'signaler' };
+  const r = S.construireDuplicataPapier(entree);
+  assert.equal(r.erreur, null);
+  assert.equal(r.brouillon.total, 1900);
+  assert.equal(r.brouillon.date_facture, '2026-11-30');
+  assert.equal(r.brouillon.sources.length, 19);
+  assert.ok(r.brouillon.sources.every((s) => !s.tardive));
+  assert.deepEqual(r.brouillon.alertes, []);
+});
+
+test('Duplicata papier : refusé pour un mois facturé par l\'application', () => {
+  const entree = entreeA();
+  entree.parametres = { ...parametres, facturer_depuis: '2026-11-15' };
+  assert.match(S.construireDuplicataPapier(entree).erreur, /facturé par l'application/);
+  entree.parametres = { ...parametres, facturer_depuis: null };
+  assert.match(S.construireDuplicataPapier(entree).erreur, /Aucune date de début/);
+  entree.parametres = { ...parametres, facturer_depuis: '2027-01-01' };
+  entree.visites = [];
+  assert.match(S.construireDuplicataPapier(entree).erreur, /Aucune visite/);
+});

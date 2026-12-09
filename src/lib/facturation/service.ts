@@ -226,3 +226,31 @@ export function surchargesDepuisBrouillon(
   const manuelles = lignes.filter((l) => l.manuelle).sort((a, b) => a.position - b.position);
   return { surcharges, manuelles };
 }
+
+/** Mois facturé sur papier : prestations du seul mois, aucune tardive reprise. */
+export type ResultatDuplicataPapier = { brouillon: Brouillon; erreur: null } | { brouillon: null; erreur: string };
+
+/**
+ * Reconstitue la facture d'un mois entièrement antérieur à `facturer_depuis`
+ * (donc facturé hors de l'application), pour en tirer un duplicata. Seules
+ * les prestations datées dans le mois sont reprises : les mois précédents ont
+ * eu leur propre facture papier. Rien n'est enregistré ni numéroté.
+ */
+export function construireDuplicataPapier(entree: EntreeGeneration): ResultatDuplicataPapier {
+  const { periode, parametres } = entree;
+  const fin = finDePeriode(periode);
+  if (!parametres.facturer_depuis) {
+    return { brouillon: null, erreur: "Aucune date de début de facturation : tous les mois sont facturés par l'application. Utilisez le duplicata de la facture émise." };
+  }
+  if (fin >= parametres.facturer_depuis) {
+    return { brouillon: null, erreur: "Ce mois est facturé par l'application (il n'est pas antérieur à la date de début). Utilisez le duplicata de la facture émise." };
+  }
+  const brouillon = construireBrouillon({
+    ...entree,
+    parametres: { ...parametres, date_facture_mode: "dernier_jour_mois", tardives_mode: "reporter", facturer_depuis: periode },
+    visites: entree.visites.filter((v) => v.date_visite >= periode && v.date_visite <= fin),
+    prestations: entree.prestations.filter((p) => p.date_prestation >= periode && p.date_prestation <= fin),
+  });
+  if (!brouillon) return { brouillon: null, erreur: "Aucune visite terminée ni prestation de ce client dans ce mois." };
+  return { brouillon, erreur: null };
+}

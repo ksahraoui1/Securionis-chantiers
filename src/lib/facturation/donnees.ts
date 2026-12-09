@@ -5,8 +5,8 @@
 // planifiée, toujours filtré explicitement par entreprise.
 // Écriture : exclusivement par les procédures de la migration 069.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { aujourdhuiZurich, finDePeriode } from "@/lib/facturation/format";
-import { construireBrouillon } from "@/lib/facturation/service";
+import { aujourdhuiZurich, finDePeriode, formatDate } from "@/lib/facturation/format";
+import { construireBrouillon, construireDuplicataPapier } from "@/lib/facturation/service";
 import type {
   ChantierFacturation, ClientFacturation, DocumentFacture, Emetteur, LigneBrouillon,
   ParametresGeneration, PrestationFacturable, SourceBrouillon, StatutFacture, VisiteFacturable,
@@ -238,5 +238,81 @@ export function documentDepuisFacture(facture: FactureChargee, parametres: Param
   return {
     numero: "", provisoire: true, date_facture: facture.date_facture, montant_total: facture.montant_total,
     emetteur: parametres ?? (PARAMETRES_VIDES as Emetteur), client: facture.client, lignes: facture.lignes,
+  };
+}
+
+/**
+ * Duplicata d'un mois facturé sur papier (antérieur à `facturer_depuis`) :
+ * reconstitué depuis les visites et prestations du mois, avec le numéro de la
+ * facture papier. Lecture seule : rien n'est enregistré, aucun numéro de la
+ * série n'est consommé, pas de QR (le paiement passe par l'original).
+ */
+export async function chargerDuplicataPapier(
+  sb: SupabaseClient,
+  options: { entrepriseId: string; clientId: string; periode: string; numero: string; dateFacture: string | null; maintenant?: Date },
+): Promise<{ document: DocumentFacture; client: string; erreur: null } | { document: null; client: null; erreur: string }> {
+  const { entrepriseId, clientId, periode } = options;
+  const fin = finDePeriode(periode);
+  const parametres = await chargerParametres(sb, entrepriseId);
+  const [clientR, chantiersR] = await Promise.all([
+    sb.from("clients").select(COLONNES_CLIENT).eq("entreprise_id", entrepriseId).eq("id", clientId).maybeSingle(),
+    sb.from("chantiers").select("id, client_id, numero_camac, nom, nature_travaux, libelle_facture, tarif_facture").eq("entreprise_id", entrepriseId).eq("client_id", clientId),
+  ]);
+  if (clientR.error) throw new Error(`Client illisible : ${clientR.error.message}`);
+  if (chantiersR.error) throw new Error(`Dossiers illisibles : ${chantiersR.error.message}`);
+  if (!clientR.data) return { document: null, client: null, erreur: "Client introuvable." };
+  // Un client désactivé depuis garde son historique : le duplicata reste possible.
+  const client = { ...normaliserClient(clientR.data as Record<string, unknown>), actif: true };
+  const chantiers = (chantiersR.data ?? []).map((c) => ({ ...c, tarif_facture: nombre(c.tarif_facture) })) as ChantierFacturation[];
+
+  const ids = chantiers.map((c) => c.id);
+  const [visitesR, prestationsR, sourcesR] = await Promise.all([
+    ids.length === 0 ? Promise.resolve({ data: [], error: null }) : sb.from("visites")
+      .select("id, chantier_id, date_visite").eq("statut", "terminee").gte("date_visite", periode).lte("date_visite", fin).in("chantier_id", ids),
+    sb.from("prestations").select("id, client_id, chantier_id, date_prestation, description, duree_minutes, quantite")
+      .eq("entreprise_id", entrepriseId).eq("client_id", clientId).gte("date_prestation", periode).lte("date_prestation", fin),
+    sb.from("facture_sources").select("visite_id, prestation_id, factures!inner(entreprise_id)").eq("factures.entreprise_id", entrepriseId),
+  ]);
+  for (const r of [visitesR, prestationsR, sourcesR]) if (r.error) throw new Error(`Lecture impossible : ${r.error.message}`);
+  // Une prestation déjà portée par une facture de l'application n'a rien à faire sur un duplicata papier.
+  const prises = new Set(((sourcesR.data ?? []) as Array<{ visite_id: string | null; prestation_id: string | null }>)
+    .flatMap((s) => [s.visite_id, s.prestation_id]).filter(Boolean) as string[]);
+
+  const resultat = construireDuplicataPapier({
+    periode, aujourdhui: aujourdhuiZurich(options.maintenant), parametres, client, chantiers,
+    visites: ((visitesR.data ?? []) as VisiteFacturable[]).filter((v) => !prises.has(v.id)),
+    prestations: ((prestationsR.data ?? []) as PrestationFacturable[]).filter((p) => !prises.has(p.id)).map((p) => ({ ...p, quantite: nombre(p.quantite) })),
+  });
+  if (!resultat.brouillon) return { document: null, client: null, erreur: resultat.erreur };
+  return {
+    client: client.nom,
+    erreur: null,
+    document: {
+      numero: options.numero,
+      provisoire: false,
+      date_facture: options.dateFacture ?? resultat.brouillon.date_facture,
+      montant_total: resultat.brouillon.total,
+      emetteur: parametres,
+      client,
+      lignes: resultat.brouillon.lignes,
+      duplicata: {
+        imprime_le: aujourdhuiZurich(options.maintenant),
+        mention: "Reconstitué depuis les prestations enregistrées. Ne remplace pas l'original et n'appelle aucun nouveau paiement.",
+      },
+      sans_qr: true,
+    },
+  };
+}
+
+/** Duplicata d'une facture émise : son snapshot figé, marqué ; QR seulement si elle reste à payer. */
+export function documentDuplicata(facture: FactureChargee, maintenant?: Date): DocumentFacture {
+  const document = documentDepuisFacture(facture, null);
+  return {
+    ...document,
+    duplicata: {
+      imprime_le: aujourdhuiZurich(maintenant),
+      mention: facture.statut === "payee" ? `Facture payée${facture.payee_le ? ` le ${formatDate(facture.payee_le)}` : ""}.` : undefined,
+    },
+    sans_qr: facture.statut !== "emise",
   };
 }

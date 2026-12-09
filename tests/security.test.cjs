@@ -34,7 +34,7 @@ test('Toutes les routes API refusent le MFA incomplet avant tout privilège', as
   // par un secret, testées à part ci-dessous.
   const machines = [path.join('facturation', 'tache-mensuelle', 'route.ts')];
   const files = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('route.ts') && !machines.includes(f));
-  assert.equal(files.length, 28);
+  assert.equal(files.length, 29);
   for (const file of files) {
     const route = load(path.join(dir, file), { '@/lib/supabase/server': {
       createClient: async () => session(false),
