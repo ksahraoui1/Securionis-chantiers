@@ -79,6 +79,30 @@ pages.
   `audit_logs`, dans la même transaction. Les exécutions de génération sont
   dans `facturation_executions`.
 
+## Duplicatas
+
+Deux usages, aucun ne crée de facture ni ne consomme de numéro.
+
+- **Facture émise par l'application** : bouton « Duplicata (PDF) » sur la
+  facture. Copie rendue depuis l'instantané figé, titre « — duplicata »,
+  filigrane et mention « DUPLICATA — établi le … ». La page QR n'y figure que si
+  la facture reste à payer (statut émise) ; une facture payée porte la date de
+  paiement. Le PDF archivé n'est pas touché. Refusé pour un brouillon ou une
+  facture annulée.
+- **Mois facturé sur papier** (antérieur à la date de début) : section
+  « Duplicata d'un mois facturé sur papier » de l'écran Facturation. Choisir le
+  client, le mois, saisir le numéro de la facture papier (et sa date, sinon le
+  dernier jour du mois). La facture est reconstituée depuis les visites
+  terminées et prestations **du seul mois**, aux tarifs actuels du client et des
+  dossiers, sans page QR, avec la mention « Reconstitué depuis les prestations
+  enregistrées ». Refusé pour un mois facturé par l'application.
+
+Les deux sont journalisés (`duplicata_facture`, `duplicata_facture_papier`).
+
+> Le duplicata papier reprend les **tarifs actuels** : si un tarif a changé
+> depuis, le montant peut différer de l'original. Comparer au papier avant de
+> le transmettre.
+
 ## Génération automatique (serveur)
 
 Une minuterie systemd appelle la route `POST /api/facturation/tache-mensuelle`

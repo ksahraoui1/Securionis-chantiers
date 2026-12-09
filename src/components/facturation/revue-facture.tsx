@@ -255,7 +255,13 @@ export function RevueFacture({ facture, chantiers }: { facture: FactureChargee; 
             </section>
           ) : (
             <section className="space-y-4 rounded-lg border border-gray-200 p-4 text-sm">
-              <a href={`/api/factures/${facture.id}/pdf?telecharger=1`} className="inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-4 font-medium text-white">Télécharger le PDF</a>
+              <div className="flex flex-wrap gap-2">
+                <a href={`/api/factures/${facture.id}/pdf?telecharger=1`} className="inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-4 font-medium text-white">Télécharger le PDF</a>
+                {facture.statut !== "annulee" && (
+                  <a href={`/api/factures/${facture.id}/pdf?duplicata=1&telecharger=1`} title="Copie marquée DUPLICATA, datée du jour ; l'original reste inchangé."
+                    className="inline-flex min-h-[44px] items-center rounded-lg border border-gray-300 px-4 font-medium hover:bg-gray-50">Duplicata (PDF)</a>
+                )}
+              </div>
               {facture.statut !== "annulee" && (
                 <div className="flex flex-wrap items-end gap-2">
                   <label className="flex-1"><span className="block text-gray-700">Envoyer à</span>

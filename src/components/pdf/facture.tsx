@@ -44,7 +44,7 @@ function pagination(pageNumber: number, totalPages: number): string {
 export function FactureDocument({ facture, logo }: { facture: DocumentFacture; logo: string | null }) {
   const e = facture.emetteur;
   const c = facture.client;
-  const titre = facture.provisoire ? "facture BROUILLON" : `facture ${facture.numero}`;
+  const titre = facture.provisoire ? "facture BROUILLON" : facture.duplicata ? `facture ${facture.numero} — duplicata` : `facture ${facture.numero}`;
   const ligneExpediteur = [e.emetteur_nom, e.rue, [e.npa, e.localite].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const libelleTotal = e.assujetti_tva ? "montant de la facture" : "montant de la facture défiscalisé";
 
@@ -53,6 +53,9 @@ export function FactureDocument({ facture, logo }: { facture: DocumentFacture; l
       <Page size="A4" style={{ fontFamily: "Helvetica", fontSize: 9.5, color: "#111827", paddingTop: HAUT_SUITE, paddingBottom: BAS, paddingLeft: MARGE_G, paddingRight: MARGE_D }}>
         {facture.provisoire && (
           <Text fixed style={{ position: "absolute", top: 380, left: 70, fontSize: 90, color: "#ef4444", opacity: 0.12, transform: "rotate(-35deg)" }}>BROUILLON</Text>
+        )}
+        {facture.duplicata && (
+          <Text fixed style={{ position: "absolute", top: 380, left: 70, fontSize: 90, color: "#111827", opacity: 0.08, transform: "rotate(-35deg)" }}>DUPLICATA</Text>
         )}
 
         {/* En-tête répété sur les pages suivantes */}
@@ -98,10 +101,16 @@ export function FactureDocument({ facture, logo }: { facture: DocumentFacture; l
           <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 14 }}>{titre}</Text>
           <Text style={{ fontSize: 9 }} render={({ pageNumber, totalPages }) => pagination(pageNumber, totalPages)} />
         </View>
-        <View style={{ flexDirection: "row", marginBottom: 20 }}>
+        <View style={{ flexDirection: "row", marginBottom: facture.duplicata ? 6 : 20 }}>
           <Text style={{ width: 40, fontSize: 9 }}>date:</Text>
           <Text style={{ fontSize: 9 }}>{formatDate(facture.date_facture)}</Text>
         </View>
+        {facture.duplicata && (
+          <View style={{ marginBottom: 14 }}>
+            <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 9 }}>DUPLICATA — établi le {formatDate(facture.duplicata.imprime_le)}</Text>
+            {facture.duplicata.mention ? <Text style={{ fontSize: 8, color: GRIS }}>{facture.duplicata.mention}</Text> : null}
+          </View>
+        )}
         <Text style={{ marginBottom: 8 }}>Bonjour,</Text>
         <Text style={{ marginBottom: 14 }}>Merci pour votre confiance. Veuillez trouver votre facture ci-dessous:</Text>
 

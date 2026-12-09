@@ -124,4 +124,11 @@ export interface DocumentFacture {
   emetteur: Emetteur;
   client: Pick<ClientFacturation, "nom" | "case_postale" | "rue" | "npa" | "localite" | "pays">;
   lignes: Array<Pick<LigneBrouillon, "ligne_dates" | "description" | "quantite" | "unite" | "prix_unitaire" | "montant">>;
+  /**
+   * Duplicata : copie marquée, jamais archivée ni numérotée par l'application.
+   * `mention` précise son origine (facture papier reconstituée, par exemple).
+   */
+  duplicata?: { imprime_le: string; mention?: string } | null;
+  /** Sans page QR : facture déjà payée, ou reconstituée hors de l'application. */
+  sans_qr?: boolean;
 }

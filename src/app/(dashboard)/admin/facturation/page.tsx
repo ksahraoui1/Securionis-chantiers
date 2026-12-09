@@ -53,6 +53,9 @@ export default function FacturationPage() {
   const [generation, setGeneration] = useState(false);
   const [resultat, setResultat] = useState<ResultatGeneration | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [duplicata, setDuplicata] = useState({ client_id: "", periode: moisCourantMoinsUn(), numero: "", date_facture: "" });
+  const [duplicataEnCours, setDuplicataEnCours] = useState(false);
+  const [duplicataErreur, setDuplicataErreur] = useState<string | null>(null);
 
   const charger = useCallback(async () => {
     const sb = createClient();
@@ -92,6 +95,26 @@ export default function FacturationPage() {
     else setResultat(corps as ResultatGeneration);
     setGeneration(false);
     await charger();
+  }
+
+  async function telechargerDuplicata() {
+    setDuplicataEnCours(true);
+    setDuplicataErreur(null);
+    const reponse = await fetch("/api/factures/duplicata", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(duplicata),
+    });
+    if (!reponse.ok) {
+      const corps = await reponse.json().catch(() => null);
+      setDuplicataErreur(corps?.error ?? `Duplicata impossible (${reponse.status}).`);
+    } else {
+      const url = URL.createObjectURL(await reponse.blob());
+      const lien = document.createElement("a");
+      lien.href = url;
+      lien.download = `facture_${duplicata.numero.replace(/[^\w-]+/g, "_")}_duplicata.pdf`;
+      lien.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    }
+    setDuplicataEnCours(false);
   }
 
   return (
@@ -140,6 +163,40 @@ export default function FacturationPage() {
           </div>
         )}
         {erreur && <p className="mt-3 text-sm text-red-700">{erreur}</p>}
+      </section>
+
+      <section className="rounded-lg border border-gray-200 p-4">
+        <h2 className="font-semibold">Duplicata d&apos;un mois facturé sur papier</h2>
+        <p className="mt-1 text-sm text-gray-600">
+          Pour un mois antérieur à la date de début de facturation : la facture est reconstituée depuis les visites du mois,
+          marquée DUPLICATA, avec le numéro de la facture papier. Rien n&apos;est enregistré ni numéroté, et le PDF n&apos;a pas de QR.
+          Pour une facture émise par l&apos;application, utilisez le bouton « Duplicata » sur la facture.
+        </p>
+        <div className="mt-3 flex flex-wrap items-end gap-3">
+          <label className="text-sm">
+            <span className="block text-gray-700">Client</span>
+            <select value={duplicata.client_id} onChange={(e) => setDuplicata((d) => ({ ...d, client_id: e.target.value }))} className="mt-1 min-h-[44px] rounded-lg border border-gray-300 px-3">
+              <option value="">Choisir…</option>
+              {clients.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
+            </select>
+          </label>
+          <label className="text-sm">
+            <span className="block text-gray-700">Mois</span>
+            <input type="month" value={duplicata.periode} onChange={(e) => setDuplicata((d) => ({ ...d, periode: e.target.value }))} className="mt-1 min-h-[44px] rounded-lg border border-gray-300 px-3" />
+          </label>
+          <label className="text-sm">
+            <span className="block text-gray-700">N° de la facture papier</span>
+            <input type="text" maxLength={30} value={duplicata.numero} onChange={(e) => setDuplicata((d) => ({ ...d, numero: e.target.value }))} placeholder="RE-00060" className="mt-1 min-h-[44px] w-36 rounded-lg border border-gray-300 px-3" />
+          </label>
+          <label className="text-sm">
+            <span className="block text-gray-700">Date de la facture <span className="text-gray-500">(facultatif)</span></span>
+            <input type="date" value={duplicata.date_facture} onChange={(e) => setDuplicata((d) => ({ ...d, date_facture: e.target.value }))} className="mt-1 min-h-[44px] rounded-lg border border-gray-300 px-3" />
+          </label>
+          <Button variant="secondary" onClick={telechargerDuplicata} loading={duplicataEnCours}
+            disabled={!duplicata.client_id || !duplicata.periode || !duplicata.numero.trim()}>Télécharger le duplicata</Button>
+        </div>
+        <p className="mt-2 text-xs text-gray-500">Sans date, celle du dernier jour du mois est reprise.</p>
+        {duplicataErreur && <p className="mt-3 text-sm text-red-700">{duplicataErreur}</p>}
       </section>
 
       <section className="space-y-3">
