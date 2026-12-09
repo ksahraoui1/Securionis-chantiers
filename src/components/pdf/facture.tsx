@@ -37,11 +37,12 @@ function EnTeteTableau() {
   );
 }
 
-function pagination(pageNumber: number, totalPages: number): string {
-  return totalPages > 1 ? `Page ${pageNumber} de ${totalPages}` : "";
+/** Numérotation de toutes les pages, page QR comprise (`pagesAnnexes`). */
+function pagination(pageNumber: number, totalPages: number, pagesAnnexes: number): string {
+  return `Page ${pageNumber} de ${totalPages + pagesAnnexes}`;
 }
 
-export function FactureDocument({ facture, logo }: { facture: DocumentFacture; logo: string | null }) {
+export function FactureDocument({ facture, logo, pagesAnnexes = 0 }: { facture: DocumentFacture; logo: string | null; pagesAnnexes?: number }) {
   const e = facture.emetteur;
   const c = facture.client;
   const titre = facture.provisoire ? "facture BROUILLON" : facture.duplicata ? `facture ${facture.numero} — duplicata` : `facture ${facture.numero}`;
@@ -70,7 +71,7 @@ export function FactureDocument({ facture, logo }: { facture: DocumentFacture; l
           )} />
         {/* Seul un Text reçoit totalPages : la pagination des pages suivantes est à part. */}
         <Text fixed style={{ position: "absolute", top: 44, right: MARGE_D, fontSize: 9 }}
-          render={({ pageNumber, totalPages }) => pageNumber === 1 ? "" : pagination(pageNumber, totalPages)} />
+          render={({ pageNumber, totalPages }) => pageNumber === 1 ? "" : pagination(pageNumber, totalPages, pagesAnnexes)} />
 
         {/* En-tête de la première page (positions absolues, page 1 seulement) */}
         <View style={{ position: "absolute", top: 34, left: MARGE_G, width: 95 * MM }}>
@@ -99,7 +100,7 @@ export function FactureDocument({ facture, logo }: { facture: DocumentFacture; l
         <View style={{ height: DEBUT_CORPS_P1 - HAUT_SUITE }} />
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 8 }}>
           <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 14 }}>{titre}</Text>
-          <Text style={{ fontSize: 9 }} render={({ pageNumber, totalPages }) => pagination(pageNumber, totalPages)} />
+          <Text style={{ fontSize: 9 }} render={({ pageNumber, totalPages }) => pagination(pageNumber, totalPages, pagesAnnexes)} />
         </View>
         <View style={{ flexDirection: "row", marginBottom: facture.duplicata ? 6 : 20 }}>
           <Text style={{ width: 40, fontSize: 9 }}>date:</Text>

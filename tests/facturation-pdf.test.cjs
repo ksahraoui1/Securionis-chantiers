@@ -99,3 +99,19 @@ test('Duplicata : titre et filigrane marqués, page QR jointe dans les deux cas'
   assert.equal(papier.getPageCount(), 3);
   assert.equal(papier.getTitle(), 'Duplicata facture RE-00045');
 });
+
+test('Numérotation : toutes les pages, page QR comprise', async () => {
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const b = brouillonA();
+  const pdf = await P.genererPdfFacture({
+    numero: 'RE-00060', provisoire: false, date_facture: b.date_facture, montant_total: b.total,
+    emetteur, client: villeneuve, lignes: b.lignes,
+  }, null);
+  const doc = await getDocument({ data: new Uint8Array(pdf), verbosity: 0 }).promise;
+  const numeros = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const { items } = await (await doc.getPage(i)).getTextContent();
+    numeros.push(items.map((x) => x.str).find((s) => /^Page \d+ de \d+$/.test(s)));
+  }
+  assert.deepEqual(numeros, ['Page 1 de 3', 'Page 2 de 3', 'Page 3 de 3']);
+});

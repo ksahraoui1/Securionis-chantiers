@@ -1,7 +1,7 @@
 import React from "react";
 import { renderToBuffer } from "@react-pdf/renderer";
 import PDFDocument from "pdfkit";
-import { PDFDocument as PdfLib } from "pdf-lib";
+import { PDFDocument as PdfLib, StandardFonts, rgb } from "pdf-lib";
 import { SwissQRBill } from "swissqrbill/pdf";
 import { FactureDocument } from "@/components/pdf/facture";
 import { donneesQr } from "@/lib/facturation/qr";
@@ -25,18 +25,31 @@ async function pageQr(facture: DocumentFacture): Promise<Buffer> {
   return Buffer.concat(morceaux);
 }
 
+const MM = 2.835;
+
 /**
  * Facture complète : pages de la facture (react-pdf) puis page QR (PDFKit),
- * réunies par pdf-lib. « Page X de Y » ne compte que les pages de la facture,
- * comme sur les modèles.
+ * réunies par pdf-lib. Toutes les pages sont numérotées « Page X de Y », la
+ * page QR comprise : react-pdf compte la page QR dans son total, et pdf-lib
+ * numérote cette dernière à la même place que les pages suivantes.
  */
 export async function genererPdfFacture(facture: DocumentFacture, logo: string | null): Promise<Buffer> {
-  const corps = await renderToBuffer(<FactureDocument facture={facture} logo={logo} />);
+  const avecQr = Boolean(facture.emetteur.iban) && !facture.sans_qr;
+  const qr = avecQr ? await PdfLib.load(await pageQr(facture)) : null;
+  const annexes = qr ? qr.getPageCount() : 0;
+  const corps = await renderToBuffer(<FactureDocument facture={facture} logo={logo} pagesAnnexes={annexes} />);
   const assemble = await PdfLib.load(corps);
-  if (facture.emetteur.iban && !facture.sans_qr) {
-    const qr = await PdfLib.load(await pageQr(facture));
+  if (qr) {
+    const police = await assemble.embedFont(StandardFonts.Helvetica);
     const pages = await assemble.copyPages(qr, qr.getPageIndices());
     pages.forEach((page) => assemble.addPage(page));
+    const total = assemble.getPageCount();
+    pages.forEach((page, i) => {
+      const texte = `Page ${total - pages.length + i + 1} de ${total}`;
+      const { width, height } = page.getSize();
+      // Même place que la pagination des pages suivantes : 44 pt du haut, marge droite 18 mm.
+      page.drawText(texte, { x: width - 18 * MM - police.widthOfTextAtSize(texte, 9), y: height - 44 - 9, size: 9, font: police, color: rgb(0.067, 0.094, 0.153) });
+    });
   }
   assemble.setTitle(facture.provisoire ? "Facture (brouillon)" : facture.duplicata ? `Duplicata facture ${facture.numero}` : `Facture ${facture.numero}`);
   assemble.setCreator("Securionis Chantiers");
