@@ -57,8 +57,7 @@ par entreprise.
   signalé dans le résultat de la génération et dans le récapitulatif.
 
 Formats : montants `1'900.00` sur la facture et `1 900.00` sur la QR-facture,
-dates `JJ.MM.AAAA`. « Page X de Y » n'apparaît que si la facture a plusieurs
-pages.
+dates `JJ.MM.AAAA`. « Page X de Y » numérote toutes les pages, page QR comprise.
 
 ## Garanties
 
