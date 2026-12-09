@@ -245,7 +245,7 @@ export function documentDepuisFacture(facture: FactureChargee, parametres: Param
  * Duplicata d'un mois facturé sur papier (antérieur à `facturer_depuis`) :
  * reconstitué depuis les visites et prestations du mois, avec le numéro de la
  * facture papier. Lecture seule : rien n'est enregistré, aucun numéro de la
- * série n'est consommé, pas de QR (le paiement passe par l'original).
+ * série n'est consommé. La page QR est jointe, au nom du numéro papier.
  */
 export async function chargerDuplicataPapier(
   sb: SupabaseClient,
@@ -297,14 +297,13 @@ export async function chargerDuplicataPapier(
       lignes: resultat.brouillon.lignes,
       duplicata: {
         imprime_le: aujourdhuiZurich(options.maintenant),
-        mention: "Reconstitué depuis les prestations enregistrées. Ne remplace pas l'original et n'appelle aucun nouveau paiement.",
+        mention: "Reconstitué depuis les prestations enregistrées. Ne remplace pas l'original.",
       },
-      sans_qr: true,
     },
   };
 }
 
-/** Duplicata d'une facture émise : son snapshot figé, marqué ; QR seulement si elle reste à payer. */
+/** Duplicata d'une facture émise : son snapshot figé, marqué, avec sa page QR. */
 export function documentDuplicata(facture: FactureChargee, maintenant?: Date): DocumentFacture {
   const document = documentDepuisFacture(facture, null);
   return {
@@ -313,6 +312,5 @@ export function documentDuplicata(facture: FactureChargee, maintenant?: Date): D
       imprime_le: aujourdhuiZurich(maintenant),
       mention: facture.statut === "payee" ? `Facture payée${facture.payee_le ? ` le ${formatDate(facture.payee_le)}` : ""}.` : undefined,
     },
-    sans_qr: facture.statut !== "emise",
   };
 }

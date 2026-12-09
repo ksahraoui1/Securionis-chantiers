@@ -169,7 +169,7 @@ export default function FacturationPage() {
         <h2 className="font-semibold">Duplicata d&apos;un mois facturé sur papier</h2>
         <p className="mt-1 text-sm text-gray-600">
           Pour un mois antérieur à la date de début de facturation : la facture est reconstituée depuis les visites du mois,
-          marquée DUPLICATA, avec le numéro de la facture papier. Rien n&apos;est enregistré ni numéroté, et le PDF n&apos;a pas de QR.
+          marquée DUPLICATA, avec le numéro de la facture papier. Le PDF comprend la page QR. Rien n&apos;est enregistré ni numéroté.
           Pour une facture émise par l&apos;application, utilisez le bouton « Duplicata » sur la facture.
         </p>
         <div className="mt-3 flex flex-wrap items-end gap-3">

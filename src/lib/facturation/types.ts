@@ -129,6 +129,6 @@ export interface DocumentFacture {
    * `mention` précise son origine (facture papier reconstituée, par exemple).
    */
   duplicata?: { imprime_le: string; mention?: string } | null;
-  /** Sans page QR : facture déjà payée, ou reconstituée hors de l'application. */
+  /** Sans page QR (aucun usage actuel : les duplicatas portent la leur). */
   sans_qr?: boolean;
 }
