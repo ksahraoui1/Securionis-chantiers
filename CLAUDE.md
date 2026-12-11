@@ -2975,3 +2975,7 @@ Migration 069. Les factures ne s'écrivent **que** par les procédures `SECURITY
 ### Plans PE/EXE non marqués (2026-12-11)
 
 La page de comparaison propose de désigner le plan PE et le plan EXE parmi les documents du chantier quand l'un des deux manque (`attribution-plans.tsx`), et le dépôt d'un plan propose son type. Toute numérotation de version passe par `src/lib/utils/plans-pe-exe.ts` ; ne pas recopier la règle dans un composant. Toute écriture de marquage chaîne `.select("id")`. Spécification §45.
+
+### Ajustement automatique des calques (2026-12-11)
+
+Bouton « Ajuster » de la comparaison : similitude estimée par RANSAC (`src/lib/comparaison/ajustement-calques.ts`, pur et testé) sur des paires ORB (`apparier-plans.ts`), appliquée au calque du dessus puis verrou ouvert pour finir à la main ; « Annuler l'ajustement » restaure la géométrie d'avant. Garder le refus sous 25 concordants ou 1 % des paires : un hasard sur des motifs répétés en atteint 16. Ne pas réintroduire le contrôle croisé ni le masque des murs dans l'appariement (mesuré : 9 paires justes au lieu de 572). Apparier les plans naturels, jamais recolorés. Spécification §46.

@@ -996,3 +996,31 @@ Chaque 1er du mois à 06:00 (Zurich), un brouillon de facture par client actif, 
 **Droits** : inchangés. `documents_update` reste réservé au rattaché du chantier et à l'administrateur, sous les politiques restrictives d'entreprise et de MFA. Aucune migration.
 
 **Tests** : `tests/plans-pe-exe.test.cjs` (versions, chaînage sans auto-référence, formats comparables).
+
+## 46. Comparaison : ajustement automatique du calque, puis reprise à la main (11 décembre 2026)
+
+**Demande** : que les deux calques chargés s'ajustent seuls, avec la possibilité de finir à la main.
+
+**Bouton « Ajuster »** dans la barre d'outils de la comparaison, à côté du verrou. Il calcule l'échelle, la rotation et la position du calque du dessus (EXE, ou PE si les calques sont inversés), les applique, puis **ouvre le verrou** : glissement, échelle et rotation restent disponibles pour finir à la main. Un bandeau annonce le résultat (« échelle 150 %, rotation 0°, 186 points concordants, confiance élevée ») et propose **« Annuler l'ajustement »**, qui restaure la géométrie d'avant. Le bandeau et l'annulation disparaissent si l'on change de plan, de page ou d'ordre des calques, pour que l'annulation ne restaure jamais une géométrie sans rapport. Rien n'est écrit en base : l'ajustement ne vit que dans la session, comme le recalage manuel.
+
+**Calcul** :
+- `src/lib/comparaison/apparier-plans.ts` : points ORB (4 000 par plan) sur les plans **naturels** (jamais recolorés, piège n° 34), appariement aux 4 plus proches voisins, sans contrôle croisé.
+- `src/lib/comparaison/ajustement-calques.ts`, **logique pure** : RANSAC à deux points sur une **similitude** (échelle, rotation, translation), affinée par moindres carrés, puis traduite en largeur, position et rotation OpenSeadragon. Une similitude et non une homographie, parce que le visualiseur ne sait appliquer que ces trois réglages, et que l'utilisateur doit pouvoir les reprendre à la main.
+- `src/lib/comparaison/ajuster-plans.ts` : chargement à 2 000 px de large et repère. Si la vue ne montre qu'une partie du plan du dessous (< 85 % de la page), la recherche s'y limite : c'est la réponse aux feuilles qui portent plusieurs dessins semblables.
+
+> ⚠️ **Mesuré sur un plan synthétique transformé** (échelle 0,62, rotation 7°), avec contrôle croisé et détection limitée aux murs : 9 paires justes sur 204, trop peu pour conclure. Sans les deux : 572 sur 4 000. Les coins de murs se ressemblent tous ; ce sont le mobilier, les hachures et les ouvertures qui distinguent.
+
+**Refuser plutôt que se tromper** : sous 25 points concordants **ou** 1 % des paires, l'ajustement refuse et le calque ne bouge pas. Deux plans sans rapport réunissent jusqu'à 16 concordants par hasard ; deux versions d'un même dessin, entre 150 et 575 (échelle de 0,5 à 2, rotation jusqu'à 90°, erreur résiduelle de 0,2 à 3,5 px sur 1 600). Si une seconde position presque aussi bien soutenue existe (rez et étage sur la même feuille), le résultat est appliqué mais signalé comme ambigu, avec le conseil de zoomer sur un seul dessin.
+
+**Vérifié sur les plans de production d'Orllati** (build local, paires déjà enregistrées, aucune écriture en base) :
+
+| Paire | Résultat |
+|---|---|
+| Bâtiment A, niveau 01, 1:100 contre 1:50 | ajusté : 150 %, 0°, 186 points, murs superposés |
+| Bâtiment B, rez, 1:100 contre 1:50 | ajusté : 150 %, 0°, 150 points |
+| Bâtiment A, rez, contre un EXE A+B au 1:100 | **refusé**, dans les deux ordres de calques |
+| « Annuler l'ajustement » | retour à 100 % et position d'origine |
+
+**Limite** : le cadrage ne restreint que le plan du dessous. Quand c'est le plan du dessus qui porte plusieurs dessins, l'ajustement refuse ; il faut alors recaler à la main, ce qui est l'état d'avant ce lot.
+
+**Tests** : `tests/ajustement-calques.test.cjs` (conversion vers OpenSeadragon contrôlée par le chemin de transformation réel, angle ramené dans ±180°, zéro négatif, 70 % de paires aberrantes, refus sous le seuil absolu et relatif, ambiguïté, bornes d'échelle). Aucune migration.

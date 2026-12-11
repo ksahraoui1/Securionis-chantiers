@@ -42,6 +42,8 @@ import { messageErreurEnvoi } from "@/lib/utils/erreur-envoi";
 import { PanneauDifferences } from "@/components/chantier/panneau-differences";
 import { useGeometrieCalques } from "./comparaison/use-geometrie-calques";
 import { usePoseCalques } from "./comparaison/use-pose-calques";
+import type { Point as PointMonde } from "./comparaison/geometrie-calques";
+import { ajusterPlans } from "@/lib/comparaison/ajuster-plans";
 import {
   DiffOverlay,
   LegendeEcarts,
@@ -595,7 +597,7 @@ export function ComparaisonPlans({
     opacitePE, setOpacitePE, opaciteEXE, setOpaciteEXE,
     split, setSplit, inverse, setInverse, synchro, setSynchro,
     decalage, setDecalage, decalageRef,
-    echelleCalque, rotationCalque,
+    echelleCalque, setEchelleCalque, rotationCalque, setRotationCalque,
     appliquerCalques, appliquerCalquesRef,
     reinitialiserRecalage, changerEchelleCalque, changerRotationCalque,
   } = geo;
@@ -609,6 +611,94 @@ export function ComparaisonPlans({
 
   const docPE = plansPE.find((p) => p.id === idPE) ?? null;
   const docEXE = plansEXE.find((p) => p.id === idEXE) ?? null;
+
+  /**
+   * Ajustement automatique du calque du dessus. `cle` rattache le résultat au
+   * couple de plans, de pages et à l'ordre des calques pour lequel il a été
+   * calculé : changer l'un des trois le fait disparaître, et avec lui le bouton
+   * « Annuler », qui sinon restaurerait une géométrie sans rapport.
+   */
+  const [ajustement, setAjustement] = useState<EtatAjustement>({ statut: "inactif" });
+  const cleAjustement = `${idPE}|${pagePE}|${idEXE}|${pageEXE}|${inverse ? 1 : 0}`;
+
+  async function ajusterAutomatiquement() {
+    const viewer = viewerRef.current;
+    const sources = sourcesRef.current;
+    if (!viewer || !sources || split) return;
+    if (!wasmCompilable()) {
+      setAjustement({
+        statut: "erreur",
+        cle: cleAjustement,
+        texte:
+          "L'ajustement automatique n'est pas disponible sur cette page telle qu'elle a été chargée. Rechargez-la (F5), puis réessayez.",
+      });
+      return;
+    }
+
+    const precedent = { decalage, echelle: echelleCalque, rotation: rotationCalque };
+    setAjustement({ statut: "encours", cle: cleAjustement, premierChargement: !opencvPret() });
+
+    try {
+      const bornes = viewer.viewport.getBounds(true);
+      const { resultat, geometrie, cadre } = await ajusterPlans(
+        inverse ? sources.exe : sources.pe,
+        inverse ? sources.pe : sources.exe,
+        { x: bornes.x, y: bornes.y, largeur: bornes.width, hauteur: bornes.height }
+      );
+
+      if (!resultat.ok || !geometrie) {
+        setAjustement({
+          statut: "erreur",
+          cle: cleAjustement,
+          texte: `Ajustement impossible : ${resultat.ok ? "géométrie inapplicable" : resultat.raison}. La position du calque n'a pas changé.`,
+        });
+        return;
+      }
+
+      // Le verrou s'ouvre : l'échelle, la rotation et le glissement restent
+      // disponibles pour finir à la main.
+      decalageRef.current = geometrie.position;
+      setDecalage(geometrie.position);
+      setEchelleCalque(geometrie.largeur);
+      setRotationCalque(geometrie.rotation);
+      setSynchro(false);
+
+      const a = resultat.ajustement;
+      setAjustement({
+        statut: "fait",
+        cle: cleAjustement,
+        precedent,
+        texte:
+          `Plan ${inverse ? "PE" : "EXE"} ajusté${cadre ? " sur la zone affichée" : ""} : ` +
+          `échelle ${Math.round(geometrie.largeur * 100)} %, rotation ${geometrie.rotation.toLocaleString("fr-CH")}°, ` +
+          `${a.concordants} points concordants (confiance ${LIBELLES_CONFIANCE[a.confiance]}). ` +
+          "Affinez à la main si besoin : glissement, échelle et rotation.",
+        avertissement: a.ambigu
+          ? "Plusieurs positions possibles : la feuille porte sans doute plusieurs dessins semblables (rez et étage, deux bâtiments). Zoomez sur un seul dessin du plan du dessous, puis relancez."
+          : a.confiance === "faible"
+            ? "Peu de points concordants : vérifiez la superposition avant de vous y fier."
+            : null,
+      });
+    } catch (err) {
+      console.error("Ajustement automatique :", err);
+      const detail = err instanceof Error ? err.message.trim() : "";
+      setAjustement({
+        statut: "erreur",
+        cle: cleAjustement,
+        texte: `Ajustement impossible${detail ? ` (${detail})` : ""}. La position du calque n'a pas changé.`,
+      });
+    }
+  }
+
+  function annulerAjustement() {
+    if (ajustement.statut !== "fait") return;
+    const { decalage: d, echelle, rotation } = ajustement.precedent;
+    decalageRef.current = d;
+    setDecalage(d);
+    setEchelleCalque(echelle);
+    setRotationCalque(rotation);
+    setAjustement({ statut: "inactif" });
+  }
 
   const recale =
     decalage.x !== 0 ||
@@ -1797,6 +1887,13 @@ export function ComparaisonPlans({
               desactive={split}
               onClick={() => setSynchro((v) => !v)}
             />
+            <OutilBouton
+              icone="auto_fix_high"
+              titre="Ajuster automatiquement le plan du dessus sur celui du dessous (échelle, rotation, position). Si la feuille porte plusieurs dessins, zoomez d'abord sur l'un d'eux."
+              libelle={ajustement.statut === "encours" ? "Ajustement…" : "Ajuster"}
+              desactive={!pret || split || ajustement.statut === "encours"}
+              onClick={() => void ajusterAutomatiquement()}
+            />
             {!synchro && !split && (
               <EchelleCalque
                 valeur={echelleCalque}
@@ -2006,6 +2103,14 @@ export function ComparaisonPlans({
               )}
             </div>
           </div>
+
+          {ajustement.statut !== "inactif" && ajustement.cle === cleAjustement && (
+            <BandeauAjustement
+              etat={ajustement}
+              onAnnuler={annulerAjustement}
+              onFermer={() => setAjustement({ statut: "inactif" })}
+            />
+          )}
 
           {detection.statut !== "inactif" && (
             <ResultatDetection
@@ -2819,6 +2924,80 @@ function SelecteurPage({
           </option>
         ))}
       </select>
+    </div>
+  );
+}
+
+type EtatAjustement =
+  | { statut: "inactif" }
+  | { statut: "encours"; cle: string; premierChargement: boolean }
+  | {
+      statut: "fait";
+      cle: string;
+      texte: string;
+      avertissement: string | null;
+      precedent: { decalage: PointMonde; echelle: number; rotation: number };
+    }
+  | { statut: "erreur"; cle: string; texte: string };
+
+const LIBELLES_CONFIANCE = { elevee: "élevée", moyenne: "moyenne", faible: "faible" } as const;
+
+/** Résultat de l'ajustement automatique, avec le retour en arrière. */
+function BandeauAjustement({
+  etat,
+  onAnnuler,
+  onFermer,
+}: {
+  etat: Exclude<EtatAjustement, { statut: "inactif" }>;
+  onAnnuler: () => void;
+  onFermer: () => void;
+}) {
+  const erreur = etat.statut === "erreur";
+  return (
+    <div
+      role="status"
+      className={`flex items-start gap-2 flex-wrap border-b px-3 py-2 text-xs ${
+        erreur ? "bg-red-50 border-red-200 text-red-800" : "bg-[#002855]/5 border-gray-200 text-gray-700"
+      }`}
+    >
+      <span translate="no" className="material-symbols-outlined text-base shrink-0">
+        {erreur ? "error" : etat.statut === "encours" ? "hourglass_top" : "auto_fix_high"}
+      </span>
+      <div className="flex-1 min-w-[12rem] space-y-1">
+        {etat.statut === "encours" ? (
+          <p>
+            Recherche des points communs aux deux plans…
+            {etat.premierChargement && " Premier chargement de l'outil d'analyse (environ 7 Mo)."}
+          </p>
+        ) : (
+          <p>{etat.texte}</p>
+        )}
+        {etat.statut === "fait" && etat.avertissement && (
+          <p className="text-amber-800 font-medium">{etat.avertissement}</p>
+        )}
+      </div>
+      {etat.statut === "fait" && (
+        <button
+          type="button"
+          onClick={onAnnuler}
+          className="inline-flex items-center gap-1 min-h-touch px-2.5 rounded-lg font-medium hover:bg-[#002855]/10"
+          style={{ color: NAVY }}
+        >
+          <span translate="no" className="material-symbols-outlined text-base">undo</span>
+          Annuler l&apos;ajustement
+        </button>
+      )}
+      {etat.statut !== "encours" && (
+        <button
+          type="button"
+          onClick={onFermer}
+          title="Fermer"
+          aria-label="Fermer"
+          className="inline-flex items-center justify-center min-h-touch min-w-touch rounded-lg hover:bg-black/5"
+        >
+          <span translate="no" className="material-symbols-outlined text-base">close</span>
+        </button>
+      )}
     </div>
   );
 }
