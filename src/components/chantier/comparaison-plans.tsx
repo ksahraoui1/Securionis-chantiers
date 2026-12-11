@@ -681,7 +681,7 @@ export function ComparaisonPlans({
       });
     } catch (err) {
       console.error("Ajustement automatique :", err);
-      const detail = err instanceof Error ? err.message.trim() : "";
+      const detail = err instanceof Error ? err.message.trim().replace(/\.$/, "") : "";
       setAjustement({
         statut: "erreur",
         cle: cleAjustement,
