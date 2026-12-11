@@ -374,7 +374,34 @@ function estUtilisable(module: ModuleOpenCv | undefined): module is CV {
   return typeof module?.Mat === "function";
 }
 
-function injecter(): Promise<void> {
+/** Échec du chargement du fichier lui-même : seul cas qui justifie un nouvel essai. */
+class EchecTelechargement extends Error {}
+
+/**
+ * Cause d'un `onerror` sur le script : l'événement n'en dit rien, et « vérifiez
+ * votre connexion » envoyait chercher au mauvais endroit (signalé en usage
+ * réel le 11 décembre 2026, sur un poste où le même fichier se chargeait
+ * ailleurs). On relit le fichier par `fetch` pour distinguer un refus du
+ * serveur ou du proxy (code HTTP), une coupure réseau, et un fichier bien reçu
+ * que le navigateur a refusé d'exécuter (politique de sécurité, extension de
+ * blocage).
+ */
+async function causeEchecScript(src: string, refusCsp: string | null): Promise<string> {
+  if (refusCsp) {
+    return `le navigateur a bloqué le script au nom de la politique de sécurité (${refusCsp})`;
+  }
+  try {
+    const reponse = await fetch(src, { cache: "no-store", credentials: "same-origin" });
+    if (!reponse.ok) return `le serveur a répondu ${reponse.status}`;
+    const type = reponse.headers.get("content-type") ?? "";
+    if (!/javascript/i.test(type)) return `le serveur a renvoyé « ${type || "type inconnu"} » au lieu d'un script`;
+    return "le fichier est bien reçu mais le navigateur a refusé de l'exécuter — une extension de blocage (publicité, confidentialité) peut en être la cause ; essayez en navigation privée ou avec un autre navigateur";
+  } catch {
+    return "le fichier n'a pas pu être téléchargé (réseau interrompu ou bloqué)";
+  }
+}
+
+function injecter(essai: number): Promise<void> {
   return new Promise<void>((resoudre, rejeter) => {
     if (typeof window === "undefined" || typeof document === "undefined") {
       rejeter(
@@ -425,16 +452,31 @@ function injecter(): Promise<void> {
       return false;
     };
 
+    // Le second essai contourne tout cache intermédiaire (navigateur, proxy) :
+    // un fichier tronqué ou périmé y serait sinon resservi à l'identique.
+    const src = essai === 0 ? CHEMIN_OPENCV : `${CHEMIN_OPENCV}?essai=${Date.now()}`;
+
+    let refusCsp: string | null = null;
+    const surRefusCsp = (e: SecurityPolicyViolationEvent) => {
+      if (e.blockedURI.includes("/vendor/opencv")) refusCsp = e.effectiveDirective;
+    };
+    document.addEventListener("securitypolicyviolation", surRefusCsp);
+
     script = document.createElement("script");
-    script.src = CHEMIN_OPENCV;
+    script.src = src;
     script.async = true;
 
-    script.onerror = () =>
-      echouer(
-        "OpenCV.js n'a pas pu être chargé. Vérifiez votre connexion, puis réessayez."
-      );
+    script.onerror = () => {
+      arreter();
+      void causeEchecScript(src, refusCsp).then((cause) => {
+        document.removeEventListener("securitypolicyviolation", surRefusCsp);
+        script?.remove();
+        rejeter(new EchecTelechargement(`OpenCV.js n'a pas pu être chargé : ${cause}.`));
+      });
+    };
 
     script.onload = () => {
+      document.removeEventListener("securitypolicyviolation", surRefusCsp);
       if (verifier()) return;
 
       // Emscripten signale la fin de l'initialisation par ce rappel…
@@ -485,10 +527,17 @@ function injecter(): Promise<void> {
 export async function chargerOpenCv(): Promise<void> {
   if (!chargement) {
     // Un échec ne doit pas condamner la session : on réarme pour l'essai suivant.
-    chargement = injecter().catch((erreur: unknown) => {
-      chargement = null;
-      throw erreur;
-    });
+    // Un seul nouvel essai, et seulement si le fichier n'a pas pu être chargé :
+    // un échec du runtime ou un délai dépassé ne s'arrangerait pas en recommençant.
+    chargement = injecter(0)
+      .catch((erreur: unknown) => {
+        if (erreur instanceof EchecTelechargement) return injecter(1);
+        throw erreur;
+      })
+      .catch((erreur: unknown) => {
+        chargement = null;
+        throw erreur;
+      });
   }
 
   await chargement;
