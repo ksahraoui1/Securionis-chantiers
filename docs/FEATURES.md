@@ -982,3 +982,17 @@ Chaque 1er du mois à 06:00 (Zurich), un brouillon de facture par client actif, 
 **QR sur les duplicatas (9 décembre 2026)** : à la demande du propriétaire, les deux duplicatas portent désormais la page QR (référence « Facture <numéro> », IBAN de l'émetteur : celui du snapshot pour une facture émise, celui des paramètres actuels pour un mois papier), y compris pour une facture payée. Le filigrane et la mention DUPLICATA restent la protection contre un double paiement.
 
 **Numérotation des pages (9 décembre 2026)** : à la demande du propriétaire, « Page X de Y » sur toutes les pages, y compris une facture d'une seule page et la page QR (le total la compte). react-pdf reçoit le nombre de pages annexes, pdf-lib numérote la page QR à la place de la pagination des pages suivantes. Les PDF déjà archivés ne changent pas (aucune facture émise en production à ce jour).
+
+## 45. Comparaison : désigner les plans PE et EXE parmi les documents existants (11 décembre 2026)
+
+**Problème** : la page de comparaison ne retenait que les documents déjà marqués `plan_type`. Un plan déposé dans la catégorie « Plans » sans marquage restait invisible, et la page demandait d'« ajouter un plan » alors qu'il était déjà là. Le marquage n'existait que dans le menu « ⋮ » de chaque document. Relevé en production : PRUDHON (3 plans, aucun marqué), CAMAC Sorrentino et Hòtel Chessel (des PE, aucun EXE).
+
+**Correction** :
+- Quand il manque un plan PE ou EXE et que le chantier a au moins deux documents comparables (PDF, JPEG, PNG), la page de comparaison affiche **« Choisir les deux plans à comparer »** (`attribution-plans.tsx`) : deux listes pré-remplies (dernier plan déjà marqué du type, sinon les documents libres, la catégorie « Plans » en tête), refus de choisir deux fois le même document. Le bouton marque les deux documents puis recharge la page sur ce couple (`?pe=&exe=`), **par un chargement complet** : c'est lui qui porte la CSP de la comparaison (piège n° 63).
+- Le dépôt d'un document de catégorie « Plans » propose désormais le type (PE / EXE / non précisé) et le numérote dès l'insertion.
+- Les règles de version (prochaine version libre par type, chaînage `parent_version_id`) sont **une seule fonction** dans `src/lib/utils/plans-pe-exe.ts`, utilisée par le marquage depuis l'onglet Documents, le dépôt et l'attribution. Le second marquage de l'attribution numérote en tenant compte du premier (un document passé d'EXE à PE ne compte plus parmi les EXE).
+- Marquer et retirer un marquage chaînent `.select("id")` et traitent l'absence de ligne comme un refus (piège n° 43) ; auparavant un refus RLS passait pour un succès.
+
+**Droits** : inchangés. `documents_update` reste réservé au rattaché du chantier et à l'administrateur, sous les politiques restrictives d'entreprise et de MFA. Aucune migration.
+
+**Tests** : `tests/plans-pe-exe.test.cjs` (versions, chaînage sans auto-référence, formats comparables).

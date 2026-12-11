@@ -2971,3 +2971,7 @@ La nouvelle visite et l'ajout en cours de visite passent par `SelecteurPoints` :
 ### Facturation mensuelle (2026-12-08)
 
 Migration 069. Les factures ne s'écrivent **que** par les procédures `SECURITY DEFINER` de la migration ; aucune écriture directe, même administrateur. Le lien facture ↔ visite vit dans `facture_sources` (les visites clôturées sont figées par la 059), unique par visite. Le numéro n'est attribué qu'à `emettre_facture`, compteur verrouillé dans la même transaction ; ne jamais introduire de séquence. Une facture émise est immuable et son PDF se rend depuis l'instantané, jamais depuis les paramètres courants. La route `tache-mensuelle` est la seule route sans session : secret `FACTURATION_CRON_SECRET`, appel local uniquement, correspondance exacte dans le middleware. Ne pas saisir d'IBAN ni de coordonnées réelles dans le code, les tests ou les PR (dépôt public). Voir `README-facturation.md` et §44.
+
+### Plans PE/EXE non marqués (2026-12-11)
+
+La page de comparaison propose de désigner le plan PE et le plan EXE parmi les documents du chantier quand l'un des deux manque (`attribution-plans.tsx`), et le dépôt d'un plan propose son type. Toute numérotation de version passe par `src/lib/utils/plans-pe-exe.ts` ; ne pas recopier la règle dans un composant. Toute écriture de marquage chaîne `.select("id")`. Spécification §45.

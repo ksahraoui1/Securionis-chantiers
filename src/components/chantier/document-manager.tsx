@@ -6,6 +6,11 @@ import { validateDocumentFile, getSafeExtension } from "@/lib/utils/file-validat
 import type { Tables } from "@/types/database";
 import { signerUrls } from "@/lib/utils/url-signee";
 import { extractStoragePath } from "@/lib/utils/storage-path";
+import {
+  versionPrecedente,
+  versionSuivante,
+  type TypePlan,
+} from "@/lib/utils/plans-pe-exe";
 
 interface DocumentManagerProps {
   chantierId: string;
@@ -23,7 +28,7 @@ const CATEGORIES: { value: string; label: string; icon: string }[] = [
 
 const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.value, c]));
 
-type PlanType = "PE" | "EXE";
+type PlanType = TypePlan;
 
 const PLAN_TYPES: Record<
   PlanType,
@@ -42,6 +47,9 @@ const PLAN_TYPES: Record<
     couleur: "#E67E22",
   },
 };
+
+const MESSAGE_REFUS =
+  "La modification a été refusée : vous n'êtes pas rattaché à ce chantier. Demandez à un administrateur de vous y rattacher.";
 
 // Dernier plan d'un type donné (version la plus élevée)
 function dernierPlan(
@@ -69,6 +77,9 @@ export function DocumentManager({ chantierId, initialDocuments }: DocumentManage
   const [showUpload, setShowUpload] = useState(false);
   const [uploadNom, setUploadNom] = useState("");
   const [uploadCategorie, setUploadCategorie] = useState("autre");
+  // Marquage PE/EXE dès le dépôt : sans lui, un plan rangé dans « Plans »
+  // restait invisible pour la comparaison.
+  const [uploadPlanType, setUploadPlanType] = useState<PlanType | "">("");
   const [uploadDescription, setUploadDescription] = useState("");
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -145,6 +156,9 @@ export function DocumentManager({ chantierId, initialDocuments }: DocumentManage
 
       const { data: { publicUrl } } = supabase.storage.from("rapports").getPublicUrl(path);
 
+      const typePlan = uploadCategorie === "plan" && uploadPlanType ? uploadPlanType : null;
+      const versionPlan = typePlan ? versionSuivante(documents, typePlan) : null;
+
       const { error: dbError } = await supabase.from("documents").insert({
         chantier_id: chantierId,
         nom: uploadNom.trim(),
@@ -153,6 +167,10 @@ export function DocumentManager({ chantierId, initialDocuments }: DocumentManage
         fichier_url: publicUrl,
         fichier_nom: uploadFile.name,
         fichier_taille: uploadFile.size,
+        plan_type: typePlan,
+        plan_version: versionPlan,
+        parent_version_id:
+          typePlan && versionPlan ? versionPrecedente(documents, typePlan, versionPlan) : null,
       });
 
       if (dbError) throw new Error(dbError.message);
@@ -160,6 +178,7 @@ export function DocumentManager({ chantierId, initialDocuments }: DocumentManage
       setShowUpload(false);
       setUploadNom("");
       setUploadCategorie("autre");
+      setUploadPlanType("");
       setUploadDescription("");
       setUploadFile(null);
       await loadDocuments();
@@ -268,11 +287,10 @@ export function DocumentManager({ chantierId, initialDocuments }: DocumentManage
   // Ouvre le formulaire de version en proposant la prochaine version libre
   function openPlanForm(docId: string, type: PlanType) {
     const doc = documents.find((d) => d.id === docId);
-    const dernier = dernierPlan(documents, type);
     const proposee =
       doc?.plan_type === type && doc.plan_version
         ? doc.plan_version
-        : (dernier?.plan_version ?? 0) + 1;
+        : versionSuivante(documents, type, docId);
     setMenuId(null);
     setPlanForm({ docId, type, version: String(proposee) });
   }
@@ -290,29 +308,22 @@ export function DocumentManager({ chantierId, initialDocuments }: DocumentManage
     setError(null);
 
     try {
-      // Chaîner sur la version précédente du même type, si elle existe
-      const precedent =
-        [...documents]
-          .filter(
-            (d) =>
-              d.id !== planForm.docId &&
-              d.plan_type === planForm.type &&
-              (d.plan_version ?? 0) < version
-          )
-          .sort((a, b) => (b.plan_version ?? 0) - (a.plan_version ?? 0))[0] ?? null;
-
       const supabase = createClient();
-      const { error: dbError } = await supabase
+      // `.select()` : un refus RLS ne lève aucune erreur, il ne touche aucune ligne.
+      const { data, error: dbError } = await supabase
         .from("documents")
         .update({
           plan_type: planForm.type,
           plan_version: version,
-          parent_version_id: precedent?.id ?? null,
+          // Chaîner sur la version précédente du même type, si elle existe
+          parent_version_id: versionPrecedente(documents, planForm.type, version, planForm.docId),
           updated_at: new Date().toISOString(),
         })
-        .eq("id", planForm.docId);
+        .eq("id", planForm.docId)
+        .select("id");
 
       if (dbError) throw new Error(dbError.message);
+      if (!data || data.length === 0) throw new Error(MESSAGE_REFUS);
 
       setPlanForm(null);
       await loadDocuments();
@@ -330,7 +341,7 @@ export function DocumentManager({ chantierId, initialDocuments }: DocumentManage
     setError(null);
 
     const supabase = createClient();
-    const { error: dbError } = await supabase
+    const { data, error: dbError } = await supabase
       .from("documents")
       .update({
         plan_type: null,
@@ -338,10 +349,15 @@ export function DocumentManager({ chantierId, initialDocuments }: DocumentManage
         parent_version_id: null,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", docId);
+      .eq("id", docId)
+      .select("id");
 
     if (dbError) {
       setError(dbError.message);
+      return;
+    }
+    if (!data || data.length === 0) {
+      setError(MESSAGE_REFUS);
       return;
     }
     await loadDocuments();
@@ -410,6 +426,23 @@ export function DocumentManager({ chantierId, initialDocuments }: DocumentManage
               />
             </div>
           </div>
+
+          {uploadCategorie === "plan" && (
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">
+                Type de plan (pour la comparaison)
+              </label>
+              <select
+                value={uploadPlanType}
+                onChange={(e) => setUploadPlanType(e.target.value as PlanType | "")}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 min-h-touch text-sm"
+              >
+                <option value="">Non précisé</option>
+                <option value="PE">PE — Plan d&apos;enquête publique</option>
+                <option value="EXE">EXE — Plan d&apos;exécution</option>
+              </select>
+            </div>
+          )}
 
           <div>
             <input
