@@ -60,7 +60,8 @@ export default async function ModifierChantierPage({
     const { data: inspecteurs } = await supabase
       .from("profiles")
       .select("id, nom, email")
-      .eq("role", "inspecteur");
+      .eq("role", "inspecteur")
+      .is("desactive_le", null);
 
     allInspecteurs = inspecteurs ?? [];
   }

@@ -66,14 +66,18 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Aucune modification" }, { status: 400 });
   }
 
-  const { error: updateError } = await serviceClient
+  const { data: modifies, error: updateError } = await serviceClient
     .from("profiles")
     .update(updates)
     .eq("id", userId)
-    .eq("entreprise_id", profile.entreprise_id);
+    .eq("entreprise_id", profile.entreprise_id)
+    .select("id");
 
-  if (updateError) {
-    console.error("Update user error:", updateError.message);
+  if (updateError?.message.includes("DERNIER_ADMINISTRATEUR")) {
+    return NextResponse.json({ error: "L'entreprise doit garder au moins un administrateur actif." }, { status: 409 });
+  }
+  if (updateError || modifies?.length !== 1) {
+    console.error("Update user error:", updateError?.message ?? "aucune ligne modifiée");
     return NextResponse.json({ error: "Impossible de modifier l'utilisateur" }, { status: 500 });
   }
 

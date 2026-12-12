@@ -22,6 +22,14 @@ export async function requireApiUser(supabase: SupabaseClient): Promise<ApiSessi
       ) };
     }
     if (!autorisee) {
+      // Le refus est acquis ; cette lecture ne sert qu'à en donner la raison.
+      const { data: desactive } = await supabase.rpc("compte_desactive");
+      if (desactive === true) {
+        return { user: null, response: NextResponse.json(
+          { error: "Ce compte est désactivé.", code: "COMPTE_DESACTIVE" },
+          { status: 403 },
+        ) };
+      }
       return { user: null, response: NextResponse.json(
         { error: "Validez votre second facteur pour continuer.", code: "MFA_REQUIRED" },
         { status: 403 },

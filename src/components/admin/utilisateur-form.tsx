@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { validatePassword } from "@/lib/utils/security";
 
 interface UtilisateurFormProps {
   onSaved: () => void;
@@ -26,8 +27,9 @@ export function UtilisateurForm({ onSaved, onCancel }: UtilisateurFormProps) {
       return;
     }
 
-    if (password.length < 6) {
-      setError("Le mot de passe doit contenir au moins 6 caractères.");
+    const erreurMotDePasse = validatePassword(password);
+    if (erreurMotDePasse) {
+      setError(`${erreurMotDePasse}.`);
       return;
     }
 
@@ -91,7 +93,7 @@ export function UtilisateurForm({ onSaved, onCancel }: UtilisateurFormProps) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          minLength={6}
+          minLength={8}
           className="w-full rounded-lg border border-gray-300 px-4 py-3 min-h-touch"
         />
       </div>

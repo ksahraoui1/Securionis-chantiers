@@ -87,7 +87,10 @@ export function InspecteurAttribution({
   }
 
   return (
-    <Card title="Inspecteurs attribues">
+    <Card title="Inspecteurs attribués">
+      <p className="mb-3 text-sm text-gray-500">
+        Tous les inspecteurs de votre entreprise sont attribués automatiquement. Vous pouvez en retirer un de ce chantier.
+      </p>
       {error && (
         <div className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">
           {error}
@@ -96,7 +99,7 @@ export function InspecteurAttribution({
 
       {currentInspecteurs.length === 0 ? (
         <p className="text-sm text-gray-500 mb-3">
-          Aucun inspecteur attribue.
+          Aucun inspecteur attribué.
         </p>
       ) : (
         <ul className="space-y-2 mb-4">
@@ -126,7 +129,7 @@ export function InspecteurAttribution({
             onChange={(e) => setSelectedId(e.target.value)}
             className="flex-1 rounded-lg border border-gray-300 px-3 py-2 min-h-[44px] text-sm"
           >
-            <option value="">Selectionner un inspecteur</option>
+            <option value="">Sélectionner un inspecteur</option>
             {availableInspecteurs.map((insp) => (
               <option key={insp.id} value={insp.id}>
                 {insp.nom} ({insp.email})

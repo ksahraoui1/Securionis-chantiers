@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { EcranVerification } from "./ecran-verification";
+import { EcranCompteDesactive } from "./ecran-compte-desactive";
 
 export const metadata = { title: "Vérification en deux étapes" };
 
@@ -26,6 +27,11 @@ export default async function PageVerification() {
     throw new Error("Vérification de sécurité indisponible. Réessayez plus tard.");
   }
   if (mfaValide) redirect("/dashboard");
+  const { data: desactive, error: erreurCompte } = await supabase.rpc("compte_desactive");
+  if (erreurCompte || typeof desactive !== "boolean") {
+    throw new Error("Vérification de sécurité indisponible. Réessayez plus tard.");
+  }
+  if (desactive) return <EcranCompteDesactive />;
   const { data: facteurs, error: erreurFacteurs } = await supabase.auth.mfa.listFactors();
   const facteur = facteurs?.all.find((f) => f.status === "verified");
   if (erreurFacteurs || !facteur) {

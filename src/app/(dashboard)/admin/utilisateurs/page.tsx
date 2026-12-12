@@ -29,12 +29,15 @@ export default function AdminUtilisateursPage() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingUser, setEditingUser] = useState<Tables<"profiles"> | null>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
+  const [activationId, setActivationId] = useState<string | null>(null);
+  const [monId, setMonId] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadProfiles = useCallback(async () => {
     const supabase = createClient();
+    const { data: session } = await supabase.auth.getUser();
+    setMonId(session.user?.id ?? null);
     const { data } = await supabase
       .from("profiles")
       .select("*")
@@ -69,29 +72,28 @@ export default function AdminUtilisateursPage() {
     }
   }
 
-  async function handleDelete(userId: string) {
+  async function handleActivation(userId: string, actif: boolean) {
     setActionLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/delete-user", {
-        method: "DELETE",
+      const res = await fetch("/api/admin/activation-compte", {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId }),
+        body: JSON.stringify({ userId, actif }),
       });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Erreur lors de la suppression");
-      }
-      setShowDeleteConfirm(null);
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || "Erreur lors de la modification du compte");
+      if (data?.avertissement) setError(data.avertissement);
       await loadProfiles();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur");
     } finally {
+      setActivationId(null);
       setActionLoading(false);
     }
   }
 
-  const deleteTarget = profiles.find((p) => p.id === showDeleteConfirm);
+  const compteCible = profiles.find((p) => p.id === activationId);
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -134,6 +136,9 @@ export default function AdminUtilisateursPage() {
                 <p className="font-medium text-gray-900 truncate">{profile.nom}</p>
                 <p className="text-sm text-gray-500 truncate">{profile.email}</p>
               </div>
+              {profile.desactive_le && (
+                <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-200 text-gray-700">Désactivé</span>
+              )}
               <span
                 className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-medium ${
                   COULEUR_ROLE[profile.role] ?? "bg-gray-100 text-gray-600"
@@ -150,14 +155,17 @@ export default function AdminUtilisateursPage() {
                 >
                   <span translate="no" className="material-symbols-outlined text-lg">edit</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setShowDeleteConfirm(profile.id)}
-                  className="p-2 min-h-[44px] min-w-[44px] text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors flex items-center justify-center"
-                  title="Supprimer"
-                >
-                  <span translate="no" className="material-symbols-outlined text-lg">delete</span>
-                </button>
+                {profile.id !== monId && (
+                  <button
+                    type="button"
+                    onClick={() => setActivationId(profile.id)}
+                    className="p-2 min-h-[44px] min-w-[44px] text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors flex items-center justify-center"
+                    title={profile.desactive_le ? "Réactiver" : "Désactiver"}
+                    aria-label={`${profile.desactive_le ? "Réactiver" : "Désactiver"} ${profile.nom}`}
+                  >
+                    <span translate="no" className="material-symbols-outlined text-lg">{profile.desactive_le ? "person_check" : "person_off"}</span>
+                  </button>
+                )}
               </div>
             </div>
           ))}
@@ -195,34 +203,32 @@ export default function AdminUtilisateursPage() {
         )}
       </Modal>
 
-      {/* Modal confirmation suppression */}
+      {/* Modal désactivation / réactivation */}
       <Modal
-        isOpen={!!showDeleteConfirm}
-        onClose={() => setShowDeleteConfirm(null)}
-        title="Supprimer l'utilisateur"
+        isOpen={!!compteCible}
+        onClose={() => setActivationId(null)}
+        title={compteCible?.desactive_le ? "Réactiver le compte" : "Désactiver le compte"}
         footer={
           <div className="flex gap-3">
-            <Button
-              variant="secondary"
-              onClick={() => setShowDeleteConfirm(null)}
-            >
+            <Button variant="secondary" onClick={() => setActivationId(null)}>
               Annuler
             </Button>
-            <button
-              type="button"
-              onClick={() => showDeleteConfirm && handleDelete(showDeleteConfirm)}
-              disabled={actionLoading}
-              className="px-4 py-2 min-h-[44px] bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 disabled:opacity-50"
+            <Button
+              loading={actionLoading}
+              onClick={() => compteCible && handleActivation(compteCible.id, !!compteCible.desactive_le)}
             >
-              {actionLoading ? "Suppression..." : "Supprimer"}
-            </button>
+              {compteCible?.desactive_le ? "Réactiver" : "Désactiver"}
+            </Button>
           </div>
         }
       >
-        {deleteTarget && (
+        {compteCible && (
           <p className="text-sm text-gray-700">
-            Voulez-vous vraiment supprimer <strong>{deleteTarget.nom}</strong> ({deleteTarget.email}) ?
-            Cette action est irréversible.
+            {compteCible.desactive_le ? (
+              <><strong>{compteCible.nom}</strong> pourra de nouveau se connecter et retrouvera les chantiers de l&apos;entreprise.</>
+            ) : (
+              <><strong>{compteCible.nom}</strong> n&apos;aura plus accès à l&apos;application. Ses visites, ses constats et ses rapports sont conservés. Vous pourrez réactiver le compte à tout moment.</>
+            )}
           </p>
         )}
       </Modal>
