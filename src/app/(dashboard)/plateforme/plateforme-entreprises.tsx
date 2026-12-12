@@ -6,7 +6,7 @@ import { Modal } from "@/components/ui/modal";
 
 interface Entreprise {
   id: string; nom: string; depuis: string; inscrite: boolean; suspendue_le: string | null;
-  max_comptes: number | null; max_emails_jour: number | null; protegee: boolean; comptes: number;
+  max_comptes: number | null; max_emails_jour: number | null; protegee: boolean; comptes: number; documents_manquants: number;
 }
 export interface EtatPlateforme { inscriptions_ouvertes: boolean; max_entreprises: number; entreprises: Entreprise[] }
 
@@ -29,16 +29,16 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
   const [emails, setEmails] = useState("");
   const inscrites = etat.entreprises.filter((e) => e.inscrite).length;
 
-  async function envoyer(route: string, corps: object) {
+  async function envoyer(route: string, corps: object, method = "PATCH") {
     setEnvoi(true);
     setErreur(null);
     try {
-      const reponse = await fetch(route, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) });
+      const reponse = await fetch(route, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) });
       if (!reponse.ok) throw new Error((await reponse.json().catch(() => null))?.error ?? `Erreur ${reponse.status}`);
-      router.refresh();
     } catch (err) {
       setErreur(err instanceof Error ? err.message : "Modification impossible.");
     } finally {
+      router.refresh();
       setEnvoi(false);
       setOuverture(false);
       setSuspension(null);
@@ -98,6 +98,14 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
                 Depuis le {date(e.depuis)} · {e.comptes} compte{e.comptes > 1 ? "s" : ""} actif{e.comptes > 1 ? "s" : ""}{e.max_comptes === null ? "" : ` sur ${e.max_comptes}`}
                 {" · "}{e.max_emails_jour === null ? "emails sans limite" : `${e.max_emails_jour} emails par jour`}
               </p>
+              {e.documents_manquants > 0 && (
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-amber-800">
+                  <span>{e.documents_manquants} document{e.documents_manquants > 1 ? "s" : ""} de départ encore à copier</span>
+                  <button type="button" disabled={envoi} className={SECONDAIRE} onClick={() => envoyer("/api/plateforme/documents", { entrepriseId: e.id }, "POST")}>
+                    {envoi ? "En cours…" : "Reprendre la copie"}
+                  </button>
+                </div>
+              )}
             </div>
             {e.protegee ? <span className="text-sm text-gray-500">Votre entreprise</span> : (
               <div className="flex flex-wrap gap-2">

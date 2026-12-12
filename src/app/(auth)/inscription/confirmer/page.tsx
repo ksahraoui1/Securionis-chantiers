@@ -56,6 +56,7 @@ export default function PageConfirmation() {
         <div className="text-center" role="status">
           <h1 className="text-xl font-bold text-gray-900">Votre espace est prêt</h1>
           <p className="text-sm text-gray-600 mt-3">Connectez-vous avec votre adresse email et le mot de passe choisi.</p>
+          <p className="text-sm text-gray-600 mt-2">Votre checklist est en place. Les documents de référence arrivent dans les prochaines minutes.</p>
           <a href="/login" className="mt-6 flex items-center justify-center w-full min-h-touch py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700">Se connecter</a>
         </div>
       ) : refus ? (

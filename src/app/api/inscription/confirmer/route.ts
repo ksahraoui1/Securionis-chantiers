@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { validatePassword } from "@/lib/utils/security";
+import { copierDocumentsDepart } from "@/lib/entreprise/documents-depart";
 import { cleAppelant, empreinte, FERMEES, jetonValide, LIEN_INVALIDE, lireCorps, TROP } from "@/lib/entreprise/inscription";
 
 const INDISPONIBLE = () => NextResponse.json(
@@ -11,7 +12,8 @@ const INDISPONIBLE = () => NextResponse.json(
 /**
  * Seconde étape : le lien prouve l'adresse, l'utilisateur choisit son mot de
  * passe. Le compte Auth est créé d'abord, sans entreprise donc sans aucun droit ;
- * la base crée ensuite l'entreprise et l'y rattache en une transaction.
+ * la base crée ensuite l'entreprise, sa checklist et y rattache le compte en une
+ * transaction. Les documents de départ suivent après la réponse.
  *
  * Un compte resté sans entreprise n'est jamais supprimé ici : après une réponse
  * perdue, il pourrait être déjà rattaché. Le même lien reprend où il en était.
@@ -54,5 +56,10 @@ export async function POST(request: Request) {
   if (error?.message.includes("INSCRIPTIONS_FERMEES")) return FERMEES();
   if (error?.message.includes("INSCRIPTION_INVALIDE")) return LIEN_INVALIDE();
   if (error || !entreprise) { console.error("Inscription, création de l'entreprise :", error?.message); return INDISPONIBLE(); }
+  after(async () => {
+    // Second passage pour une erreur passagère ; au-delà, l'espace Plateforme
+    // montre ce qui manque et permet de reprendre.
+    if (await copierDocumentsDepart(entreprise) !== 0) await copierDocumentsDepart(entreprise);
+  });
   return NextResponse.json({ success: true });
 }

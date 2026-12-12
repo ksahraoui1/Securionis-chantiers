@@ -1082,3 +1082,23 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 **Avant d'ouvrir les inscriptions** : référentiel et documents de départ (une nouvelle entreprise n'a aujourd'hui aucun point de contrôle), contact des emails et plafonds d'IA par entreprise, facturation masquée pour les autres, contrat de traitement des données validé par un juriste.
 
 **Déploiement (12 décembre 2026)** : migration 072 appliquée avant le code (version `20261212113805`), puis superutilisateur désigné en base. Empreinte des 35 tables et des 681 fichiers identique avant la migration, après elle et après la mise en service ; les 18 fonctions en base correspondent au dépôt. Accès relus sous chaque rôle : inchangés, l'espace plateforme n'étant ouvert qu'au superutilisateur avec son second facteur. PR #117, bascule en 2,3 s, image de retour `securionis-app:rollback-1c3464c-20261212b`. Vérifié sur le site : demande d'inscription refusée (403), routes de la plateforme refusées sans session (401), contrôle quotidien du serveur à 0. **Reste à éprouver** : page Plateforme avec le compte réel, et envoi réel d'un email d'inscription à l'ouverture.
+
+## 49. Checklist et documents de départ de chaque entreprise (12 décembre 2026)
+
+**Demande** : une nouvelle entreprise dispose de la checklist et des documents existants, et modifie sa copie sans toucher à l'original.
+
+**État** : développé et éprouvé hors production. **Non déployé** à la rédaction.
+
+**Checklist** : les 445 points standards actifs, leurs 26 catégories et leurs thèmes sont copiés dans la transaction qui crée l'entreprise. Les points personnels, désactivés ou créés sur le terrain restent dans l'entreprise modèle. Aucun texte copié ne la mentionne (vérifié). Sans entreprise modèle, les inscriptions restent fermées.
+
+**Documents** : 75 documents de la bibliothèque et les 3 pièces jointes aux points standards, soit environ 100 Mo par entreprise. Les fichiers ne se copient pas en SQL : la transaction pose une file, le serveur copie après avoir répondu, puis la base inscrit chaque document avec ses liens. Deux passages automatiques ; ensuite, l'espace Plateforme affiche ce qui manque et permet de reprendre. Un document supprimé par l'entreprise ne revient pas.
+
+**Liste fermée** : elle est composée au déploiement. Un document ajouté plus tard par l'entreprise modèle reste chez elle. « Construction Villeneuve » (Conditions communales), propre à un chantier, est écarté. Une modification d'un point standard du modèle profite en revanche aux entreprises inscrites ensuite, jamais à celles qui le sont déjà.
+
+**Écart corrigé au dépôt** : la production laisse un administrateur modifier les points standards de son entreprise, mais la seule définition versionnée (011) le limitait aux points personnalisés. La 073 réécrit la règle de production à l'identique.
+
+**Vérifications** : `security-db-referentiel.sql` (empreinte de toutes les tables identique, rejeu, modèle inchangé, isolement, liste fermée), `inscription.test.cjs`, puis un essai complet sur pile Supabase locale avec 79 fichiers : inscription en 135 ms, octets identiques, visite remplie sur un point copié, stockage coupé pendant l'inscription, deux reprises simultanées sans doublon.
+
+**Ordre de mise en production** : migration 073, puis code. L'ancien code fonctionne avec la nouvelle base, mais ne copierait pas les documents ; les inscriptions restent fermées entre-temps.
+
+**Avant d'ouvrir les inscriptions** : contact des emails et plafonds d'IA par entreprise, facturation masquée pour les autres, contrat de traitement des données validé par un juriste.
