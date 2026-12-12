@@ -1087,7 +1087,7 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 
 **Demande** : une nouvelle entreprise dispose de la checklist et des documents existants, et modifie sa copie sans toucher à l'original.
 
-**État** : développé et éprouvé hors production. **Non déployé** à la rédaction.
+**État** : en production depuis le 12 décembre 2026, inscriptions **fermées**.
 
 **Checklist** : les 445 points standards actifs, leurs 26 catégories et leurs thèmes sont copiés dans la transaction qui crée l'entreprise. Les points personnels, désactivés ou créés sur le terrain restent dans l'entreprise modèle. Aucun texte copié ne la mentionne (vérifié). Sans entreprise modèle, les inscriptions restent fermées.
 
@@ -1102,3 +1102,5 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 **Ordre de mise en production** : migration 073, puis code. L'ancien code fonctionne avec la nouvelle base, mais ne copierait pas les documents ; les inscriptions restent fermées entre-temps.
 
 **Avant d'ouvrir les inscriptions** : contact des emails et plafonds d'IA par entreprise, facturation masquée pour les autres, contrat de traitement des données validé par un juriste.
+
+**Déploiement (12 décembre 2026)** : migration 073 appliquée avant le code (version `20261212120157`), avec une garde qui l'aurait annulée sans exactement 75 documents et 3 pièces. Empreinte des 35 tables et des 681 fichiers identique avant, après la migration et après la mise en service. Création d'une entreprise simulée sur les données réelles dans une transaction annulée : 445 points aux textes identiques, 26 catégories, 440 thèmes, 78 fichiers tous présents, 0,3 s. PR #119, bascule en 2,4 s, image de retour `securionis-app:rollback-b7e8ed5-20261212c`. **Reste à éprouver** : la copie réelle des fichiers sur le stockage de production, à la première inscription.
