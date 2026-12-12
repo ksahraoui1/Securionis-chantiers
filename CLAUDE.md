@@ -150,7 +150,7 @@ Copier `.env.example` → `.env.local` et renseigner :
 
 ### Migrations
 
-Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `072`. Appliquer via :
+Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `073`. Appliquer via :
 ```bash
 npx supabase db push --linked
 # ou pour une migration spécifique :
@@ -2987,3 +2987,7 @@ Migration 071. Un inspecteur actif est rattaché par la base à tous les chantie
 ### Inscription des entreprises et plateforme (2026-12-12)
 
 Migration 072. Une entreprise s'inscrit par `/inscription` : lien par email, puis mot de passe ; aucun compte avant cette preuve, jeton conservé sous forme d'empreinte, jamais de texte saisi dans l'email. Les inscriptions sont fermées par défaut (`plateforme_reglages`) et ne doivent pas être ouvertes avant le référentiel de départ. Le superutilisateur est une ligne de `securionis_prive.plateforme_administrateurs`, pas un rôle : `est_superutilisateur()` exige le second facteur et n'ouvre **aucune** donnée d'une autre entreprise ; ne pas l'ajouter aux politiques RLS. `entreprises.suspendue_le` ferme tout par `session_mfa_valide`, `user_role` et `user_entreprise`. Les clients n'écrivent dans `entreprises` que les colonnes de coordonnées (droits par colonne) : toute nouvelle colonne modifiable demande un `grant`. Tout nouvel envoi d'email passe par `refuserSiQuotaEmails`. ⚠️ Supabase refuse, sur les appels API, un `UPDATE`/`DELETE` sans `WHERE`, même dans une fonction `SECURITY DEFINER` ; PostgreSQL seul ne le montre pas. Spécification §48.
+
+### Référentiel de départ des nouvelles entreprises (2026-12-12)
+
+Migration 073. Une entreprise inscrite reçoit sa copie des points standards actifs de l'entreprise modèle (`plateforme_reglages.entreprise_modele`), dans la transaction qui la crée. Les identifiants des copies viennent de `securionis_prive.id_copie(source, entreprise)` : ne pas les générer autrement, les liens entre points et documents en dépendent. Les fichiers sont copiés ensuite par `copierDocumentsDepart` (après la réponse, reprise depuis `/plateforme`) ; la file `documents_a_copier` fait foi et un document n'est inscrit qu'une fois son fichier présent. `documents_depart` est une **liste fermée** : un document ajouté par l'entreprise modèle n'est jamais distribué sans y être inscrit. En revanche, une modification d'un point standard du modèle se retrouve chez les entreprises inscrites ensuite. Spécification §49.

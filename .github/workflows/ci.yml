@@ -115,6 +115,11 @@ jobs:
             PGPASSWORD: security-test-only
           run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/security-db-inscription.sql
 
+        - name: Starter checklist and documents for each new company
+          env:
+            PGPASSWORD: security-test-only
+          run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/security-db-referentiel.sql
+
         - name: Type-check
           run: npx tsc --noEmit
 
