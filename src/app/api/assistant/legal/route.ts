@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { getAnthropicApiKey } from "@/lib/env";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { refuserSiQuotaIa } from "@/lib/entreprise/quota-ia";
 import { chercherCorpus, formaterCorpus, sourcesCitees } from "@/lib/assistant/recherche-corpus";
 
 /**
@@ -100,6 +101,9 @@ Règles :
 6. Propose des formulations utilisables directement dans un rapport d'inspection
 7. Si la question sort du domaine construction/sécurité, indique poliment que tu ne peux aider que sur ces sujets
 8. Réponds en texte brut uniquement. N'utilise JAMAIS de formatage markdown. Utilise des retours à la ligne et des espaces pour structurer ta réponse. Pour les listes, utilise des numéros (1. 2. 3.) ou des tirets simples suivis d'un espace${contextBlock}${blocCorpus}`;
+
+  const plafond = await refuserSiQuotaIa(user.id);
+  if (plafond) return plafond;
 
   const anthropic = new Anthropic({ apiKey });
 

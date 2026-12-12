@@ -14,12 +14,13 @@ export async function PATCH(request: Request) {
   const corps = await lireCorps(request);
   if (!corps || typeof corps.entrepriseId !== "string" || !UUID.test(corps.entrepriseId) || typeof corps.suspendue !== "boolean"
     || !(corps.maxComptes === null || entier(corps.maxComptes, 1, 1000))
-    || !(corps.maxEmailsJour === null || entier(corps.maxEmailsJour, 1, 10000))) {
+    || !(corps.maxEmailsJour === null || entier(corps.maxEmailsJour, 1, 10000))
+    || !(corps.maxIaMois === null || entier(corps.maxIaMois, 1, 100000))) {
     return NextResponse.json({ error: "Demande invalide" }, { status: 400 });
   }
   const { error } = await (await createServiceClient()).rpc("plateforme_modifier_entreprise", {
     p_acteur: acces.user.id, p_entreprise: corps.entrepriseId, p_suspendue: corps.suspendue,
-    p_max_comptes: corps.maxComptes, p_max_emails: corps.maxEmailsJour,
+    p_max_comptes: corps.maxComptes, p_max_emails: corps.maxEmailsJour, p_max_ia: corps.maxIaMois,
   });
   if (error?.message.includes("ENTREPRISE_PROTEGEE")) {
     return NextResponse.json({ error: "Votre propre entreprise ne peut être ni suspendue ni limitée." }, { status: 409 });

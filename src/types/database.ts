@@ -56,6 +56,7 @@ export type Database = {
           suspendue_le: string | null;
           max_comptes: number | null;
           max_emails_jour: number | null;
+          max_ia_mois: number | null;
         };
         Insert: {
           id?: string;

@@ -120,6 +120,11 @@ jobs:
             PGPASSWORD: security-test-only
           run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/security-db-referentiel.sql
 
+        - name: Per-company AI quota, invoicing and finding numbers
+          env:
+            PGPASSWORD: security-test-only
+          run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/security-db-identite.sql
+
         - name: Type-check
           run: npx tsc --noEmit
 

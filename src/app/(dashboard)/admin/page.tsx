@@ -6,7 +6,10 @@ import { Users, FileText, Building2, CheckSquare, Images, File, Receipt, Globe }
 
 export default async function AdminPage() {
   const supabase = await createClient();
-  const { data: superutilisateur } = await supabase.rpc("est_superutilisateur");
+  const [{ data: superutilisateur }, { data: facturation }] = await Promise.all([
+    supabase.rpc("est_superutilisateur"),
+    supabase.rpc("facturation_autorisee"),
+  ]);
 
   return (
     <div className="space-y-8 p-8">
@@ -20,21 +23,23 @@ export default async function AdminPage() {
       {/* Grille des options admin */}
       <div className="grid gap-6 md:grid-cols-2">
         {/* Facturation */}
-        <Link href="/admin/facturation">
-          <div className="group rounded-lg border border-gray-200 p-6 hover:border-teal-500 hover:shadow-lg transition-all">
-            <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-teal-100 p-3">
-                <Receipt className="h-6 w-6 text-teal-600" />
-              </div>
-              <div>
-                <h2 className="font-semibold text-gray-900">Facturation</h2>
-                <p className="text-sm text-gray-600">
-                  Factures mensuelles, clients et paramètres
-                </p>
+        {facturation === true && (
+          <Link href="/admin/facturation">
+            <div className="group rounded-lg border border-gray-200 p-6 hover:border-teal-500 hover:shadow-lg transition-all">
+              <div className="flex items-center gap-3">
+                <div className="rounded-lg bg-teal-100 p-3">
+                  <Receipt className="h-6 w-6 text-teal-600" />
+                </div>
+                <div>
+                  <h2 className="font-semibold text-gray-900">Facturation</h2>
+                  <p className="text-sm text-gray-600">
+                    Factures mensuelles, clients et paramètres
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-        </Link>
+          </Link>
+        )}
 
         {/* Utilisateurs */}
         <Link href="/admin/utilisateurs">

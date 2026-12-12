@@ -125,7 +125,7 @@ export async function GET() {
           new Paragraph({
             alignment: AlignmentType.CENTER,
             spacing: { after: 200 },
-            children: [new TextRun({ text: "© 2026 BTP-UP. Tous droits réservés.", size: 20, color: "9ca3af" })],
+            children: [new TextRun({ text: "© 2026 Securionis Chantiers. Tous droits réservés.", size: 20, color: "9ca3af" })],
           }),
 
           // ===== TABLE DES MATIÈRES =====
@@ -417,7 +417,8 @@ export async function GET() {
           para("La page « Entreprise » permet de configurer les informations de votre société :"),
           bullet("Nom de l'entreprise"),
           bullet("Adresse, NPA, Ville"),
-          bullet("Téléphone et email"),
+          bullet("Téléphone"),
+          bullet("Email : c'est l'adresse de réponse indiquée à vos destinataires au début de chaque email envoyé"),
           bullet("Logo (affiché dans les rapports PDF et l'application)"),
           para("Ces informations apparaissent dans tous les rapports PDF et les emails envoyés."),
 
@@ -437,6 +438,9 @@ export async function GET() {
           bullet("Chantiers et visites illimités"),
           bullet("10 photos par visite"),
           bullet("Rapports PDF et envoi par email"),
+          empty(),
+          subtitle("10.3 Limites de l'entreprise"),
+          para("Le nombre de comptes, d'emails par jour et de demandes à l'IA par mois peut être plafonné pour votre entreprise. Le plafond de l'IA, commun à tous les comptes, se renouvelle le 1er du mois. L'application vous prévient quand une limite est atteinte."),
           empty(),
           para("Le changement de rôle est effectué par un administrateur depuis la gestion des utilisateurs."),
 
@@ -477,7 +481,7 @@ export async function GET() {
           empty(),
           new Paragraph({
             alignment: AlignmentType.CENTER,
-            children: [new TextRun({ text: "© 2026 BTP-UP — Santé et Sécurité au Travail", size: 18, color: "9ca3af", italics: true })],
+            children: [new TextRun({ text: "© 2026 Securionis Chantiers — Santé et Sécurité au Travail", size: 18, color: "9ca3af", italics: true })],
           }),
           new Paragraph({
             alignment: AlignmentType.CENTER,

@@ -6,7 +6,7 @@ import { Modal } from "@/components/ui/modal";
 
 interface Entreprise {
   id: string; nom: string; depuis: string; inscrite: boolean; suspendue_le: string | null;
-  max_comptes: number | null; max_emails_jour: number | null; protegee: boolean; comptes: number; documents_manquants: number;
+  max_comptes: number | null; max_emails_jour: number | null; max_ia_mois: number | null; ia_mois: number; protegee: boolean; comptes: number; documents_manquants: number;
 }
 export interface EtatPlateforme { inscriptions_ouvertes: boolean; max_entreprises: number; entreprises: Entreprise[] }
 
@@ -27,6 +27,7 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
   const [limites, setLimites] = useState<Entreprise | null>(null);
   const [comptes, setComptes] = useState("");
   const [emails, setEmails] = useState("");
+  const [ia, setIa] = useState("");
   const inscrites = etat.entreprises.filter((e) => e.inscrite).length;
 
   async function envoyer(route: string, corps: object, method = "PATCH") {
@@ -46,9 +47,9 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
     }
   }
   const regler = (ouvertes: boolean) => envoyer("/api/plateforme/reglages", { ouvertes, maxEntreprises: Number(plafond) });
-  const modifier = (e: Entreprise, changement: Partial<{ suspendue: boolean; maxComptes: number | null; maxEmailsJour: number | null }>) =>
+  const modifier = (e: Entreprise, changement: Partial<{ suspendue: boolean; maxComptes: number | null; maxEmailsJour: number | null; maxIaMois: number | null }>) =>
     envoyer("/api/plateforme/entreprise", {
-      entrepriseId: e.id, suspendue: e.suspendue_le !== null, maxComptes: e.max_comptes, maxEmailsJour: e.max_emails_jour, ...changement,
+      entrepriseId: e.id, suspendue: e.suspendue_le !== null, maxComptes: e.max_comptes, maxEmailsJour: e.max_emails_jour, maxIaMois: e.max_ia_mois, ...changement,
     });
 
   return (
@@ -97,6 +98,7 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
               <p className="text-sm text-gray-600">
                 Depuis le {date(e.depuis)} · {e.comptes} compte{e.comptes > 1 ? "s" : ""} actif{e.comptes > 1 ? "s" : ""}{e.max_comptes === null ? "" : ` sur ${e.max_comptes}`}
                 {" · "}{e.max_emails_jour === null ? "emails sans limite" : `${e.max_emails_jour} emails par jour`}
+                {" · "}{e.max_ia_mois === null ? "IA sans limite" : `IA : ${e.ia_mois} demande${e.ia_mois > 1 ? "s" : ""} sur ${e.max_ia_mois} ce mois`}
               </p>
               {e.documents_manquants > 0 && (
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-amber-800">
@@ -110,7 +112,7 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
             {e.protegee ? <span className="text-sm text-gray-500">Votre entreprise</span> : (
               <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={envoi} className={SECONDAIRE} onClick={() => {
-                  setComptes(e.max_comptes?.toString() ?? ""); setEmails(e.max_emails_jour?.toString() ?? ""); setLimites(e);
+                  setComptes(e.max_comptes?.toString() ?? ""); setEmails(e.max_emails_jour?.toString() ?? ""); setIa(e.max_ia_mois?.toString() ?? ""); setLimites(e);
                 }}>Limites</button>
                 {e.suspendue_le
                   ? <button type="button" disabled={envoi} onClick={() => modifier(e, { suspendue: false })} className={SECONDAIRE}>Rétablir l&apos;accès</button>
@@ -136,7 +138,7 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
         </div>
       </Modal>
       <Modal isOpen={limites !== null} onClose={() => setLimites(null)} title={`Limites — ${limites?.nom ?? ""}`}>
-        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (limites) void modifier(limites, { maxComptes: limite(comptes), maxEmailsJour: limite(emails) }); }}>
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (limites) void modifier(limites, { maxComptes: limite(comptes), maxEmailsJour: limite(emails), maxIaMois: limite(ia) }); }}>
           <div>
             <label htmlFor="max-comptes" className="block text-sm text-gray-700 mb-1">Comptes actifs (vide = sans limite)</label>
             <input id="max-comptes" type="number" min={1} max={1000} value={comptes} onChange={(e) => setComptes(e.target.value)} className={CHAMP} />
@@ -144,6 +146,10 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
           <div>
             <label htmlFor="max-emails" className="block text-sm text-gray-700 mb-1">Destinataires d&apos;emails par jour (vide = sans limite)</label>
             <input id="max-emails" type="number" min={1} max={10000} value={emails} onChange={(e) => setEmails(e.target.value)} className={CHAMP} />
+          </div>
+          <div>
+            <label htmlFor="max-ia" className="block text-sm text-gray-700 mb-1">Demandes à l&apos;IA par mois (vide = sans limite)</label>
+            <input id="max-ia" type="number" min={1} max={100000} value={ia} onChange={(e) => setIa(e.target.value)} className={CHAMP} />
           </div>
           <div className="flex flex-wrap gap-3">
             <button type="button" onClick={() => setLimites(null)} className={SECONDAIRE}>Annuler</button>

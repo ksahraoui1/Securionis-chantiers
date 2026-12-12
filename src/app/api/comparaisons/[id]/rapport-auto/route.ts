@@ -8,6 +8,7 @@ import { getLimits } from "@/lib/roles/limites";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { refuserSiQuotaEmails } from "@/lib/entreprise/quota-emails";
 import { getResendApiKey, getResendFromEmail } from "@/lib/env";
+import { avertissementReponse } from "@/lib/email/avertissement";
 import {
   chargerComparaison,
   lireCapturePng,
@@ -387,7 +388,7 @@ export async function POST(
             to: adresses,
             subject: `Rapport de comparaison de plans — ${donnees.chantierNom}`,
             html: `
-              <p><strong>Ne veuille pas répondre à cette email ! Utilisez : ks.aigle@gmail.com</strong></p>
+              ${avertissementReponse(donnees.entrepriseEmail)}
               <p>Bonjour,</p>
               <p>
                 Veuillez trouver ci-joint le rapport de comparaison automatique des plans du

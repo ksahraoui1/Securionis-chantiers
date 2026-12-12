@@ -1087,7 +1087,7 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 
 **Demande** : une nouvelle entreprise dispose de la checklist et des documents existants, et modifie sa copie sans toucher à l'original.
 
-**État** : développé et éprouvé hors production. **Non déployé** à la rédaction.
+**État** : en production depuis le 12 décembre 2026, inscriptions **fermées**.
 
 **Checklist** : les 445 points standards actifs, leurs 26 catégories et leurs thèmes sont copiés dans la transaction qui crée l'entreprise. Les points personnels, désactivés ou créés sur le terrain restent dans l'entreprise modèle. Aucun texte copié ne la mentionne (vérifié). Sans entreprise modèle, les inscriptions restent fermées.
 
@@ -1102,3 +1102,23 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 **Ordre de mise en production** : migration 073, puis code. L'ancien code fonctionne avec la nouvelle base, mais ne copierait pas les documents ; les inscriptions restent fermées entre-temps.
 
 **Avant d'ouvrir les inscriptions** : contact des emails et plafonds d'IA par entreprise, facturation masquée pour les autres, contrat de traitement des données validé par un juriste.
+
+**Déploiement (12 décembre 2026)** : migration 073 appliquée avant le code (version `20261212120157`), avec une garde qui l'aurait annulée sans exactement 75 documents et 3 pièces. Empreinte des 35 tables et des 681 fichiers identique avant, après la migration et après la mise en service. Création d'une entreprise simulée sur les données réelles dans une transaction annulée : 445 points aux textes identiques, 26 catégories, 440 thèmes, 78 fichiers tous présents, 0,3 s. PR #119, bascule en 2,4 s, image de retour `securionis-app:rollback-b7e8ed5-20261212c`. **Reste à éprouver** : la copie réelle des fichiers sur le stockage de production, à la première inscription.
+
+## 50. Contact, plafond d'IA, facturation et numéros propres à chaque entreprise (12 décembre 2026)
+
+**Demande** : chaque entreprise écrit à ses clients sous son propre contact, n'épuise pas le budget d'IA, ne voit pas la facturation, et numérote ses non-conformités à partir de 1.
+
+**État** : développé et éprouvé hors production. **Non déployé** à la rédaction. Migration 074 à appliquer **avant** le code.
+
+**Contact des emails** : l'adresse de réponse était écrite en dur dans quatre envois. Elle vient désormais de l'email de la page « Entreprise ». L'entreprise d'origine y avait déjà la même adresse : ses emails ne changent pas. Sans email renseigné, aucune adresse n'est affichée. Le texte demandé en juin est conservé mot pour mot.
+
+**Identité** : pieds de page et manuel portent « Securionis Chantiers » au lieu du nom d'une entreprise ; le logo et le nom de chaque entreprise restent affichés dans la barre, les rapports et les signatures. Les exemples du formulaire « Entreprise » montraient de vraies coordonnées, remplacées par des exemples neutres.
+
+**IA** : 200 demandes par mois et par entreprise (analyses de photos et questions à l'assistant confondues), réglables depuis la Plateforme, qui affiche la consommation. Compteur remis à zéro le 1er du mois, heure de Zurich. Décompte atomique avant l'appel payant ; si le décompte est indisponible, l'appel est refusé. L'entreprise d'origine n'a pas de plafond.
+
+**Facturation** : réservée à l'entreprise d'origine, dans l'interface, les routes et la base (politique restrictive sur les sept tables et garde des procédures).
+
+**Numéros de non-conformité** : un compteur par entreprise, posé par la base. Les numéros existants ne changent pas et la suite continue après le plus grand. Une valeur envoyée par le client est ignorée.
+
+**Vérifications** : `security-db-identite.sql` (dont l'empreinte des tables avant et après, rejeu compris), `identite.test.cjs`, et un parcours complet sur une pile locale avec deux entreprises fictives, faux service d'email et fausse IA : 12 non-conformités créées en même temps numérotées sans doublon, quatre questions simultanées pour deux places restantes dont deux refusées sans appel payant. **Non éprouvé** : l'envoi d'un document de la bibliothèque et du rapport automatique de comparaison de bout en bout, la pile locale n'ayant pas d'adresse https ; leur contact passe par la même fonction.

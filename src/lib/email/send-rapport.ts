@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { getResendApiKey, getResendFromEmail } from "@/lib/env";
 import { escapeHtml } from "@/lib/utils/security";
+import { avertissementReponse } from "@/lib/email/avertissement";
 
 function getResend() {
   return new Resend(getResendApiKey());
@@ -105,7 +106,7 @@ function buildEmailHtml(
   }
 
   return `
-    <p><strong>Ne veuille pas répondre à cette email ! Utilisez : ks.aigle@gmail.com</strong></p>
+    ${avertissementReponse(entreprise?.email)}
     <p>Bonjour,</p>
     <p>Veuillez trouver ci-joint le rapport de visite du ${dateFormatted}${nombreAvenants ? `, accompagné de ses ${nombreAvenants} avenant(s) conservé(s)` : ""}.</p>
     <p>Excellente journée<br/>Portez-vous bien<br/>Bien à vous</p>
