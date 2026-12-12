@@ -10,5 +10,5 @@ const EMAIL = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
  */
 export function avertissementReponse(contact: string | null | undefined): string {
   const adresse = contact?.trim() ?? "";
-  return `<p><strong>Ne veuille pas répondre à cette email !${EMAIL.test(adresse) ? ` Utilisez : ${escapeHtml(adresse)}` : ""}</strong></p>`;
+  return `<p><strong>Merci de ne pas répondre à cet email.${EMAIL.test(adresse) ? ` Pour nous écrire : ${escapeHtml(adresse)}` : ""}</strong></p>`;
 }
