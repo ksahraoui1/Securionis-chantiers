@@ -6,10 +6,10 @@ const load = require('./load-ts.cjs');
 
 test('Emails : réponse vers le contact de l’entreprise, jamais vers une adresse en dur', () => {
   const { avertissementReponse } = load('src/lib/email/avertissement.ts');
-  assert(avertissementReponse(' contact@alpha.test ').includes('Utilisez : contact@alpha.test'));
+  assert(avertissementReponse(' contact@alpha.test ').includes('Pour nous écrire : contact@alpha.test'));
   for (const vide of [null, undefined, '', 'pas une adresse', '<b>a@b.test</b>', 'a@b.test"><script>']) {
     const html = avertissementReponse(vide);
-    assert(html.includes('Ne veuille pas répondre') && !html.includes('Utilisez') && !html.includes('script'));
+    assert(html.includes('Merci de ne pas répondre à cet email.') && !html.includes('Pour nous écrire') && !html.includes('script'));
   }
 });
 
@@ -20,8 +20,8 @@ test('Rapport de visite : le contact suit l’entreprise de l’inspecteur', asy
     '@/lib/env': { getResendApiKey: () => 'x', getResendFromEmail: () => 'no@app.test' },
   });
   for (const email of ['a@alpha.test', 'b@beta.test']) await sendRapport(Buffer.from('x'), [{ nom: 'C', email: 'client@exemple.test' }], 'Rue 1', '2026-12-01', 'Insp', { nom: 'E', email });
-  assert(messages[0].html.includes('Utilisez : a@alpha.test') && !messages[0].html.includes('beta'));
-  assert(messages[1].html.includes('Utilisez : b@beta.test') && !messages[1].html.includes('alpha'));
+  assert(messages[0].html.includes('Pour nous écrire : a@alpha.test') && !messages[0].html.includes('beta'));
+  assert(messages[1].html.includes('Pour nous écrire : b@beta.test') && !messages[1].html.includes('alpha'));
   for (const route of ['documents/email', 'comparaisons/[id]/email', 'comparaisons/[id]/rapport-auto']) assert(fs.readFileSync(path.join(__dirname, `../src/app/api/${route}/route.ts`), 'utf8').includes('${avertissementReponse('));
 });
 

@@ -1111,7 +1111,7 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 
 **État** : en production depuis le 12 décembre 2026. Les inscriptions restent **fermées**.
 
-**Contact des emails** : l'adresse de réponse était écrite en dur dans quatre envois. Elle vient désormais de l'email de la page « Entreprise ». L'entreprise d'origine y avait déjà la même adresse : ses emails ne changent pas. Sans email renseigné, aucune adresse n'est affichée. Le texte demandé en juin est conservé mot pour mot.
+**Contact des emails** : l'adresse de réponse était écrite en dur dans quatre envois. Elle vient désormais de l'email de la page « Entreprise ». L'entreprise d'origine y avait déjà la même adresse : ses emails ne changent pas. Sans email renseigné, aucune adresse n'est affichée. La phrase de juin a été corrigée le 12 décembre à la demande du propriétaire : « Merci de ne pas répondre à cet email. Pour nous écrire : … ».
 
 **Identité** : pieds de page et manuel portent « Securionis Chantiers » au lieu du nom d'une entreprise ; le logo et le nom de chaque entreprise restent affichés dans la barre, les rapports et les signatures. Les exemples du formulaire « Entreprise » montraient de vraies coordonnées, remplacées par des exemples neutres.
 
