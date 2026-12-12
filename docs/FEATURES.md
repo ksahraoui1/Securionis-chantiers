@@ -1155,7 +1155,7 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 
 **Demande** : faire accepter le contrat de traitement des données à l'inscription d'une entreprise et ne plus dépendre des polices de Google.
 
-**État** : développé et testé hors production, **non déployé**. Les inscriptions restent fermées.
+**État** : en production depuis le 12 décembre 2026. Aucun contrat publié, inscriptions **fermées**.
 
 **Publication** (`/plateforme`, superutilisateur avec second facteur) : le contrat est un PDF de 3 Mo au plus, déposé depuis l'application. Le texte n'est jamais dans ce dépôt, qui est public. Une version publiée reçoit un numéro et une empreinte SHA-256 ; elle ne peut être ni modifiée ni retirée, seulement remplacée. Le PDF est conservé dans la base, donc compris dans ses sauvegardes automatiques, qui ne couvrent pas les fichiers du stockage. Sans contrat publié, la base refuse l'ouverture des inscriptions.
 
@@ -1172,3 +1172,5 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 **Ordre de mise en production** : migration 076, puis code. Entre les deux, l'ancien code ne peut plus terminer une inscription, sans effet tant qu'elles sont fermées. Ensuite : publier le contrat validé par un juriste, et seulement après ouvrir les inscriptions.
 
 **Limites** : l'application ne redemande pas leur accord aux entreprises déjà inscrites quand une nouvelle version paraît ; le propriétaire les prévient. L'entreprise d'origine n'a pas d'acceptation enregistrée. Une déclaration de confidentialité reste à publier.
+
+**Déploiement (12 décembre 2026)** : migration 076 appliquée avant le code (version `20261212153805`), avec une garde sur l'état final. Les 10 fonctions correspondent au dépôt. Pendant l'opération, les seules lignes écrites dans les tables de l'application sont la désactivation d'un compte invité par le propriétaire et sa trace au journal, deux minutes avant la migration, vérifié ligne par ligne ; empreinte des 35 tables et des 681 fichiers identique ensuite, jusqu'après la mise en service. Essais en transaction annulée : ouverture sans contrat refusée, publication réservée au superutilisateur, modification d'un contrat refusée, accès par rôle inchangés. PR #126, bascule en 2,1 s, image de retour `securionis-app:rollback-20db2cf-20261212g`. Police d'icônes servie sans session (200, en cache), aucun domaine de Google dans les pages.
