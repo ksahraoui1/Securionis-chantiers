@@ -43,6 +43,7 @@ export interface DonneesComparaison {
   annotations: AnnotationRapport[];
   signePar: string;
   entrepriseNom: string | null;
+  entrepriseEmail: string | null;
 }
 
 function formaterDate(valeur: string | null): string {
@@ -147,13 +148,15 @@ export async function chargerComparaison(
     .single();
 
   let entrepriseNom: string | null = null;
+  let entrepriseEmail: string | null = null;
   if (profil?.entreprise_id) {
     const { data: entreprise } = await supabase
       .from("entreprises")
-      .select("nom")
+      .select("nom, email")
       .eq("id", profil.entreprise_id)
       .single();
     entrepriseNom = entreprise?.nom ?? null;
+    entrepriseEmail = entreprise?.email ?? null;
   }
 
   return {
@@ -188,6 +191,7 @@ export async function chargerComparaison(
     }),
     signePar: profil?.nom?.trim() || "Utilisateur",
     entrepriseNom,
+    entrepriseEmail,
   };
 }
 

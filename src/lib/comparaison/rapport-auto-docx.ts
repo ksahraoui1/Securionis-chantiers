@@ -417,7 +417,7 @@ export async function construireRapportDocx(
       spacing: { before: 400 },
       children: [
         new TextRun({
-          text: `© 2026 BTP-UP — ${
+          text: `© ${new Date().getFullYear()} ${
             props.entrepriseNom || "Securionis Chantiers"
           }`,
           size: 16,

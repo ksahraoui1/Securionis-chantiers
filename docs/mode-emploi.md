@@ -342,7 +342,8 @@ Configurez les informations de votre entreprise :
 
 - Nom
 - Adresse, NPA, Ville
-- Téléphone, Email
+- Téléphone
+- Email : adresse de réponse indiquée à vos destinataires au début de chaque email envoyé
 - Logo (utilisé dans les rapports PDF et les emails)
 
 ---

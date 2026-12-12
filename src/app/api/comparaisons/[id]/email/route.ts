@@ -8,6 +8,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { refuserSiQuotaEmails } from "@/lib/entreprise/quota-emails";
 import { escapeHtml } from "@/lib/utils/security";
 import { getAppUrl, getResendApiKey, getResendFromEmail } from "@/lib/env";
+import { avertissementReponse } from "@/lib/email/avertissement";
 import {
   chargerComparaison,
   lireCapturePng,
@@ -119,7 +120,7 @@ export async function POST(
       to: [destinataire],
       subject: `Comparaison de plans — ${donnees.chantierNom}`,
       html: `
-        <p><strong>Ne veuille pas répondre à cette email ! Utilisez : ks.aigle@gmail.com</strong></p>
+        ${avertissementReponse(donnees.entrepriseEmail)}
         <p>Bonjour,</p>
         <p>
           Voici la comparaison des plans du chantier

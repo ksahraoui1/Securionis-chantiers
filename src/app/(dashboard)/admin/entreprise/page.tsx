@@ -195,12 +195,12 @@ export default function AdminEntreprisePage() {
 
         {/* Fields */}
         {[
-          { key: "nom" as const, label: "Nom de l'entreprise *", placeholder: "BTP-UP" },
-          { key: "adresse" as const, label: "Adresse", placeholder: "Rue du Pied-de-Ville 15" },
-          { key: "npa" as const, label: "NPA", placeholder: "1896" },
-          { key: "ville" as const, label: "Ville", placeholder: "Vouvry" },
-          { key: "telephone" as const, label: "Téléphone", placeholder: "+41 79 596 80 57" },
-          { key: "email" as const, label: "Email", placeholder: "contact@entreprise.ch" },
+          { key: "nom" as const, label: "Nom de l'entreprise *", placeholder: "Exemple SA" },
+          { key: "adresse" as const, label: "Adresse", placeholder: "Rue de la Gare 1" },
+          { key: "npa" as const, label: "NPA", placeholder: "1000" },
+          { key: "ville" as const, label: "Ville", placeholder: "Lausanne" },
+          { key: "telephone" as const, label: "Téléphone", placeholder: "+41 21 000 00 00" },
+          { key: "email" as const, label: "Email (adresse de réponse indiquée à vos destinataires)", placeholder: "contact@entreprise.ch" },
         ].map((field) => (
           <div key={field.key}>
             <label className="block text-sm font-medium text-gray-700 mb-1">

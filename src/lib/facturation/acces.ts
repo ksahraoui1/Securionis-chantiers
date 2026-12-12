@@ -7,7 +7,7 @@ export type AccesFacturation =
   | { user: null; entrepriseId: null; response: NextResponse };
 
 /**
- * Session MFA d'un administrateur rattaché à une entreprise. La base revérifie
+ * Session MFA d'un administrateur dont l'entreprise dispose de la facturation. La base revérifie
  * tout (RLS et procédures) : ce contrôle donne surtout un refus lisible.
  */
 export async function exigerAdministrateur(sb: SupabaseClient): Promise<AccesFacturation> {
@@ -16,6 +16,10 @@ export async function exigerAdministrateur(sb: SupabaseClient): Promise<AccesFac
   const { data: profil } = await sb.from("profiles").select("role, entreprise_id").eq("id", session.user.id).maybeSingle();
   if (profil?.role !== "administrateur" || !profil.entreprise_id) {
     return { user: null, entrepriseId: null, response: NextResponse.json({ error: "Réservé à l'administrateur." }, { status: 403 }) };
+  }
+  const { data: autorisee } = await sb.rpc("facturation_autorisee");
+  if (autorisee !== true) {
+    return { user: null, entrepriseId: null, response: NextResponse.json({ error: "La facturation n'est pas disponible pour votre entreprise." }, { status: 403 }) };
   }
   return { user: session.user, entrepriseId: profil.entreprise_id as string, response: null };
 }

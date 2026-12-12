@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { Resend } from "resend";
 import { getResendApiKey, getResendFromEmail } from "@/lib/env";
+import { avertissementReponse } from "@/lib/email/avertissement";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { refuserSiQuotaEmails } from "@/lib/entreprise/quota-emails";
 import { escapeHtml, isAllowedSupabaseUrl, getUserRole } from "@/lib/utils/security";
@@ -127,13 +128,17 @@ export async function POST(request: Request) {
       .single();
 
     let entrepriseNom = "";
+    let entrepriseEmail: string | null = null;
     if (profile?.entreprise_id) {
       const { data: ent } = await supabase
         .from("entreprises")
-        .select("nom")
+        .select("nom, email")
         .eq("id", profile.entreprise_id)
         .single();
-      if (ent) entrepriseNom = ent.nom;
+      if (ent) {
+        entrepriseNom = ent.nom;
+        entrepriseEmail = ent.email;
+      }
     }
 
     const rawName = profile?.nom ?? "Securionis Chantiers";
@@ -147,7 +152,7 @@ export async function POST(request: Request) {
       to: [to.trim()],
       subject: subject?.trim() || `Document : ${doc.titre}`,
       html: `
-        <p><strong>Ne veuille pas répondre à cette email ! Utilisez : ks.aigle@gmail.com</strong></p>
+        ${avertissementReponse(entrepriseEmail)}
         <p>Bonjour,</p>
         <p>Veuillez trouver ci-joint le document : <strong>${escapeHtml(doc.titre)}</strong></p>
         ${doc.description ? `<p>${escapeHtml(doc.description)}</p>` : ""}

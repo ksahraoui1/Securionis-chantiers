@@ -122,14 +122,15 @@ test('Plateforme : superutilisateur exigé, entrées bornées', async () => {
     '@/lib/entreprise/superutilisateur': { ...load('src/lib/entreprise/superutilisateur.ts'), exigerSuperutilisateur: async () => autorise ? { user: { id }, response: null } : { user: null, response: new Response(null, { status: 403 }) } },
   });
   const patch = (route, corps, autorise = true, erreur) => charger(route, autorise, erreur).PATCH(new Request('https://app.test', { method: 'PATCH', body: JSON.stringify(corps) }));
-  const e = { entrepriseId: inacheve, suspendue: true, maxComptes: 5, maxEmailsJour: null };
+  const e = { entrepriseId: inacheve, suspendue: true, maxComptes: 5, maxEmailsJour: null, maxIaMois: 50 };
   assert.equal((await patch('entreprise', e, false)).status, 403);
   assert.equal((await patch('reglages', { ouvertes: true, maxEntreprises: 3 }, false)).status, 403);
-  for (const mauvais of [{ maxComptes: 0 }, { maxComptes: '5' }, { maxComptes: undefined }, { maxEmailsJour: 1.5 }, { suspendue: 'oui' }, { entrepriseId: 'x' }]) assert.equal((await patch('entreprise', { ...e, ...mauvais })).status, 400);
+  for (const mauvais of [{ maxComptes: 0 }, { maxComptes: '5' }, { maxComptes: undefined }, { maxEmailsJour: 1.5 }, { maxIaMois: 0 }, { maxIaMois: undefined }, { suspendue: 'oui' }, { entrepriseId: 'x' }]) assert.equal((await patch('entreprise', { ...e, ...mauvais })).status, 400);
   assert.equal((await patch('reglages', { ouvertes: true, maxEntreprises: -1 })).status, 400);
   assert.deepEqual(appels, []);
   assert.equal((await patch('entreprise', e)).status, 200);
   assert.equal(appels[0][1].p_acteur, id);
+  assert.equal(appels[0][1].p_max_ia, 50);
   assert.equal((await patch('entreprise', e, true, { message: 'ENTREPRISE_PROTEGEE' })).status, 409);
 });
 

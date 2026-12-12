@@ -150,7 +150,7 @@ Copier `.env.example` → `.env.local` et renseigner :
 
 ### Migrations
 
-Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `073`. Appliquer via :
+Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `074`. Appliquer via :
 ```bash
 npx supabase db push --linked
 # ou pour une migration spécifique :
@@ -2991,3 +2991,7 @@ Migration 072. Une entreprise s'inscrit par `/inscription` : lien par email, pui
 ### Référentiel de départ des nouvelles entreprises (2026-12-12)
 
 Migration 073. Une entreprise inscrite reçoit sa copie des points standards actifs de l'entreprise modèle (`plateforme_reglages.entreprise_modele`), dans la transaction qui la crée. Les identifiants des copies viennent de `securionis_prive.id_copie(source, entreprise)` : ne pas les générer autrement, les liens entre points et documents en dépendent. Les fichiers sont copiés ensuite par `copierDocumentsDepart` (après la réponse, reprise depuis `/plateforme`) ; la file `documents_a_copier` fait foi et un document n'est inscrit qu'une fois son fichier présent. `documents_depart` est une **liste fermée** : un document ajouté par l'entreprise modèle n'est jamais distribué sans y être inscrit. En revanche, une modification d'un point standard du modèle se retrouve chez les entreprises inscrites ensuite. Spécification §49.
+
+### Contact, IA, facturation et numéros par entreprise (2026-12-12)
+
+Migration 074, à appliquer **avant** le code. Aucune adresse ni marque d'une entreprise dans `src/` (un test le vérifie) : les emails passent par `avertissementReponse(entreprise.email)`, la marque commune est « Securionis Chantiers ». Tout nouvel appel à l'IA passe par `refuserSiQuotaIa` juste avant l'appel payant ; `entreprises.max_ia_mois` null = sans limite. La facturation est réservée à l'entreprise d'origine : seule `facturation_autorisee()` en décide, et toute nouvelle table de facturation doit porter la politique restrictive du même nom. `ecarts.numero` est attribué par le déclencheur `numeroter_ecart` (compteur `securionis_prive.compteurs_nc`, verrouillé) : ne jamais le calculer ni l'envoyer depuis le client. Spécification §50.

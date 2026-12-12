@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { getAnthropicApiKey } from "@/lib/env";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { refuserSiQuotaIa } from "@/lib/entreprise/quota-ia";
 import { isAllowedSupabaseUrl } from "@/lib/utils/security";
 import { referenceStockage } from "@/lib/utils/storage-reference";
 
@@ -120,6 +121,9 @@ export async function POST(request: Request) {
   if (critere) {
     context += `\nCritère d'acceptation : "${critere.slice(0, MAX_CTX)}"`;
   }
+
+  const plafond = await refuserSiQuotaIa(user.id);
+  if (plafond) return plafond;
 
   const anthropic = new Anthropic({ apiKey });
 
