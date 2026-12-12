@@ -32,6 +32,11 @@ export default async function PageVerification() {
     throw new Error("Vérification de sécurité indisponible. Réessayez plus tard.");
   }
   if (desactive) return <EcranCompteDesactive />;
+  const { data: suspendue, error: erreurEntreprise } = await supabase.rpc("entreprise_suspendue");
+  if (erreurEntreprise || typeof suspendue !== "boolean") {
+    throw new Error("Vérification de sécurité indisponible. Réessayez plus tard.");
+  }
+  if (suspendue) return <EcranCompteDesactive entreprise />;
   const { data: facteurs, error: erreurFacteurs } = await supabase.auth.mfa.listFactors();
   const facteur = facteurs?.all.find((f) => f.status === "verified");
   if (erreurFacteurs || !facteur) {

@@ -1054,3 +1054,29 @@ Chaque 1er du mois à 06:00 (Zurich), un brouillon de facture par client actif, 
 > **Dépôt du serveur** : un commit local du 11 décembre (`7e57324`, mise à jour de `package-lock.json` : Sentry 10.78, OpenTelemetry 2.12.1) n'avait été ni envoyé sur GitHub, ni mis en service. Il est conservé sur la branche `main` du serveur, qui travaille depuis en position détachée sur `origin/main`. Tant qu'il n'est pas repris par une demande de fusion, `git pull --ff-only` y échoue ; déployer avec `git fetch && git switch --detach origin/main`.
 
 **Suites prévues** : inscription des entreprises et espace du superutilisateur ; référentiel de départ par entreprise ; identité, emails et numérotation des NC par entreprise ; départ d'une entreprise.
+
+## 48. Inscription des entreprises et espace de la plateforme (12 décembre 2026)
+
+**Demande** : chaque entreprise s'inscrit seule et utilise l'application immédiatement ; le propriétaire garde la main sur l'ensemble sans voir les chantiers des autres.
+
+**État** : développé et éprouvé hors production. **Non déployé** à la rédaction. Les inscriptions sont livrées **fermées**.
+
+**Inscription** (`/inscription`) :
+1. Nom de l'entreprise, nom, email. Un lien valable 24 heures part vers l'adresse ; la réponse est la même si l'adresse a déjà un compte, le titulaire recevant alors un message différent. Aucun texte saisi ne figure dans l'email, sans quoi le formulaire diffuserait des messages depuis le domaine vérifié.
+2. Le lien ouvre le choix du mot de passe. Le compte est créé à ce moment seulement, puis la base crée l'entreprise et l'y rattache comme administrateur en une transaction. Une interruption se reprend avec le même lien, sans doublon.
+
+La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `signUp` direct reste refusé par Supabase Auth et par le déclencheur différé de la 053, qui accepte désormais les marqueurs `admin` et `inscription`, tous deux posés par le serveur.
+
+**Limites de départ** : 10 entreprises acceptées, 10 comptes actifs et 20 destinataires d'emails par jour et par entreprise, réglables. 5 demandes par heure et par adresse IP (hachée), 3 par email, 30 au total. L'entreprise d'origine n'a aucune limite.
+
+**Espace plateforme** (`/plateforme`, carte dans `/admin`) : ouvrir ou fermer les inscriptions, fixer le plafond, suspendre, rétablir, modifier les limites. Le superutilisateur voit le nom, l'état, la date et le nombre de comptes, rien d'autre. Il est désigné directement en base et doit avoir validé son second facteur. Sa propre entreprise ne peut être ni suspendue ni limitée. Chaque action est journalisée.
+
+**Suspension** : accès fermé immédiatement aux données, fichiers et API, écran « Accès suspendu ». Rien n'est effacé.
+
+**Migration 072** : quatre colonnes nulles sur `entreprises`, trois tables dans le schéma privé, aucune ligne existante modifiée. Les clients perdent `insert` et `delete` sur `entreprises` et n'y modifient plus que les coordonnées.
+
+**Vérifications** : `security-db-inscription.sql` (empreinte identique, rejeu, plafond, expiration, reprise, quotas, suspension, lecture de toutes les tables par la nouvelle entreprise), `inscription.test.cjs`, puis 40 contrôles sur une pile Supabase locale jetable avec de vraies sessions, second facteur compris. Cet essai a trouvé un défaut invisible en SQL : Supabase refuse un `UPDATE` sans `WHERE` sur les appels de l'API (`safeupdate`), même dans une fonction ; l'ouverture des inscriptions échouait.
+
+**Ordre de mise en production** : migration 072, désignation du superutilisateur, puis code. L'ancien code fonctionne avec la nouvelle base ; le nouveau code refuse tout envoi d'email sans la migration.
+
+**Avant d'ouvrir les inscriptions** : référentiel et documents de départ (une nouvelle entreprise n'a aujourd'hui aucun point de contrôle), contact des emails et plafonds d'IA par entreprise, facturation masquée pour les autres, contrat de traitement des données validé par un juriste.

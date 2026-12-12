@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Resend } from "resend";
 import { getResendApiKey, getResendFromEmail } from "@/lib/env";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { refuserSiQuotaEmails } from "@/lib/entreprise/quota-emails";
 import { escapeHtml, isAllowedSupabaseUrl, getUserRole } from "@/lib/utils/security";
 import { getLimits } from "@/lib/roles/limites";
 import { signerUrl } from "@/lib/utils/url-signee";
@@ -115,6 +116,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Fichier trop volumineux" }, { status: 400 });
     }
     const fileBuffer = Buffer.from(fileArrayBuffer);
+    const quota = await refuserSiQuotaEmails(user.id, 1);
+    if (quota) return quota;
 
     // Load sender profile + enterprise info
     const { data: profile } = await supabase

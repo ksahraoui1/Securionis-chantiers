@@ -1,9 +1,13 @@
 import { PhotosExportButton } from "@/components/admin/photos-export-button";
 import { RapportsExportButton } from "@/components/admin/rapports-export-button";
 import Link from "next/link";
-import { Users, FileText, Building2, CheckSquare, Images, File, Receipt } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { Users, FileText, Building2, CheckSquare, Images, File, Receipt, Globe } from "lucide-react";
 
-export default function AdminPage() {
+export default async function AdminPage() {
+  const supabase = await createClient();
+  const { data: superutilisateur } = await supabase.rpc("est_superutilisateur");
+
   return (
     <div className="space-y-8 p-8">
       <div>
@@ -99,6 +103,24 @@ export default function AdminPage() {
             </div>
           </div>
         </Link>
+
+        {superutilisateur === true && (
+          <Link href="/plateforme">
+            <div className="group rounded-lg border border-gray-200 p-6 hover:border-slate-500 hover:shadow-lg transition-all">
+              <div className="flex items-center gap-3">
+                <div className="rounded-lg bg-slate-100 p-3">
+                  <Globe className="h-6 w-6 text-slate-600" />
+                </div>
+                <div>
+                  <h2 className="font-semibold text-gray-900">Plateforme</h2>
+                  <p className="text-sm text-gray-600">
+                    Entreprises inscrites, limites et suspensions
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Link>
+        )}
       </div>
 
       {/* Grille des exports */}

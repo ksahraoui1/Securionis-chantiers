@@ -66,6 +66,9 @@ export async function PATCH(request: Request) {
   if (erreurProfil?.message.includes("DERNIER_ADMINISTRATEUR")) {
     return NextResponse.json({ error: "L'entreprise doit garder au moins un administrateur actif." }, { status: 409 });
   }
+  if (erreurProfil?.message.includes("LIMITE_COMPTES")) {
+    return NextResponse.json({ error: "Le nombre de comptes autorisés pour votre entreprise est atteint." }, { status: 409 });
+  }
   if (erreurProfil || modifies?.length !== 1) {
     console.error("Activation du compte :", erreurProfil?.message ?? "aucune ligne modifiée");
     return NextResponse.json({ error: "Impossible de modifier le compte" }, { status: 500 });

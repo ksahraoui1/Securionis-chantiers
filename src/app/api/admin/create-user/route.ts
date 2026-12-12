@@ -103,6 +103,12 @@ export async function POST(request: Request) {
       // Le compte Auth existe mais son rôle n'est pas celui demandé : on le
       // supprime plutôt que de laisser un compte incohérent en place.
       await serviceClient.auth.admin.deleteUser(newUser.user.id);
+      if (profileError.message.includes("LIMITE_COMPTES")) {
+        return NextResponse.json(
+          { error: "Le nombre de comptes autorisés pour votre entreprise est atteint." },
+          { status: 409 }
+        );
+      }
       return NextResponse.json(
         { error: "Impossible d'appliquer le rôle au compte créé" },
         { status: 500 }

@@ -110,6 +110,11 @@ jobs:
             psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/security-db-equipe.sql
             bash tests/security-db-equipe-concurrency.sh psql -h 127.0.0.1 -U postgres
 
+        - name: Company registration, limits, suspension and platform owner
+          env:
+            PGPASSWORD: security-test-only
+          run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/security-db-inscription.sql
+
         - name: Type-check
           run: npx tsc --noEmit
 
