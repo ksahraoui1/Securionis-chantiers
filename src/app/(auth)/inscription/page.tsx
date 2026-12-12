@@ -1,4 +1,5 @@
 import { inscriptionsOuvertes } from "@/lib/entreprise/inscription";
+import { declarationPubliee } from "@/lib/entreprise/declaration";
 import { FormulaireInscription } from "./formulaire-inscription";
 
 export const metadata = { title: "Inscrire votre entreprise" };
@@ -13,5 +14,5 @@ export default async function PageInscription() {
       </div>
     );
   }
-  return <FormulaireInscription />;
+  return <FormulaireInscription confidentialite={await declarationPubliee()} />;
 }

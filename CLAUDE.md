@@ -150,7 +150,7 @@ Copier `.env.example` → `.env.local` et renseigner :
 
 ### Migrations
 
-Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `076`. Appliquer via :
+Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `077`. Appliquer via :
 ```bash
 npx supabase db push --linked
 # ou pour une migration spécifique :
@@ -3003,3 +3003,7 @@ Migration 075, à appliquer **avant** le code. `securionis_prive.perimetres()` e
 ### Contrat accepté à l'inscription (2026-12-12)
 
 Migration 076, à appliquer **avant** le code. Le contrat de traitement des données est un PDF publié depuis `/plateforme` et conservé dans `securionis_prive.contrats` : ne jamais mettre son texte dans le dépôt, qui est public. Une version publiée est immuable ; l'acceptation porte sur son empreinte et s'écrit dans la transaction qui crée l'entreprise. Ne pas précocher la case, ni permettre d'ouvrir les inscriptions sans contrat. Toute police se sert depuis `public/fonts`, sans domaine tiers dans la CSP, et son extension doit être exclue du `matcher` de `src/middleware.ts`, sinon elle est redirigée vers `/login`. Spécification §52.
+
+### Déclaration de confidentialité et durées de conservation (2026-12-12)
+
+Migration 077, à appliquer **avant** le code. La déclaration se publie depuis `/plateforme` en Markdown et se lit sur `/confidentialite`, sans compte ; son texte n'est pas dans le dépôt. `src/lib/confidentialite.ts` en lit un sous-ensemble et le rend par React : ne jamais le convertir en HTML. `verifierDeclaration` refuse un texte incomplet (crochets, liste à compléter) ; ne pas contourner ce refus. `purger_donnees_expirees()` efface chaque jour ce que le texte promet d'effacer (connexions 90 jours, demandes inachevées 7 jours, compteurs 1 jour) : changer une durée demande de republier la déclaration, et tout nouveau traitement de données personnelles (outil de mesure, Sentry, fournisseur, conservation) demande de la mettre à jour. Cette fonction ne doit jamais toucher une donnée d'entreprise. Spécification §53.

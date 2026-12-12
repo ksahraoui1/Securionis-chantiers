@@ -2,6 +2,7 @@
 # Départs d'entreprises : envoie les avis dus (dont l'avertissement quinze
 # jours avant) et reprend le retrait des fichiers en attente. Ne supprime
 # jamais une entreprise : cela demande la confirmation du propriétaire.
+# Efface aussi les connexions et demandes dont la durée annoncée est passée.
 #
 # Même appel local et même secret que facturation-mensuelle.sh. Rejouable.
 set -eu

@@ -4,7 +4,7 @@ import { useState } from "react";
 
 const CHAMP = "w-full rounded-lg border border-gray-300 px-4 py-3 min-h-touch focus:border-blue-500 focus:ring-1 focus:ring-blue-500";
 
-export function FormulaireInscription() {
+export function FormulaireInscription({ confidentialite }: { confidentialite: boolean }) {
   const [entreprise, setEntreprise] = useState("");
   const [nom, setNom] = useState("");
   const [email, setEmail] = useState("");
@@ -68,6 +68,12 @@ export function FormulaireInscription() {
           {envoi ? "Envoi..." : "Recevoir le lien"}
         </button>
       </form>
+      {confidentialite && (
+        <p className="text-sm text-gray-600 mt-4">
+          Ces données servent à ouvrir votre espace.{" "}
+          <a href="/confidentialite" target="_blank" rel="noopener" className="inline-flex items-center min-h-touch text-blue-600 hover:underline">Déclaration de confidentialité</a>
+        </p>
+      )}
       <p className="text-center text-sm text-gray-500 mt-6">
         Déjà un compte ? <a href="/login" className="inline-flex items-center min-h-touch text-blue-600 hover:underline">Se connecter</a>
       </p>

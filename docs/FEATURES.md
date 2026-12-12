@@ -1174,3 +1174,33 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 **Limites** : l'application ne redemande pas leur accord aux entreprises déjà inscrites quand une nouvelle version paraît ; le propriétaire les prévient. L'entreprise d'origine n'a pas d'acceptation enregistrée. Une déclaration de confidentialité reste à publier.
 
 **Déploiement (12 décembre 2026)** : migration 076 appliquée avant le code (version `20261212153805`), avec une garde sur l'état final. Les 10 fonctions correspondent au dépôt. Pendant l'opération, les seules lignes écrites dans les tables de l'application sont la désactivation d'un compte invité par le propriétaire et sa trace au journal, deux minutes avant la migration, vérifié ligne par ligne ; empreinte des 35 tables et des 681 fichiers identique ensuite, jusqu'après la mise en service. Essais en transaction annulée : ouverture sans contrat refusée, publication réservée au superutilisateur, modification d'un contrat refusée, accès par rôle inchangés. PR #126, bascule en 2,1 s, image de retour `securionis-app:rollback-20db2cf-20261212g`. Police d'icônes servie sans session (200, en cache), aucun domaine de Google dans les pages.
+
+## 53. Déclaration de confidentialité et durées de conservation (12 décembre 2026)
+
+**Demande** : publier la déclaration de confidentialité citée par le contrat (art. 1.3) et tenir les durées qu'elle annonce.
+
+**État** : prête, testée en local. **Pas en production.**
+
+**Publication** (`/plateforme`, superutilisateur avec second facteur) : le propriétaire dépose le document exporté en Markdown, relit l'aperçu, puis publie. Une version publiée ne peut être ni modifiée ni retirée, seulement remplacée. Le texte n'est pas dans ce dépôt. L'application refuse un texte incomplet : passage entre crochets, liste ou section « À compléter », titre absent, lien autre que https ou email, mise en forme non prise en charge. La ligne de date et d'auteur ajoutée par l'export est retirée.
+
+**Lecture** (`/confidentialite`) : page publique, sans compte, avec son numéro de version et sa date. Sur téléphone, chaque ligne de tableau devient un bloc. Le lien « Confidentialité » figure au pied des pages de connexion, d'inscription et de l'application, et sous le formulaire d'inscription. Il n'apparaît pas tant que rien n'est publié ; la page répond alors 404.
+
+**Effacement quotidien** : `purger_donnees_expirees()`, appelée en dernier par la tâche existante de 07:00 (`tache-departs`). Aucune nouvelle minuterie.
+
+| Donnée | Effacée |
+| --- | --- |
+| Connexions (adresse IP, navigateur) et leurs jetons | 90 jours après le dernier usage |
+| Demandes de code du second facteur (adresse IP) | 90 jours |
+| Demandes d'inscription inachevées | 7 jours après l'expiration du lien |
+| Compte créé par une inscription jamais terminée, sans entreprise | après 8 jours, si aucune demande ne peut le reprendre |
+| Compteurs d'usage | 1 jour après leur période |
+
+Une connexion encore utilisée n'est jamais effacée, quel que soit son âge. Chantiers, visites, rapports, comptes rattachés et journal ne sont pas concernés. Un échec est journalisé et fait sortir la tâche en erreur ; les avis de départ sont envoyés avant.
+
+**Migration 077** : une table dans le schéma privé et quatre fonctions ; aucune ligne modifiée à l'application.
+
+**Vérifications** : `security-db-confidentialite.sql` après les autres suites, `confidentialite.test.cjs`, puis 26 contrôles sur une pile Supabase locale jetable avec le vrai service d'authentification : droits, document incomplet, versions, liens, effacement de part et d'autre des limites, données métier identiques, session en cours toujours valable. Écrans relus à 375 et 1100 px.
+
+**Ordre de mise en production** : migration 077, puis code. La page Plateforme demande la migration. Ensuite : publier le texte complété et relu par un juriste, avant d'ouvrir les inscriptions.
+
+**Limites** : l'application n'empêche pas d'ouvrir les inscriptions sans déclaration publiée, elle le signale seulement. L'annonce d'un changement aux administrateurs reste à faire par email. Les durées des fournisseurs (Supabase, Resend, Anthropic, Cloudflare) ne dépendent pas de l'application.
