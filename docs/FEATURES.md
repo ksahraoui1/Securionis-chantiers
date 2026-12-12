@@ -1129,7 +1129,7 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 
 **Demande** : « Export, puis conservation en lecture seule pendant une durée 3 mois. Après destructions de toutes les données avec avertissement à l'entreprise 15 jours avant la destruction. » La destruction exige la confirmation du propriétaire ; l'entreprise d'origine en est exclue.
 
-**État** : développé et éprouvé hors production, **non déployé**.
+**État** : en production depuis le 12 décembre 2026. Les inscriptions restent **fermées**.
 
 **Export** : page Administration → Export et départ, réservée à l'administrateur et disponible à tout moment, y compris pour l'entreprise d'origine. Une archive ZIP contient un classeur Excel lisible, toutes les tables en JSON, tous les fichiers et, en dernier, `controle.txt`, qui dit si l'export est complet et nomme les fichiers manquants. Au-delà de 1,5 Go, l'export est proposé en plusieurs parties. Une table illisible interrompt le téléchargement au lieu de produire une archive faussement complète.
 
@@ -1141,10 +1141,12 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 
 **Règles d'immuabilité** : les visites clôturées, archives, versions de rapport et preuves restent non supprimables. Cinq gardes s'ouvrent pour la seule transaction de destruction, jamais pour les rôles de l'API.
 
-**Défaut trouvé en éprouvant cette étape** : la tâche mensuelle de facturation aurait été refusée le 1er janvier (403 « Appel local uniquement », mesuré en production sans rien générer). Next.js ajoute lui-même `x-forwarded-for` à toute requête, en-tête que la garde refusait. Les tests appelaient la route sans Next.js et ne le voyaient pas. La garde commune (`src/lib/machine.ts`) accepte désormais une adresse locale unique et refuse toujours ce qui passe par nginx ou Cloudflare. **La correction prend effet au déploiement de cette étape.**
+**Défaut trouvé en éprouvant cette étape** : la tâche mensuelle de facturation aurait été refusée le 1er janvier (403 « Appel local uniquement », mesuré en production sans rien générer). Next.js ajoute lui-même `x-forwarded-for` à toute requête, en-tête que la garde refusait. Les tests appelaient la route sans Next.js et ne le voyaient pas. La garde commune (`src/lib/machine.ts`) accepte désormais une adresse locale unique et refuse toujours ce qui passe par nginx ou Cloudflare. Corrigé en production le 12 décembre : avec un mois invalide, la tâche répond 400 au lieu de 403, sans rien générer.
 
 **Vérifications** : `security-db-depart.sql`, `depart.test.cjs`, puis un parcours complet sur une pile Supabase locale avec deux entreprises fictives : export relu octet par octet, écritures refusées, emails capturés, dates avancées, suppression, fichiers absents du disque, autres entreprises identiques ligne à ligne, adresse réutilisable. Export de 2 Go simulé : 167 Mo de mémoire, au rythme du téléchargement. Écrans relus à 375 px.
 
 **Ordre de mise en production** : migration 075, puis code, puis minuterie `departs-quotidien` (voir `scripts/LISEZ-MOI.md`). La minuterie reprend le secret de la facturation.
 
 **Limites** : les sauvegardes automatiques de la base gardent les données supprimées jusqu'à leur expiration, et les copies faites avec `scripts/backup` doivent être détruites à la main ; le contrat de traitement des données doit le dire. Les saisies restées dans le navigateur d'un contrôleur ne sont pas effacées à distance. L'export réel de l'entreprise d'origine, environ 690 Mo, reste à éprouver.
+
+**Déploiement (12 décembre 2026)** : migration 075 appliquée avant le code (version `20261212145628`), avec une garde sur l'état final. Empreinte des 35 tables et des 681 fichiers identique avant, après la migration et après la mise en service ; les 23 fonctions correspondent au dépôt. Essais en transaction annulée : départ de l'entreprise d'origine refusé, suppression d'une visite clôturée ou d'une archive toujours refusée, accès par rôle inchangés. PR #124, bascule en 6,9 s, image de retour `securionis-app:rollback-7eba69b-20261212f`. Minuterie `departs-quotidien` installée et exécutée une fois : aucun avis à envoyer. Routes refusées sans session (401) et par Internet même avec le bon secret (403).
