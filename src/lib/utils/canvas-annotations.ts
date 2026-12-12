@@ -105,7 +105,7 @@ function drawTextAnnotation(
 ): void {
   const fontSize = Math.max(16, strokeWidth * 6) * scale;
   const pad = 4 * scale;
-  ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+  ctx.font = `bold ${fontSize}px sans-serif`;
   const metrics = ctx.measureText(text);
 
   ctx.fillStyle = "rgba(0,0,0,0.5)";

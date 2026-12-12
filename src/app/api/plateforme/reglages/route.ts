@@ -16,6 +16,9 @@ export async function PATCH(request: Request) {
   const { error } = await (await createServiceClient()).rpc("plateforme_regler", {
     p_acteur: acces.user.id, p_ouvertes: corps.ouvertes, p_max_entreprises: corps.maxEntreprises,
   });
+  if (error?.message.includes("CONTRAT_ABSENT")) {
+    return NextResponse.json({ error: "Publiez d'abord le contrat de traitement des données." }, { status: 409 });
+  }
   if (error) {
     console.error("Réglages de la plateforme :", error.message);
     return NextResponse.json({ error: "Réglage impossible. Rien n'a été modifié." }, { status: 500 });

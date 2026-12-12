@@ -3,16 +3,17 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/components/ui/modal";
+import { lienContrat, type Contrat } from "@/lib/entreprise/contrat";
 
 interface Entreprise {
   id: string; nom: string; depuis: string; inscrite: boolean; suspendue_le: string | null;
-  max_comptes: number | null; max_emails_jour: number | null; max_ia_mois: number | null; ia_mois: number; protegee: boolean; comptes: number; documents_manquants: number;
+  max_comptes: number | null; max_emails_jour: number | null; max_ia_mois: number | null; ia_mois: number; protegee: boolean; comptes: number; documents_manquants: number; contrat_version: number | null;
 }
 export interface Depart {
   entreprise_id: string; nom: string; demande_le: string; prevue_le: string; avertie_le: string | null; possible_le: string | null; possible: boolean;
   confirmee_le: string | null; detruite_le: string | null; dernier_export_le: string | null; fichiers_restants: number;
 }
-export interface EtatPlateforme { inscriptions_ouvertes: boolean; max_entreprises: number; entreprises: Entreprise[] }
+export interface EtatPlateforme { inscriptions_ouvertes: boolean; max_entreprises: number; contrat: Contrat | null; entreprises: Entreprise[] }
 
 const BOUTON = "min-h-touch px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50";
 const SECONDAIRE = `${BOUTON} border border-gray-300 text-gray-700 hover:bg-gray-50`;
@@ -35,15 +36,19 @@ export function PlateformeEntreprises({ etat, departs }: { etat: EtatPlateforme;
   const [ia, setIa] = useState("");
   const [decision, setDecision] = useState<{ id: string; nom: string; type: "depart" | "destruction" } | null>(null);
   const [saisie, setSaisie] = useState("");
+  const [contrat, setContrat] = useState<File | null>(null);
+  const [publication, setPublication] = useState(false);
   const detruites = departs.filter((d) => d.detruite_le);
   const inscrites = etat.entreprises.filter((e) => e.inscrite).length;
 
-  async function envoyer(route: string, corps: object, method = "PATCH") {
+  async function envoyer(route: string, corps: object | FormData, method = "PATCH") {
     setEnvoi(true);
     setErreur(null);
     try {
-      const reponse = await fetch(route, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) });
+      const reponse = await fetch(route, corps instanceof FormData ? { method, body: corps }
+        : { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) });
       if (!reponse.ok) throw new Error((await reponse.json().catch(() => null))?.error ?? `Erreur ${reponse.status}`);
+      if (corps instanceof FormData) setContrat(null);
     } catch (err) {
       setErreur(err instanceof Error ? err.message : "Modification impossible.");
     } finally {
@@ -53,8 +58,15 @@ export function PlateformeEntreprises({ etat, departs }: { etat: EtatPlateforme;
       setSuspension(null);
       setLimites(null);
       setDecision(null);
+      setPublication(false);
       setSaisie("");
     }
+  }
+  function publier() {
+    if (!contrat) return;
+    const corps = new FormData();
+    corps.set("fichier", contrat);
+    void envoyer("/api/plateforme/contrat", corps, "POST");
   }
   const regler = (ouvertes: boolean) => envoyer("/api/plateforme/reglages", { ouvertes, maxEntreprises: Number(plafond) });
   const modifier = (e: Entreprise, changement: Partial<{ suspendue: boolean; maxComptes: number | null; maxEmailsJour: number | null; maxIaMois: number | null }>) =>
@@ -84,7 +96,7 @@ export function PlateformeEntreprises({ etat, departs }: { etat: EtatPlateforme;
           </div>
           {etat.inscriptions_ouvertes
             ? <button type="button" disabled={envoi} onClick={() => regler(false)} className={SECONDAIRE}>Fermer les inscriptions</button>
-            : <button type="button" disabled={envoi} onClick={() => setOuverture(true)} className={PRINCIPAL}>Ouvrir les inscriptions</button>}
+            : <button type="button" disabled={envoi || !etat.contrat} onClick={() => setOuverture(true)} className={PRINCIPAL}>Ouvrir les inscriptions</button>}
         </div>
         <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void regler(etat.inscriptions_ouvertes); }}>
           <div>
@@ -92,6 +104,23 @@ export function PlateformeEntreprises({ etat, departs }: { etat: EtatPlateforme;
             <input id="plafond" type="number" min={0} max={10000} required value={plafond} onChange={(e) => setPlafond(e.target.value)} className={CHAMP} />
           </div>
           <button type="submit" disabled={envoi || Number(plafond) === etat.max_entreprises} className={SECONDAIRE}>Enregistrer</button>
+        </form>
+      </section>
+
+      <section className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
+        <h2 className="font-semibold text-gray-900">Contrat de traitement des données</h2>
+        {etat.contrat ? (
+          <div className="text-sm text-gray-600">
+            <p>Version {etat.contrat.version}, publiée le {date(etat.contrat.publie_le)}. Chaque nouvelle entreprise doit l&apos;accepter.</p>
+            <a href={lienContrat(etat.contrat.empreinte)} target="_blank" rel="noopener" className="inline-flex items-center min-h-touch text-blue-600 hover:underline">Consulter (PDF)</a>
+          </div>
+        ) : <p className="text-sm text-amber-800">Aucun contrat publié : les inscriptions ne peuvent pas être ouvertes.</p>}
+        <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); setPublication(true); }}>
+          <div className="min-w-0">
+            <label htmlFor="contrat" className="block text-sm text-gray-700 mb-1">{etat.contrat ? "Nouvelle version" : "Contrat validé"} (PDF, 3 Mo au plus)</label>
+            <input id="contrat" key={etat.contrat?.version ?? 0} type="file" accept="application/pdf,.pdf" required onChange={(e) => setContrat(e.target.files?.[0] ?? null)} className={`${CHAMP} text-sm`} />
+          </div>
+          <button type="submit" disabled={envoi || !contrat} className={SECONDAIRE}>Publier</button>
         </form>
       </section>
 
@@ -110,6 +139,7 @@ export function PlateformeEntreprises({ etat, departs }: { etat: EtatPlateforme;
               <p className="text-sm text-gray-600">
                 Depuis le {date(e.depuis)} · {e.comptes} compte{e.comptes > 1 ? "s" : ""} actif{e.comptes > 1 ? "s" : ""}{e.max_comptes === null ? "" : ` sur ${e.max_comptes}`}
                 {" · "}{e.max_emails_jour === null ? "emails sans limite" : `${e.max_emails_jour} emails par jour`}
+                {e.contrat_version === null ? "" : ` · contrat version ${e.contrat_version} accepté`}
                 {" · "}{e.max_ia_mois === null ? "IA sans limite" : `IA : ${e.ia_mois} demande${e.ia_mois > 1 ? "s" : ""} sur ${e.max_ia_mois} ce mois`}
               </p>
               {depart && (
@@ -170,6 +200,16 @@ export function PlateformeEntreprises({ etat, departs }: { etat: EtatPlateforme;
         <div className="flex flex-wrap gap-3 mt-4">
           <button type="button" onClick={() => setOuverture(false)} className={SECONDAIRE}>Annuler</button>
           <button type="button" disabled={envoi} onClick={() => regler(true)} className={PRINCIPAL}>Ouvrir</button>
+        </div>
+      </Modal>
+      <Modal isOpen={publication} onClose={() => setPublication(false)} title="Publier ce contrat ?">
+        <p className="text-sm text-gray-700 break-words">
+          « {contrat?.name} » s&apos;appliquera aussitôt aux nouvelles inscriptions. Publiez seulement la version relue et complétée : une version publiée ne peut être ni modifiée ni retirée, seulement remplacée par une suivante.
+          {etat.contrat ? " Les entreprises déjà inscrites gardent la version qu'elles ont acceptée ; prévenez-les vous-même du changement." : ""}
+        </p>
+        <div className="flex flex-wrap gap-3 mt-4">
+          <button type="button" onClick={() => setPublication(false)} className={SECONDAIRE}>Annuler</button>
+          <button type="button" disabled={envoi} onClick={publier} className={PRINCIPAL}>{envoi ? "En cours…" : "Publier"}</button>
         </div>
       </Modal>
       <Modal isOpen={suspension !== null} onClose={() => setSuspension(null)} title="Suspendre l'entreprise ?">

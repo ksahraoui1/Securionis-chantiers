@@ -1150,3 +1150,25 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 **Limites** : les sauvegardes automatiques de la base gardent les données supprimées jusqu'à leur expiration, et les copies faites avec `scripts/backup` doivent être détruites à la main ; le contrat de traitement des données doit le dire. Les saisies restées dans le navigateur d'un contrôleur ne sont pas effacées à distance. L'export réel de l'entreprise d'origine, environ 690 Mo, reste à éprouver.
 
 **Déploiement (12 décembre 2026)** : migration 075 appliquée avant le code (version `20261212145628`), avec une garde sur l'état final. Empreinte des 35 tables et des 681 fichiers identique avant, après la migration et après la mise en service ; les 23 fonctions correspondent au dépôt. Essais en transaction annulée : départ de l'entreprise d'origine refusé, suppression d'une visite clôturée ou d'une archive toujours refusée, accès par rôle inchangés. PR #124, bascule en 6,9 s, image de retour `securionis-app:rollback-7eba69b-20261212f`. Minuterie `departs-quotidien` installée et exécutée une fois : aucun avis à envoyer. Routes refusées sans session (401) et par Internet même avec le bon secret (403).
+
+## 52. Contrat accepté à l'inscription et polices locales (12 décembre 2026)
+
+**Demande** : faire accepter le contrat de traitement des données à l'inscription d'une entreprise et ne plus dépendre des polices de Google.
+
+**État** : développé et testé hors production, **non déployé**. Les inscriptions restent fermées.
+
+**Publication** (`/plateforme`, superutilisateur avec second facteur) : le contrat est un PDF de 3 Mo au plus, déposé depuis l'application. Le texte n'est jamais dans ce dépôt, qui est public. Une version publiée reçoit un numéro et une empreinte SHA-256 ; elle ne peut être ni modifiée ni retirée, seulement remplacée. Le PDF est conservé dans la base, donc compris dans ses sauvegardes automatiques, qui ne couvrent pas les fichiers du stockage. Sans contrat publié, la base refuse l'ouverture des inscriptions.
+
+**Acceptation** (`/inscription/confirmer`) : après la preuve de l'adresse, l'administrateur lit le PDF et coche une case, jamais cochée d'avance. La base compare l'empreinte acceptée à celle en vigueur : si le contrat a changé entre-temps, aucune entreprise n'est créée et la nouvelle version est présentée. L'acceptation (version, nom, email, date) est écrite dans la même transaction que l'entreprise et journalisée. L'entreprise retrouve son contrat dans Export et départ ; la plateforme affiche la version acceptée par chacune.
+
+**Suppression d'une entreprise** : l'acceptation part avec elle ; le registre des départs garde la version et la date, sans nom de personne.
+
+**Polices** : la police de texte de Google était téléchargée à chaque page sans être utilisée par un écran ; elle est retirée avec les deux domaines de Google de la politique de sécurité. Seul le texte des annotations sur photo change de police. La police d'icônes, déjà locale, passait par le contrôle de session : sans connexion, elle renvoyait vers `/login` et les icônes manquaient sur les pages de mot de passe oublié. Elle est maintenant servie directement et peut être gardée en cache.
+
+**Migration 076** : deux tables dans le schéma privé, deux colonnes nulles sur le registre des départs, aucune ligne existante modifiée. `finaliser_inscription_entreprise` demande désormais l'empreinte du contrat.
+
+**Vérifications** : `security-db-contrat.sql` après les autres suites, `inscription.test.cjs`, puis 20 contrôles sur une pile Supabase locale jetable avec de vraies sessions : droits, faux PDF, fichier de 3 Mo, contrat remplacé entre lecture et acceptation, aucun appel à Google. Écrans relus à 375 px.
+
+**Ordre de mise en production** : migration 076, puis code. Entre les deux, l'ancien code ne peut plus terminer une inscription, sans effet tant qu'elles sont fermées. Ensuite : publier le contrat validé par un juriste, et seulement après ouvrir les inscriptions.
+
+**Limites** : l'application ne redemande pas leur accord aux entreprises déjà inscrites quand une nouvelle version paraît ; le propriétaire les prévient. L'entreprise d'origine n'a pas d'acceptation enregistrée. Une déclaration de confidentialité reste à publier.

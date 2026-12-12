@@ -35,9 +35,9 @@ test('Toutes les routes API refusent le MFA incomplet avant tout privilège', as
   const machines = [path.join('facturation', 'tache-mensuelle', 'route.ts'), path.join('plateforme', 'tache-departs', 'route.ts')];
   // Inscription d'une entreprise : sans session par nature, testée dans
   // inscription.test.cjs. Liste exacte : toute autre route exige une session.
-  const publiques = ['route.ts', path.join('verifier', 'route.ts'), path.join('confirmer', 'route.ts')].map(f => path.join('inscription', f));
+  const publiques = ['route.ts', path.join('verifier', 'route.ts'), path.join('confirmer', 'route.ts'), path.join('contrat', 'route.ts')].map(f => path.join('inscription', f));
   const files = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('route.ts') && !machines.includes(f) && !publiques.includes(f));
-  assert.equal(files.length, 36);
+  assert.equal(files.length, 37);
   for (const file of files) {
     const route = load(path.join(dir, file), { '@/lib/supabase/server': {
       createClient: async () => session(false),

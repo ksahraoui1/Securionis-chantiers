@@ -4,8 +4,10 @@ const load = require('./load-ts.cjs');
 const nouveau = 'aaaaaaaa-1111-4111-8111-111111111111';
 const inacheve = 'bbbbbbbb-2222-4222-8222-222222222222';
 const JETON = 'A'.repeat(43);
+const CONTRAT = 'c'.repeat(64);
+const contrat = { version: 2, empreinte: CONTRAT };
 
-function preparer({ ouvert = true, quota = () => true, resultat = 'creee', demande = { entreprise: 'E', nom: 'N', email: 'n@e.ch', ouverte: true, compte: null }, erreurFinale = null, erreurEmail = null, restants = 0 } = {}) {
+function preparer({ ouvert = true, quota = () => true, resultat = 'creee', demande = { entreprise: 'E', nom: 'N', email: 'n@e.ch', ouverte: true, compte: null, contrat }, erreurFinale = null, erreurEmail = null, restants = 0 } = {}) {
   const actions = [], quotas = [], apres = [], copies = [];
   const service = {
     rpc: async (nom, p) => {
@@ -69,35 +71,35 @@ test('Inscription : refus sans aucune écriture', async () => {
 
 test('Confirmation : compte puis entreprise, marqueur serveur, reprise sans doublon', async () => {
   let p = preparer();
-  assert.equal((await p.appeler('confirmer/', { jeton: JETON, motDePasse: 'Solide123' })).status, 200);
+  assert.equal((await p.appeler('confirmer/', { jeton: JETON, motDePasse: 'Solide123', contrat: CONTRAT })).status, 200);
   assert.deepEqual(p.actions.map(a => a[0]), ['lire_inscription_entreprise', 'createUser', 'finaliser_inscription_entreprise']);
   assert.deepEqual(p.actions[1][1].app_metadata, { cree_par: 'inscription' });
-  assert.equal(p.actions[1][1].email, 'n@e.ch'); assert.equal(p.actions[2][1].p_utilisateur, nouveau);
+  assert.equal(p.actions[1][1].email, 'n@e.ch'); assert.equal(p.actions[2][1].p_utilisateur, nouveau); assert.equal(p.actions[2][1].p_contrat, CONTRAT);
   assert.deepEqual(p.copies, [], 'les documents ne retardent pas la réponse');
   await p.apres[0](); assert.deepEqual(p.copies, ['E1']);
-  p = preparer({ restants: 2 }); await p.appeler('confirmer/', { jeton: JETON, motDePasse: 'Solide123' });
+  p = preparer({ restants: 2 }); await p.appeler('confirmer/', { jeton: JETON, motDePasse: 'Solide123', contrat: CONTRAT });
   await p.apres[0](); assert.deepEqual(p.copies, ['E1', 'E1'], 'un second passage, pas davantage');
-  p = preparer({ demande: { entreprise: 'E', nom: 'N', email: 'n@e.ch', ouverte: true, compte: inacheve } });
-  assert.equal((await p.appeler('confirmer/', { jeton: JETON, motDePasse: 'Solide123' })).status, 200);
+  p = preparer({ demande: { entreprise: 'E', nom: 'N', email: 'n@e.ch', ouverte: true, compte: inacheve, contrat } });
+  assert.equal((await p.appeler('confirmer/', { jeton: JETON, motDePasse: 'Solide123', contrat: CONTRAT })).status, 200);
   assert.deepEqual(p.actions.map(a => a[0]), ['lire_inscription_entreprise', 'updateUser', 'finaliser_inscription_entreprise']);
   assert.equal(p.actions[2][1].p_utilisateur, inacheve);
 });
 
 test('Confirmation : refus et pannes', async () => {
   for (const [options, corps, statut] of [
-    [{}, { jeton: 'court', motDePasse: 'Solide123' }, 410],
+    [{}, { jeton: 'court', motDePasse: 'Solide123', contrat: CONTRAT }, 410],
     [{}, { jeton: JETON, motDePasse: 'faible' }, 400],
     [{}, { jeton: JETON, motDePasse: 'Aa1' + 'x'.repeat(80) }, 400],
-    [{ demande: null }, { jeton: JETON, motDePasse: 'Solide123' }, 410],
-    [{ demande: { ouverte: false } }, { jeton: JETON, motDePasse: 'Solide123' }, 403],
+    [{ demande: null }, { jeton: JETON, motDePasse: 'Solide123', contrat: CONTRAT }, 410],
+    [{ demande: { ouverte: false, contrat } }, { jeton: JETON, motDePasse: 'Solide123', contrat: CONTRAT }, 403],
   ]) {
     const p = preparer(options);
     assert.equal((await p.appeler('confirmer/', corps)).status, statut);
     assert(!p.actions.some(a => a[0] !== 'lire_inscription_entreprise'));
   }
-  for (const [message, statut] of [['INSCRIPTIONS_FERMEES', 403], ['INSCRIPTION_INVALIDE', 410], ['délai dépassé', 503]]) {
+  for (const [message, statut] of [['INSCRIPTIONS_FERMEES', 403], ['CONTRAT_DIFFERENT', 409], ['INSCRIPTION_INVALIDE', 410], ['délai dépassé', 503]]) {
     const p = preparer({ erreurFinale: { message } });
-    assert.equal((await p.appeler('confirmer/', { jeton: JETON, motDePasse: 'Solide123' })).status, statut);
+    assert.equal((await p.appeler('confirmer/', { jeton: JETON, motDePasse: 'Solide123', contrat: CONTRAT })).status, statut);
     assert(!p.actions.some(a => a[0] === 'deleteUser'), 'un compte peut-être rattaché n’est jamais supprimé');
     assert.deepEqual(p.apres, [], 'aucune copie sans entreprise');
   }
@@ -182,4 +184,67 @@ test('Plateforme : reprise de la copie réservée au superutilisateur', async ()
   assert.equal((await poster(true, { entrepriseId: 'x' }, 0)).status, 400);
   assert.deepEqual(demandes, []);
   for (const [reste, statut] of [[0, 200], [3, 502], [null, 503]]) assert.equal((await poster(true, { entrepriseId: inacheve }, reste)).status, statut);
+});
+
+test('Contrat : aucun compte créé sans acceptation de la version en vigueur', async () => {
+  for (const [accepte, statut] of [[undefined, 400], [true, 400], ['C'.repeat(64), 400], ['d'.repeat(64), 409]]) {
+    const p = preparer();
+    const r = await p.appeler('confirmer/', { jeton: JETON, motDePasse: 'Solide123', contrat: accepte });
+    assert.equal(r.status, statut); assert.match((await r.json()).error, /contrat/);
+    assert(!p.actions.some(a => a[0] !== 'lire_inscription_entreprise'));
+  }
+  const sans = preparer({ demande: { entreprise: 'E', nom: 'N', email: 'n@e.ch', ouverte: true, compte: null, contrat: null } });
+  assert.equal((await sans.appeler('confirmer/', { jeton: JETON, motDePasse: 'Solide123', contrat: CONTRAT })).status, 409);
+  const vu = await preparer().appeler('verifier/', { jeton: JETON });
+  assert.deepEqual((await vu.json()).contrat, contrat, 'la page reçoit la version à accepter');
+});
+
+test('Contrat : lecture par empreinte seulement, octets exacts', async () => {
+  const appels = [], pdf = Buffer.from('%PDF-1.7 é\0\xff', 'latin1');
+  const lire = (requete, reponse = { data: { version: 2, fichier: pdf.toString('base64') }, error: null }, quota = true) => load('src/app/api/inscription/contrat/route.ts', {
+    '@/lib/supabase/server': { createServiceClient: async () => ({ rpc: async (n, p) => { appels.push([n, p]); return reponse; } }) },
+    '@/lib/rate-limit': { checkRateLimit: async () => quota },
+    '@/lib/entreprise/inscription': load('src/lib/entreprise/inscription.ts', { '@/lib/supabase/server': {} }),
+  }).GET(new Request(`https://app.test/api/inscription/contrat${requete}`));
+  for (const mauvais of ['', '?empreinte=1', `?empreinte=${CONTRAT}'`, `?empreinte=${'C'.repeat(64)}`]) assert.equal((await lire(mauvais)).status, 404);
+  assert.equal((await lire(`?empreinte=${CONTRAT}`, undefined, false)).status, 429);
+  assert.deepEqual(appels, []);
+  const r = await lire(`?empreinte=${CONTRAT}`);
+  assert.equal(r.headers.get('content-type'), 'application/pdf'); assert.match(r.headers.get('content-disposition'), /^inline; filename="[\w-]+v2\.pdf"$/);
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()), pdf);
+  assert.equal((await lire(`?empreinte=${CONTRAT}`, { data: null, error: null })).status, 404);
+  const journal = console.error; console.error = () => {};
+  try { assert.equal((await lire(`?empreinte=${CONTRAT}`, { data: null, error: { message: 'x' } })).status, 503); } finally { console.error = journal; }
+});
+
+test('Contrat : publication réservée au superutilisateur, PDF contrôlé', async () => {
+  const appels = []; let autorise = true, erreur = null;
+  const publier = (contenu, entetes) => {
+    const corps = new FormData(); if (contenu) corps.set('fichier', new File([contenu], 'contrat.pdf'));
+    return load('src/app/api/plateforme/contrat/route.ts', {
+      '@/lib/supabase/server': { createClient: async () => ({ rpc: async (n, p) => { appels.push([n, p]); return { data: 1, error: erreur }; } }) },
+      '@/lib/rate-limit': { checkRateLimit: async () => true },
+      '@/lib/entreprise/contrat': load('src/lib/entreprise/contrat.ts'),
+      '@/lib/entreprise/inscription': load('src/lib/entreprise/inscription.ts', { '@/lib/supabase/server': {} }),
+      '@/lib/entreprise/superutilisateur': { exigerSuperutilisateur: async () => autorise ? { user: { id: nouveau }, response: null } : { user: null, response: new Response(null, { status: 403 }) } },
+    }).POST(new Request('https://app.test', { method: 'POST', body: corps, headers: entetes }));
+  };
+  const pdf = '%PDF-1.7' + 'x'.repeat(200);
+  autorise = false; assert.equal((await publier(pdf)).status, 403); autorise = true;
+  for (const [contenu, statut] of [[null, 400], ['%PDF-', 400], ['<html>' + 'x'.repeat(200), 400], ['%PDF-' + 'x'.repeat(3 * 1024 * 1024), 413]]) assert.equal((await publier(contenu)).status, statut);
+  assert.equal((await publier(pdf, { 'content-length': '9000000' })).status, 413);
+  assert.deepEqual(appels, []);
+  assert.equal((await publier(pdf)).status, 200);
+  assert.deepEqual(appels, [['plateforme_publier_contrat', { p_fichier: Buffer.from(pdf).toString('base64') }]]);
+  const journal = console.error; console.error = () => {};
+  try { for (const [message, statut] of [['CONTRAT_DEJA_PUBLIE', 409], ['panne', 500]]) { erreur = { message }; assert.equal((await publier(pdf)).status, statut); } } finally { console.error = journal; }
+});
+
+test('Polices : aucune ressource chargée chez un tiers, police d’icônes hors du middleware', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const lister = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? lister(path.join(d, e.name)) : [path.join(d, e.name)]);
+  const fautifs = lister('src').filter(f => /\.(tsx?|css)$/.test(f) && /googleapis|gstatic/.test(fs.readFileSync(f, 'utf8')));
+  assert.deepEqual(fautifs, []);
+  const motif = new RegExp(`^${JSON.parse(fs.readFileSync('src/middleware.ts', 'utf8').match(/^\s+("\/\(\(.*"),$/m)[1])}$`);
+  assert(!motif.test('/fonts/material-symbols-outlined.woff2')); assert(motif.test('/dashboard')); assert(motif.test('/api/inscription/contrat'));
 });
