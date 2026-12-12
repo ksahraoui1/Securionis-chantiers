@@ -346,6 +346,12 @@ Configurez les informations de votre entreprise :
 - Email : adresse de réponse indiquée à vos destinataires au début de chaque email envoyé
 - Logo (utilisé dans les rapports PDF et les emails)
 
+### 9.4 Export et départ
+
+**Télécharger (ZIP)** rassemble toutes les données de votre entreprise : un classeur Excel, les rapports, les photos et les documents. Ouvrez `controle.txt` dans l'archive pour vérifier que l'export est complet.
+
+**Annoncer le départ** passe vos données en lecture seule pendant trois mois. Un email vous avertit quinze jours avant la date de suppression possible. Vous pouvez annuler le départ tant que les données n'ont pas été supprimées.
+
 ---
 
 ## 10. Fonctionnement hors-ligne (PWA)

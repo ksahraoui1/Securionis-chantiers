@@ -2,7 +2,7 @@ import { PhotosExportButton } from "@/components/admin/photos-export-button";
 import { RapportsExportButton } from "@/components/admin/rapports-export-button";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { Users, FileText, Building2, CheckSquare, Images, File, Receipt, Globe } from "lucide-react";
+import { Users, FileText, Building2, CheckSquare, Images, File, Receipt, Globe, PackageOpen } from "lucide-react";
 
 export default async function AdminPage() {
   const supabase = await createClient();
@@ -127,6 +127,22 @@ export default async function AdminPage() {
           </Link>
         )}
       </div>
+
+      <Link href="/admin/depart" className="block">
+        <div className="group rounded-lg border border-gray-200 p-6 hover:border-gray-500 hover:shadow-lg transition-all">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-gray-100 p-3">
+              <PackageOpen className="h-6 w-6 text-gray-600" />
+            </div>
+            <div>
+              <h2 className="font-semibold text-gray-900">Export et départ</h2>
+              <p className="text-sm text-gray-600">
+                Télécharger toutes les données de l&apos;entreprise
+              </p>
+            </div>
+          </div>
+        </div>
+      </Link>
 
       {/* Grille des exports */}
       <div className="grid gap-6 md:grid-cols-2">

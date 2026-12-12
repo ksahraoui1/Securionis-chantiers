@@ -32,12 +32,12 @@ test('Toutes les routes API refusent le MFA incomplet avant tout privilège', as
   const dir = path.resolve(__dirname, '../src/app/api');
   // Routes appelées par une machine (minuterie du serveur) : authentifiées
   // par un secret, testées à part ci-dessous.
-  const machines = [path.join('facturation', 'tache-mensuelle', 'route.ts')];
+  const machines = [path.join('facturation', 'tache-mensuelle', 'route.ts'), path.join('plateforme', 'tache-departs', 'route.ts')];
   // Inscription d'une entreprise : sans session par nature, testée dans
   // inscription.test.cjs. Liste exacte : toute autre route exige une session.
   const publiques = ['route.ts', path.join('verifier', 'route.ts'), path.join('confirmer', 'route.ts')].map(f => path.join('inscription', f));
   const files = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('route.ts') && !machines.includes(f) && !publiques.includes(f));
-  assert.equal(files.length, 32);
+  assert.equal(files.length, 36);
   for (const file of files) {
     const route = load(path.join(dir, file), { '@/lib/supabase/server': {
       createClient: async () => session(false),
@@ -51,15 +51,15 @@ test('Toutes les routes API refusent le MFA incomplet avant tout privilège', as
   }
 });
 
-test('Tâche mensuelle : secret exigé, appel local seulement, aucun accès privilégié avant', async () => {
+for (const tache of ['facturation/tache-mensuelle', 'plateforme/tache-departs']) test(`${tache} : secret exigé, appel local seulement, aucun accès privilégié avant`, async () => {
   const { NextRequest } = require('next/server');
   const secret = 's'.repeat(40);
   const avant = process.env.FACTURATION_CRON_SECRET;
   let serviceOuvert = 0;
-  const route = load(path.resolve(__dirname, '../src/app/api/facturation/tache-mensuelle/route.ts'), {
+  const route = load(path.resolve(__dirname, `../src/app/api/${tache}/route.ts`), {
     '@/lib/supabase/server': { createClient: async () => { throw Error('session inutile'); }, createServiceClient: async () => { serviceOuvert++; throw Error('stop'); } },
   });
-  const appel = (entetes) => route.POST(new NextRequest('http://127.0.0.1:3000/api/facturation/tache-mensuelle', { method: 'POST', headers: entetes }));
+  const appel = (entetes) => route.POST(new NextRequest(`http://127.0.0.1:3000/api/${tache}`, { method: 'POST', headers: entetes }));
   try {
     delete process.env.FACTURATION_CRON_SECRET;
     assert.equal((await appel({ authorization: `Bearer ${secret}` })).status, 401, 'secret absent du serveur : route inactive');
@@ -69,10 +69,12 @@ test('Tâche mensuelle : secret exigé, appel local seulement, aucun accès priv
     assert.equal((await appel({})).status, 401);
     assert.equal((await appel({ authorization: `Bearer ${secret}x` })).status, 401);
     assert.equal((await appel({ authorization: `Bearer ${secret}`, 'cf-connecting-ip': '203.0.113.9' })).status, 403);
-    assert.equal((await appel({ authorization: `Bearer ${secret}`, 'x-forwarded-for': '203.0.113.9' })).status, 403);
+    for (const refuse of ['203.0.113.9', '172.16.1.1, 203.0.113.9', '203.0.113.9, 172.16.1.1', '172.32.0.1', '127.0.0.1.evil.test', '']) assert.equal((await appel({ authorization: `Bearer ${secret}`, 'x-forwarded-for': refuse })).status, 403, refuse);
+    assert.equal((await appel({ authorization: `Bearer ${secret}`, 'x-forwarded-for': '172.16.1.1', 'x-real-ip': '203.0.113.9' })).status, 403);
     assert.equal(serviceOuvert, 0);
-    await assert.rejects(appel({ authorization: `Bearer ${secret}` }), /stop/);
-    assert.equal(serviceOuvert, 1, 'seul un appel local avec le bon secret atteint le client de service');
+    // Next.js pose lui-même `x-forwarded-for` avec l'adresse de la connexion.
+    for (const local of [{}, { 'x-forwarded-for': '::ffff:172.16.1.1' }, { 'x-forwarded-for': '127.0.0.1' }]) await assert.rejects(appel({ authorization: `Bearer ${secret}`, ...local }), /stop/);
+    assert.equal(serviceOuvert, 3, 'seul un appel local avec le bon secret atteint le client de service');
   } finally {
     if (avant === undefined) delete process.env.FACTURATION_CRON_SECRET; else process.env.FACTURATION_CRON_SECRET = avant;
   }

@@ -125,6 +125,11 @@ jobs:
             PGPASSWORD: security-test-only
           run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/security-db-identite.sql
 
+        - name: Company departure, read-only period and confirmed deletion
+          env:
+            PGPASSWORD: security-test-only
+          run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/security-db-depart.sql
+
         - name: Type-check
           run: npx tsc --noEmit
 

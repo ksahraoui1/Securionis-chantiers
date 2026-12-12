@@ -8,16 +8,21 @@ interface Entreprise {
   id: string; nom: string; depuis: string; inscrite: boolean; suspendue_le: string | null;
   max_comptes: number | null; max_emails_jour: number | null; max_ia_mois: number | null; ia_mois: number; protegee: boolean; comptes: number; documents_manquants: number;
 }
+export interface Depart {
+  entreprise_id: string; nom: string; demande_le: string; prevue_le: string; avertie_le: string | null; possible_le: string | null; possible: boolean;
+  confirmee_le: string | null; detruite_le: string | null; dernier_export_le: string | null; fichiers_restants: number;
+}
 export interface EtatPlateforme { inscriptions_ouvertes: boolean; max_entreprises: number; entreprises: Entreprise[] }
 
 const BOUTON = "min-h-touch px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50";
 const SECONDAIRE = `${BOUTON} border border-gray-300 text-gray-700 hover:bg-gray-50`;
+const DANGER = `${BOUTON} bg-red-600 text-white hover:bg-red-700`;
 const PRINCIPAL = `${BOUTON} bg-blue-600 text-white hover:bg-blue-700`;
 const CHAMP = "w-full rounded-lg border border-gray-300 px-3 py-2 min-h-touch";
 const date = (iso: string) => new Date(iso).toLocaleDateString("fr-CH", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Zurich" });
 const limite = (texte: string) => texte.trim() === "" ? null : Number(texte);
 
-export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
+export function PlateformeEntreprises({ etat, departs }: { etat: EtatPlateforme; departs: Depart[] }) {
   const router = useRouter();
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -28,6 +33,9 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
   const [comptes, setComptes] = useState("");
   const [emails, setEmails] = useState("");
   const [ia, setIa] = useState("");
+  const [decision, setDecision] = useState<{ id: string; nom: string; type: "depart" | "destruction" } | null>(null);
+  const [saisie, setSaisie] = useState("");
+  const detruites = departs.filter((d) => d.detruite_le);
   const inscrites = etat.entreprises.filter((e) => e.inscrite).length;
 
   async function envoyer(route: string, corps: object, method = "PATCH") {
@@ -44,6 +52,8 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
       setOuverture(false);
       setSuspension(null);
       setLimites(null);
+      setDecision(null);
+      setSaisie("");
     }
   }
   const regler = (ouvertes: boolean) => envoyer("/api/plateforme/reglages", { ouvertes, maxEntreprises: Number(plafond) });
@@ -86,7 +96,9 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
       </section>
 
       <ul className="space-y-3">
-        {etat.entreprises.map((e) => (
+        {etat.entreprises.map((e) => {
+          const depart = departs.find((d) => d.entreprise_id === e.id && !d.detruite_le);
+          return (
           <li key={e.id} className="bg-white rounded-lg border border-gray-200 p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="font-medium text-gray-900 break-words">
@@ -100,7 +112,16 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
                 {" · "}{e.max_emails_jour === null ? "emails sans limite" : `${e.max_emails_jour} emails par jour`}
                 {" · "}{e.max_ia_mois === null ? "IA sans limite" : `IA : ${e.ia_mois} demande${e.ia_mois > 1 ? "s" : ""} sur ${e.max_ia_mois} ce mois`}
               </p>
-              {e.documents_manquants > 0 && (
+              {depart && (
+                <p className="mt-2 text-sm text-amber-800">
+                  Départ enregistré le {date(depart.demande_le)}, en lecture seule.{" "}
+                  {depart.possible_le
+                    ? `Avertie le ${date(depart.avertie_le!)}. Suppression possible à partir du ${date(depart.possible_le)}.`
+                    : `Suppression prévue le ${date(depart.prevue_le)}, au plus tôt quinze jours après l'avertissement.`}{" "}
+                  {depart.dernier_export_le ? `Dernier export : ${date(depart.dernier_export_le)}.` : "Aucun export téléchargé."}
+                </p>
+              )}
+              {e.documents_manquants > 0 && !depart && (
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-amber-800">
                   <span>{e.documents_manquants} document{e.documents_manquants > 1 ? "s" : ""} de départ encore à copier</span>
                   <button type="button" disabled={envoi} className={SECONDAIRE} onClick={() => envoyer("/api/plateforme/documents", { entrepriseId: e.id }, "POST")}>
@@ -117,11 +138,32 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
                 {e.suspendue_le
                   ? <button type="button" disabled={envoi} onClick={() => modifier(e, { suspendue: false })} className={SECONDAIRE}>Rétablir l&apos;accès</button>
                   : <button type="button" disabled={envoi} onClick={() => setSuspension(e)} className={`${BOUTON} border border-red-300 text-red-700 hover:bg-red-50`}>Suspendre</button>}
+                {!depart && e.inscrite && <button type="button" disabled={envoi} className={SECONDAIRE} onClick={() => setDecision({ id: e.id, nom: e.nom, type: "depart" })}>Enregistrer le départ</button>}
+                {depart && !depart.confirmee_le && <button type="button" disabled={envoi} className={SECONDAIRE} onClick={() => envoyer("/api/plateforme/depart", { entrepriseId: e.id }, "DELETE")}>Annuler le départ</button>}
+                {depart?.possible && <button type="button" disabled={envoi} className={DANGER} onClick={() => setDecision({ id: e.id, nom: depart.nom, type: "destruction" })}>Supprimer définitivement</button>}
               </div>
             )}
           </li>
-        ))}
+          );
+        })}
       </ul>
+
+      {detruites.length > 0 && (
+        <section className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
+          <h2 className="font-semibold text-gray-900">Entreprises supprimées</h2>
+          <ul className="space-y-2 text-sm text-gray-600">
+            {detruites.map((d) => (
+              <li key={d.entreprise_id} className="break-words">
+                {d.nom} · départ le {date(d.demande_le)} · avertie le {d.avertie_le && date(d.avertie_le)} · supprimée le {d.detruite_le && date(d.detruite_le)}
+                {d.fichiers_restants > 0 && <span className="text-amber-800"> · {d.fichiers_restants} fichier{d.fichiers_restants > 1 ? "s" : ""} encore à retirer</span>}
+              </li>
+            ))}
+          </ul>
+          {detruites.some((d) => d.fichiers_restants > 0) && (
+            <button type="button" disabled={envoi} className={SECONDAIRE} onClick={() => envoyer("/api/plateforme/destruction", {})}>{envoi ? "En cours…" : "Reprendre le retrait des fichiers"}</button>
+          )}
+        </section>
+      )}
 
       <Modal isOpen={ouverture} onClose={() => setOuverture(false)} title="Ouvrir les inscriptions ?">
         <p className="text-sm text-gray-700">Toute personne disposant d&apos;une adresse email pourra créer une entreprise et utiliser l&apos;application immédiatement.</p>
@@ -136,6 +178,30 @@ export function PlateformeEntreprises({ etat }: { etat: EtatPlateforme }) {
           <button type="button" onClick={() => setSuspension(null)} className={SECONDAIRE}>Annuler</button>
           <button type="button" disabled={envoi} onClick={() => suspension && modifier(suspension, { suspendue: true })} className={`${BOUTON} bg-red-600 text-white hover:bg-red-700`}>Suspendre</button>
         </div>
+      </Modal>
+      <Modal isOpen={decision !== null} onClose={() => { setDecision(null); setSaisie(""); }} title={decision?.type === "destruction" ? "Supprimer définitivement ?" : "Enregistrer le départ ?"}>
+        {decision && (
+          <form className="space-y-4" onSubmit={(ev) => {
+            ev.preventDefault();
+            void envoyer(decision.type === "destruction" ? "/api/plateforme/destruction" : "/api/plateforme/depart", { entrepriseId: decision.id, nom: saisie }, "POST");
+          }}>
+            <p className="text-sm text-gray-700 break-words">
+              {decision.type === "destruction"
+                ? `Les chantiers, visites, rapports, photos, documents et comptes de « ${decision.nom} » seront effacés. Cette action est irréversible : personne ne pourra les récupérer.`
+                : `Les données de « ${decision.nom} » passeront en lecture seule et l'entreprise en sera avertie par email. Rien n'est effacé ; la suppression demandera votre confirmation dans trois mois.`}
+            </p>
+            <div>
+              <label htmlFor="nom-decision" className="block text-sm text-gray-700 mb-1">Saisissez « {decision.nom} » pour confirmer</label>
+              <input id="nom-decision" autoComplete="off" value={saisie} onChange={(ev) => setSaisie(ev.target.value)} className={CHAMP} />
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" onClick={() => { setDecision(null); setSaisie(""); }} className={SECONDAIRE}>Annuler</button>
+              <button type="submit" disabled={envoi || saisie.trim() !== decision.nom.trim()} className={DANGER}>
+                {envoi ? "En cours…" : decision.type === "destruction" ? "Supprimer définitivement" : "Enregistrer le départ"}
+              </button>
+            </div>
+          </form>
+        )}
       </Modal>
       <Modal isOpen={limites !== null} onClose={() => setLimites(null)} title={`Limites — ${limites?.nom ?? ""}`}>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (limites) void modifier(limites, { maxComptes: limite(comptes), maxEmailsJour: limite(emails), maxIaMois: limite(ia) }); }}>

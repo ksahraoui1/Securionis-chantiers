@@ -1,0 +1,8 @@
+[Unit]
+Description=Avis de depart des entreprises et retrait des fichiers
+Documentation=https://github.com/ksahraoui1/Securionis-chantiers
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/departs-quotidien.sh

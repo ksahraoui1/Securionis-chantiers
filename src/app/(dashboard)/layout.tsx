@@ -64,6 +64,9 @@ export default async function DashboardLayout({
     }
   }
 
+  // Entreprise sur le départ : lecture seule, refusée par la base (075).
+  const { data: depart } = await supabase.rpc("etat_depart");
+
   // Le bucket est privé (SEC-03) : le logo se sert par URL signée.
   const logoSigne = await signerUrl(supabase, entrepriseLogoUrl);
 
@@ -77,6 +80,15 @@ export default async function DashboardLayout({
         entrepriseLogoUrl={logoSigne}
       />
       <OfflineBanner />
+      {depart && (
+        <div role="status" className="bg-red-50 border-b border-red-200">
+          <p className="max-w-6xl mx-auto px-4 py-3 text-sm text-red-900">
+            Votre entreprise a annoncé son départ : les données sont en lecture seule et pourront être supprimées à partir du{" "}
+            {new Date(depart.destruction_le).toLocaleDateString("fr-CH", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Zurich" })}.
+            {profile.role === "administrateur" && <>{" "}<Link href="/admin/depart" className="underline font-medium">Télécharger ou annuler</Link></>}
+          </p>
+        </div>
+      )}
       {inviterAuSecondFacteur && (
         <div className="bg-amber-50 border-b border-amber-200">
           <div className="max-w-6xl mx-auto px-4 py-3 flex items-start sm:items-center gap-3 flex-wrap">

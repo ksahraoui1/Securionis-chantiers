@@ -150,7 +150,7 @@ Copier `.env.example` → `.env.local` et renseigner :
 
 ### Migrations
 
-Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `074`. Appliquer via :
+Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `075`. Appliquer via :
 ```bash
 npx supabase db push --linked
 # ou pour une migration spécifique :
@@ -2995,3 +2995,7 @@ Migration 073. Une entreprise inscrite reçoit sa copie des points standards act
 ### Contact, IA, facturation et numéros par entreprise (2026-12-12)
 
 Migration 074, à appliquer **avant** le code. Aucune adresse ni marque d'une entreprise dans `src/` (un test le vérifie) : les emails passent par `avertissementReponse(entreprise.email)`, la marque commune est « Securionis Chantiers ». Tout nouvel appel à l'IA passe par `refuserSiQuotaIa` juste avant l'appel payant ; `entreprises.max_ia_mois` null = sans limite. La facturation est réservée à l'entreprise d'origine : seule `facturation_autorisee()` en décide, et toute nouvelle table de facturation doit porter la politique restrictive du même nom. `ecarts.numero` est attribué par le déclencheur `numeroter_ecart` (compteur `securionis_prive.compteurs_nc`, verrouillé) : ne jamais le calculer ni l'envoyer depuis le client. Spécification §50.
+
+### Export, départ et suppression d'une entreprise (2026-12-12)
+
+Migration 075, à appliquer **avant** le code. `securionis_prive.perimetres()` est la liste unique des tables d'une entreprise, pour l'export comme pour la destruction : **toute nouvelle table publique doit y être ajoutée** (et à `TABLES_EXPORTEES`), sinon la destruction refuse de s'exécuter, et son déclencheur `a_depart_lecture_seule` doit être posé. La destruction n'est jamais automatique et n'a qu'un appelant, `api/plateforme/destruction` ; l'échéance se calcule depuis l'envoi réel de l'avertissement. Les cinq gardes d'immuabilité commencent par un test `en_destruction()` : toute réécriture de l'une d'elles doit le conserver, sans l'élargir aux rôles de l'API. Toute route appelée par une minuterie passe par `refuserSiPasMachine` (`src/lib/machine.ts`). ⚠️ Next.js pose lui-même `x-forwarded-for` sur toute requête : sa présence ne prouve pas le passage par un proxy, et un test qui appelle la route sans Next.js ne le montre pas. Spécification §51.

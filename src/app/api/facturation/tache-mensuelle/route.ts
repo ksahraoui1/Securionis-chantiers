@@ -1,34 +1,20 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getFacturationCronSecret } from "@/lib/env";
+import { refuserSiPasMachine } from "@/lib/machine";
 import { genererBrouillons } from "@/lib/facturation/donnees";
 import { envoyerRecapitulatif } from "@/lib/facturation/email";
 import { moisPrecedent, normaliserPeriode } from "@/lib/facturation/format";
 
 export const maxDuration = 300;
 
-function empreinte(valeur: string): Buffer {
-  return createHash("sha256").update(valeur).digest();
-}
-
 /**
  * Génération automatique du 1er du mois, appelée par la minuterie systemd du
- * serveur directement sur le conteneur (127.0.0.1). Refusée :
- * - sans le secret partagé (comparaison à temps constant) ;
- * - pour toute requête passée par Cloudflare ou nginx, qui ajoutent leurs
- *   en-têtes : la route n'est pas destinée à Internet.
+ * serveur directement sur le conteneur (`refuserSiPasMachine`).
  * Ne crée que des brouillons ; rien n'est émis ni envoyé au client.
  */
 export async function POST(request: NextRequest) {
-  const secret = getFacturationCronSecret();
-  const fourni = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  if (!secret || !timingSafeEqual(empreinte(fourni), empreinte(secret))) {
-    return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
-  }
-  if (request.headers.has("cf-connecting-ip") || request.headers.has("x-forwarded-for") || request.headers.has("x-real-ip")) {
-    return NextResponse.json({ error: "Appel local uniquement." }, { status: 403 });
-  }
+  const refus = refuserSiPasMachine(request);
+  if (refus) return refus;
 
   const corps = await request.json().catch(() => ({})) as { periode?: unknown };
   const periode = typeof corps.periode === "string" ? normaliserPeriode(corps.periode) : moisPrecedent();
