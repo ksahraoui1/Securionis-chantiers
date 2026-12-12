@@ -37,7 +37,7 @@ export async function updateSession(request: NextRequest) {
   // L'inscription directe par `supabase.auth.signUp` reste fermée (APP-02,
   // migration 053). `/inscription` crée une entreprise par le serveur, après
   // vérification de l'adresse, et seulement si la plateforme est ouverte (072).
-  const publicPaths = ["/login", "/forgot-password", "/reset-password", "/auth", "/inscription", "/api/inscription"];
+  const publicPaths = ["/login", "/forgot-password", "/reset-password", "/auth", "/inscription", "/api/inscription", "/confidentialite"];
   const pathname = request.nextUrl.pathname;
   // Appelée par la minuterie du serveur, sans session : authentifiée par un
   // secret dans la route elle-même. Correspondance exacte, jamais par préfixe.

@@ -23,7 +23,7 @@ const CHAMP = "w-full rounded-lg border border-gray-300 px-3 py-2 min-h-touch";
 const date = (iso: string) => new Date(iso).toLocaleDateString("fr-CH", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Zurich" });
 const limite = (texte: string) => texte.trim() === "" ? null : Number(texte);
 
-export function PlateformeEntreprises({ etat, departs }: { etat: EtatPlateforme; departs: Depart[] }) {
+export function PlateformeEntreprises({ etat, departs, children }: { etat: EtatPlateforme; departs: Depart[]; children?: React.ReactNode }) {
   const router = useRouter();
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -123,6 +123,8 @@ export function PlateformeEntreprises({ etat, departs }: { etat: EtatPlateforme;
           <button type="submit" disabled={envoi || !contrat} className={SECONDAIRE}>Publier</button>
         </form>
       </section>
+
+      {children}
 
       <ul className="space-y-3">
         {etat.entreprises.map((e) => {

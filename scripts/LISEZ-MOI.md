@@ -68,7 +68,9 @@ après remise en état.
 `departs-quotidien.{sh,service,timer}` appelle chaque jour à 07:00 la route
 locale `/api/plateforme/tache-departs`. Elle envoie les avis dus et termine le
 retrait des fichiers d'une entreprise déjà supprimée. **Elle ne supprime jamais
-une entreprise.** Elle utilise le secret `FACTURATION_CRON_SECRET`, déjà présent.
+une entreprise.** Elle efface enfin les connexions, demandes d'inscription et
+compteurs dont la durée annoncée est passée (migration 077). Elle utilise le
+secret `FACTURATION_CRON_SECRET`, déjà présent.
 
 ```bash
 install -m 755 scripts/departs-quotidien.sh /usr/local/sbin/

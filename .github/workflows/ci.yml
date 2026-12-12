@@ -135,6 +135,11 @@ jobs:
             PGPASSWORD: security-test-only
           run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/security-db-contrat.sql
 
+        - name: Privacy notice and announced retention periods
+          env:
+            PGPASSWORD: security-test-only
+          run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/security-db-confidentialite.sql
+
         - name: Type-check
           run: npx tsc --noEmit
 
