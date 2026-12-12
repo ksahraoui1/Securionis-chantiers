@@ -12,5 +12,5 @@ export async function POST(request: Request) {
   if (error) return NextResponse.json({ error: "Vérification impossible pour le moment. Réessayez plus tard." }, { status: 503 });
   if (!data) return LIEN_INVALIDE();
   if (!data.ouverte) return FERMEES();
-  return NextResponse.json({ entreprise: data.entreprise, nom: data.nom, email: data.email });
+  return NextResponse.json({ entreprise: data.entreprise, nom: data.nom, email: data.email, contrat: data.contrat });
 }

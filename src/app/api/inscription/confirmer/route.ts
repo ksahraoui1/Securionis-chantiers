@@ -3,7 +3,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { validatePassword } from "@/lib/utils/security";
 import { copierDocumentsDepart } from "@/lib/entreprise/documents-depart";
-import { cleAppelant, empreinte, FERMEES, jetonValide, LIEN_INVALIDE, lireCorps, TROP } from "@/lib/entreprise/inscription";
+import { cleAppelant, CONTRAT_CHANGE, empreinte, FERMEES, jetonValide, LIEN_INVALIDE, lireCorps, TROP } from "@/lib/entreprise/inscription";
 
 const INDISPONIBLE = () => NextResponse.json(
   { error: "L'inscription n'a pas pu être terminée. Réessayez avec le même lien." }, { status: 503 },
@@ -11,7 +11,7 @@ const INDISPONIBLE = () => NextResponse.json(
 
 /**
  * Seconde étape : le lien prouve l'adresse, l'utilisateur choisit son mot de
- * passe. Le compte Auth est créé d'abord, sans entreprise donc sans aucun droit ;
+ * passe et accepte le contrat affiché. Le compte Auth est créé d'abord, sans entreprise donc sans aucun droit ;
  * la base crée ensuite l'entreprise, sa checklist et y rattache le compte en une
  * transaction. Les documents de départ suivent après la réponse.
  *
@@ -30,12 +30,19 @@ export async function POST(request: Request) {
   const erreurMotDePasse = validatePassword(motDePasse);
   if (erreurMotDePasse) return NextResponse.json({ error: `${erreurMotDePasse}.` }, { status: 400 });
 
+  const contrat = corps?.contrat;
+  if (typeof contrat !== "string" || !/^[0-9a-f]{64}$/.test(contrat)) {
+    return NextResponse.json({ error: "Acceptez le contrat de traitement des données pour continuer." }, { status: 400 });
+  }
+
   const service = await createServiceClient();
   const hash = empreinte(jeton);
   const { data: demande, error: erreurLecture } = await service.rpc("lire_inscription_entreprise", { p_jeton_hash: hash });
   if (erreurLecture) return INDISPONIBLE();
   if (!demande) return LIEN_INVALIDE();
   if (!demande.ouverte) return FERMEES();
+  // La base revérifie sous verrou ; ici, aucun compte n'est créé pour rien.
+  if (demande.contrat?.empreinte !== contrat) return CONTRAT_CHANGE();
 
   let utilisateur: string | null = demande.compte;
   if (utilisateur) {
@@ -52,8 +59,9 @@ export async function POST(request: Request) {
     utilisateur = data.user.id;
   }
 
-  const { data: entreprise, error } = await service.rpc("finaliser_inscription_entreprise", { p_jeton_hash: hash, p_utilisateur: utilisateur });
+  const { data: entreprise, error } = await service.rpc("finaliser_inscription_entreprise", { p_jeton_hash: hash, p_utilisateur: utilisateur, p_contrat: contrat });
   if (error?.message.includes("INSCRIPTIONS_FERMEES")) return FERMEES();
+  if (error?.message.includes("CONTRAT_DIFFERENT")) return CONTRAT_CHANGE();
   if (error?.message.includes("INSCRIPTION_INVALIDE")) return LIEN_INVALIDE();
   if (error || !entreprise) { console.error("Inscription, création de l'entreprise :", error?.message); return INDISPONIBLE(); }
   after(async () => {

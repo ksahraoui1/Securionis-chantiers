@@ -150,7 +150,7 @@ Copier `.env.example` → `.env.local` et renseigner :
 
 ### Migrations
 
-Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `075`. Appliquer via :
+Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `076`. Appliquer via :
 ```bash
 npx supabase db push --linked
 # ou pour une migration spécifique :
@@ -2999,3 +2999,7 @@ Migration 074, à appliquer **avant** le code. Aucune adresse ni marque d'une en
 ### Export, départ et suppression d'une entreprise (2026-12-12)
 
 Migration 075, à appliquer **avant** le code. `securionis_prive.perimetres()` est la liste unique des tables d'une entreprise, pour l'export comme pour la destruction : **toute nouvelle table publique doit y être ajoutée** (et à `TABLES_EXPORTEES`), sinon la destruction refuse de s'exécuter, et son déclencheur `a_depart_lecture_seule` doit être posé. La destruction n'est jamais automatique et n'a qu'un appelant, `api/plateforme/destruction` ; l'échéance se calcule depuis l'envoi réel de l'avertissement. Les cinq gardes d'immuabilité commencent par un test `en_destruction()` : toute réécriture de l'une d'elles doit le conserver, sans l'élargir aux rôles de l'API. Toute route appelée par une minuterie passe par `refuserSiPasMachine` (`src/lib/machine.ts`). ⚠️ Next.js pose lui-même `x-forwarded-for` sur toute requête : sa présence ne prouve pas le passage par un proxy, et un test qui appelle la route sans Next.js ne le montre pas. Spécification §51.
+
+### Contrat accepté à l'inscription (2026-12-12)
+
+Migration 076, à appliquer **avant** le code. Le contrat de traitement des données est un PDF publié depuis `/plateforme` et conservé dans `securionis_prive.contrats` : ne jamais mettre son texte dans le dépôt, qui est public. Une version publiée est immuable ; l'acceptation porte sur son empreinte et s'écrit dans la transaction qui crée l'entreprise. Ne pas précocher la case, ni permettre d'ouvrir les inscriptions sans contrat. Toute police se sert depuis `public/fonts`, sans domaine tiers dans la CSP, et son extension doit être exclue du `matcher` de `src/middleware.ts`, sinon elle est redirigée vers `/login`. Spécification §52.

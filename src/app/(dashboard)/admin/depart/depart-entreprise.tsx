@@ -3,16 +3,18 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/components/ui/modal";
+import { lienContrat } from "@/lib/entreprise/contrat";
 
 export interface EtatDepart { demande_le: string; avertie_le: string | null; confirmee: boolean; destruction_le: string }
+export interface ContratAccepte { version: number; empreinte: string; acceptee_le: string; nom: string }
 
 const BOUTON = "inline-flex items-center justify-center min-h-touch px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50";
 const SECONDAIRE = `${BOUTON} border border-gray-300 text-gray-700 hover:bg-gray-50`;
 const jour = (iso: string) => new Date(iso).toLocaleDateString("fr-CH", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Zurich" });
 const poids = (o: number) => o < 1e6 ? `${Math.ceil(o / 1e3)} Ko` : o < 1e9 ? `${Math.round(o / 1e6)} Mo` : `${(o / 1e9).toFixed(1).replace(".", ",")} Go`;
 
-export function DepartEntreprise({ nom, possible, etat, parties, fichiers, octets, visitesOuvertes, dernierExport }: {
-  nom: string; possible: boolean; etat: EtatDepart | null; parties: number; fichiers: number; octets: number; visitesOuvertes: number;
+export function DepartEntreprise({ nom, possible, etat, contrat, parties, fichiers, octets, visitesOuvertes, dernierExport }: {
+  nom: string; possible: boolean; etat: EtatDepart | null; contrat: ContratAccepte | null; parties: number; fichiers: number; octets: number; visitesOuvertes: number;
   dernierExport: { le: string; manquants: number } | null;
 }) {
   const router = useRouter();
@@ -60,6 +62,14 @@ export function DepartEntreprise({ nom, possible, etat, parties, fichiers, octet
           </p>
         )}
       </section>
+
+      {contrat && (
+        <section className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
+          <h2 className="font-semibold text-gray-900">Contrat de traitement des données</h2>
+          <p className="text-sm text-gray-600 break-words">Version {contrat.version}, acceptée le {jour(contrat.acceptee_le)} par {contrat.nom}.</p>
+          <a href={lienContrat(contrat.empreinte)} target="_blank" rel="noopener" className={SECONDAIRE}>Consulter le contrat (PDF)</a>
+        </section>
+      )}
 
       <section className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
         <h2 className="font-semibold text-gray-900">Quitter Securionis Chantiers</h2>

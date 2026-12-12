@@ -49,6 +49,9 @@ export const LIEN_INVALIDE = () => NextResponse.json(
 export const FERMEES = () => NextResponse.json(
   { error: "Les inscriptions sont fermées pour le moment." }, { status: 403 },
 );
+export const CONTRAT_CHANGE = () => NextResponse.json(
+  { error: "Le contrat a été mis à jour. Rechargez la page, lisez la nouvelle version puis acceptez-la." }, { status: 409 },
+);
 export const TROP = () => NextResponse.json(
   { error: "Trop de demandes. Réessayez plus tard." }, { status: 429 },
 );

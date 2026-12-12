@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { lienContrat, type Contrat } from "@/lib/entreprise/contrat";
 import { validatePassword } from "@/lib/utils/security";
 
 const CHAMP = "w-full rounded-lg border border-gray-300 px-4 py-3 min-h-touch focus:border-blue-500 focus:ring-1 focus:ring-blue-500";
-interface Demande { entreprise: string; nom: string; email: string }
+interface Demande { entreprise: string; nom: string; email: string; contrat: Contrat }
 
 async function appeler(route: string, corps: object): Promise<{ donnees: Demande | null; erreur: string | null }> {
   try {
@@ -22,6 +23,7 @@ export default function PageConfirmation() {
   const [refus, setRefus] = useState<string | null>(null);
   const [motDePasse, setMotDePasse] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [accepte, setAccepte] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [termine, setTermine] = useState(false);
@@ -38,12 +40,13 @@ export default function PageConfirmation() {
 
   async function soumettre(e: React.FormEvent) {
     e.preventDefault();
+    if (!demande) return;
     const invalide = validatePassword(motDePasse);
     if (invalide) { setErreur(`${invalide}.`); return; }
     if (motDePasse !== confirmation) { setErreur("Les mots de passe ne correspondent pas."); return; }
     setErreur(null);
     setEnvoi(true);
-    const { erreur: echec } = await appeler("/api/inscription/confirmer", { jeton, motDePasse });
+    const { erreur: echec } = await appeler("/api/inscription/confirmer", { jeton, motDePasse, contrat: demande.contrat.empreinte });
     setEnvoi(false);
     if (echec) { setErreur(echec); return; }
     window.history.replaceState(null, "", window.location.pathname);
@@ -83,6 +86,15 @@ export default function PageConfirmation() {
             <div>
               <label htmlFor="mdp2" className="block text-sm font-medium text-gray-700 mb-1">Confirmez le mot de passe</label>
               <input id="mdp2" type="password" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} required maxLength={72} autoComplete="new-password" className={CHAMP} />
+            </div>
+            <div className="rounded-lg border border-gray-300 p-3">
+              <a href={lienContrat(demande.contrat.empreinte)} target="_blank" rel="noopener" className="inline-flex items-center min-h-touch text-sm text-blue-600 hover:underline">
+                Lire le contrat de traitement des données (PDF, version {demande.contrat.version})
+              </a>
+              <label className="flex items-start gap-3 min-h-touch py-2 text-sm text-gray-700 cursor-pointer">
+                <input type="checkbox" checked={accepte} onChange={(e) => setAccepte(e.target.checked)} required className="mt-0.5 h-5 w-5 shrink-0" />
+                <span className="min-w-0 break-words">J&apos;ai lu ce contrat et je l&apos;accepte au nom de « {demande.entreprise} ». J&apos;ai le pouvoir d&apos;engager cette entreprise.</span>
+              </label>
             </div>
             {erreur && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg p-3">{erreur}</p>}
             <button type="submit" disabled={envoi} className="w-full py-4 min-h-touch bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 text-lg">
