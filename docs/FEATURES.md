@@ -1124,3 +1124,27 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 **Vérifications** : `security-db-identite.sql` (dont l'empreinte des tables avant et après, rejeu compris), `identite.test.cjs`, et un parcours complet sur une pile locale avec deux entreprises fictives, faux service d'email et fausse IA : 12 non-conformités créées en même temps numérotées sans doublon, quatre questions simultanées pour deux places restantes dont deux refusées sans appel payant. **Non éprouvé** : l'envoi d'un document de la bibliothèque et du rapport automatique de comparaison de bout en bout, la pile locale n'ayant pas d'adresse https ; leur contact passe par la même fonction.
 
 **Déploiement (12 décembre 2026)** : migration 074 appliquée avant le code (version `20261212131634`), avec une garde sur l'état final. Empreinte des 35 tables et des 681 fichiers identique avant, après la migration et après la mise en service. Accès par rôle inchangés, prochaine non-conformité numérotée 141 (essai en transaction annulée). PR #121, bascule en 3,0 s, image de retour `securionis-app:rollback-acf37e0-20261212d`. La minuterie de facturation du 1er janvier est toujours armée.
+
+## 51. Export, départ et suppression d'une entreprise (12 décembre 2026)
+
+**Demande** : « Export, puis conservation en lecture seule pendant une durée 3 mois. Après destructions de toutes les données avec avertissement à l'entreprise 15 jours avant la destruction. » La destruction exige la confirmation du propriétaire ; l'entreprise d'origine en est exclue.
+
+**État** : développé et éprouvé hors production, **non déployé**.
+
+**Export** : page Administration → Export et départ, réservée à l'administrateur et disponible à tout moment, y compris pour l'entreprise d'origine. Une archive ZIP contient un classeur Excel lisible, toutes les tables en JSON, tous les fichiers et, en dernier, `controle.txt`, qui dit si l'export est complet et nomme les fichiers manquants. Au-delà de 1,5 Go, l'export est proposé en plusieurs parties. Une table illisible interrompt le téléchargement au lieu de produire une archive faussement complète.
+
+**Départ** : annoncé par l'administrateur de l'entreprise ou enregistré par le propriétaire depuis la Plateforme, en saisissant le nom de l'entreprise. Les données passent aussitôt en lecture seule, dans la base, le stockage et les routes ; la lecture et l'export restent ouverts, un bandeau informe tous les comptes. Le départ s'annule tant que rien n'est supprimé.
+
+**Avis par email** : à l'annonce (entreprise et propriétaire), quinze jours avant l'échéance (entreprise), puis à l'échéance (propriétaire). Un avis n'est marqué envoyé qu'une fois accepté par le service d'email ; sinon il repart le lendemain.
+
+**Suppression** : jamais automatique. Le bouton n'apparaît qu'après trois mois **et** quinze jours après l'envoi réel de l'avertissement ; si celui-ci a été retardé, l'échéance recule. Il faut le compte du propriétaire, son second facteur et le nom exact. La base supprime tout ou rien, puis les fichiers sont retirés ; un retrait incomplet se reprend depuis la Plateforme. Seule subsiste une ligne de registre : nom, dates et nombres. L'entreprise d'origine, celle du propriétaire et l'entreprise modèle sont refusées par la base.
+
+**Règles d'immuabilité** : les visites clôturées, archives, versions de rapport et preuves restent non supprimables. Cinq gardes s'ouvrent pour la seule transaction de destruction, jamais pour les rôles de l'API.
+
+**Défaut trouvé en éprouvant cette étape** : la tâche mensuelle de facturation aurait été refusée le 1er janvier (403 « Appel local uniquement », mesuré en production sans rien générer). Next.js ajoute lui-même `x-forwarded-for` à toute requête, en-tête que la garde refusait. Les tests appelaient la route sans Next.js et ne le voyaient pas. La garde commune (`src/lib/machine.ts`) accepte désormais une adresse locale unique et refuse toujours ce qui passe par nginx ou Cloudflare. **La correction prend effet au déploiement de cette étape.**
+
+**Vérifications** : `security-db-depart.sql`, `depart.test.cjs`, puis un parcours complet sur une pile Supabase locale avec deux entreprises fictives : export relu octet par octet, écritures refusées, emails capturés, dates avancées, suppression, fichiers absents du disque, autres entreprises identiques ligne à ligne, adresse réutilisable. Export de 2 Go simulé : 167 Mo de mémoire, au rythme du téléchargement. Écrans relus à 375 px.
+
+**Ordre de mise en production** : migration 075, puis code, puis minuterie `departs-quotidien` (voir `scripts/LISEZ-MOI.md`). La minuterie reprend le secret de la facturation.
+
+**Limites** : les sauvegardes automatiques de la base gardent les données supprimées jusqu'à leur expiration, et les copies faites avec `scripts/backup` doivent être détruites à la main ; le contrat de traitement des données doit le dire. Les saisies restées dans le navigateur d'un contrôleur ne sont pas effacées à distance. L'export réel de l'entreprise d'origine, environ 690 Mo, reste à éprouver.

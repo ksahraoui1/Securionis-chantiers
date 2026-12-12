@@ -1,0 +1,9 @@
+[Unit]
+Description=Departs d'entreprises, chaque jour a 07:00 (Zurich)
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 Europe/Zurich
+Persistent=true
+
+[Install]
+WantedBy=timers.target

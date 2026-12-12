@@ -62,3 +62,17 @@ Les seize contrôles passent sur le serveur. La détection a été vérifiée en
 provoquant une dérive réversible — droits d'une sauvegarde passés de `600` à
 `644` : le contrôle l'a signalée et est sorti en `1`, puis est revenu à `0`
 après remise en état.
+
+# Avis de départ des entreprises
+
+`departs-quotidien.{sh,service,timer}` appelle chaque jour à 07:00 la route
+locale `/api/plateforme/tache-departs`. Elle envoie les avis dus et termine le
+retrait des fichiers d'une entreprise déjà supprimée. **Elle ne supprime jamais
+une entreprise.** Elle utilise le secret `FACTURATION_CRON_SECRET`, déjà présent.
+
+```bash
+install -m 755 scripts/departs-quotidien.sh /usr/local/sbin/
+install -m 644 scripts/departs-quotidien.service scripts/departs-quotidien.timer /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now departs-quotidien.timer
+systemctl start departs-quotidien.service   # sans départ en cours : aucun email
+```
