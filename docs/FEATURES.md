@@ -1179,7 +1179,7 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 
 **Demande** : publier la déclaration de confidentialité citée par le contrat (art. 1.3) et tenir les durées qu'elle annonce.
 
-**État** : prête, testée en local. **Pas en production.**
+**État** : en production depuis le 12 décembre 2026. Aucune déclaration publiée, inscriptions **fermées**.
 
 **Publication** (`/plateforme`, superutilisateur avec second facteur) : le propriétaire dépose le document exporté en Markdown, relit l'aperçu, puis publie. Une version publiée ne peut être ni modifiée ni retirée, seulement remplacée. Le texte n'est pas dans ce dépôt. L'application refuse un texte incomplet : passage entre crochets, liste ou section « À compléter », titre absent, lien autre que https ou email, mise en forme non prise en charge. La ligne de date et d'auteur ajoutée par l'export est retirée.
 
@@ -1204,3 +1204,5 @@ Une connexion encore utilisée n'est jamais effacée, quel que soit son âge. Ch
 **Ordre de mise en production** : migration 077, puis code. La page Plateforme demande la migration. Ensuite : publier le texte complété et relu par un juriste, avant d'ouvrir les inscriptions.
 
 **Limites** : l'application n'empêche pas d'ouvrir les inscriptions sans déclaration publiée, elle le signale seulement. L'annonce d'un changement aux administrateurs reste à faire par email. Les durées des fournisseurs (Supabase, Resend, Anthropic, Cloudflare) ne dépendent pas de l'application.
+
+**Déploiement (12 décembre 2026)** : migration 077 appliquée avant le code (version `20261212174304`), avec une garde sur les nombres de lignes et les droits. Les 4 fonctions correspondent au dépôt. Empreinte des 35 tables et des 681 fichiers identique avant la migration, après elle et après la mise en service. Essais en transaction annulée : publication refusée sans second facteur, effacement refusé à un compte connecté, suppression d'une version refusée ; l'effacement retirerait 10 anciennes demandes de code et 3 compteurs, aucune connexion ni aucun compte. PR #128, bascule en 3,0 s, image de retour `securionis-app:rollback-56f9ff6-20261212h`. `/confidentialite` répond 404 et aucun lien n'apparaît tant que rien n'est publié. Premier passage de l'effacement : 13 décembre 2026 à 07:00, à contrôler.
