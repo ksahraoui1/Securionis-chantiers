@@ -1109,7 +1109,7 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 
 **Demande** : chaque entreprise écrit à ses clients sous son propre contact, n'épuise pas le budget d'IA, ne voit pas la facturation, et numérote ses non-conformités à partir de 1.
 
-**État** : développé et éprouvé hors production. **Non déployé** à la rédaction. Migration 074 à appliquer **avant** le code.
+**État** : en production depuis le 12 décembre 2026. Les inscriptions restent **fermées**.
 
 **Contact des emails** : l'adresse de réponse était écrite en dur dans quatre envois. Elle vient désormais de l'email de la page « Entreprise ». L'entreprise d'origine y avait déjà la même adresse : ses emails ne changent pas. Sans email renseigné, aucune adresse n'est affichée. Le texte demandé en juin est conservé mot pour mot.
 
@@ -1122,3 +1122,5 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 **Numéros de non-conformité** : un compteur par entreprise, posé par la base. Les numéros existants ne changent pas et la suite continue après le plus grand. Une valeur envoyée par le client est ignorée.
 
 **Vérifications** : `security-db-identite.sql` (dont l'empreinte des tables avant et après, rejeu compris), `identite.test.cjs`, et un parcours complet sur une pile locale avec deux entreprises fictives, faux service d'email et fausse IA : 12 non-conformités créées en même temps numérotées sans doublon, quatre questions simultanées pour deux places restantes dont deux refusées sans appel payant. **Non éprouvé** : l'envoi d'un document de la bibliothèque et du rapport automatique de comparaison de bout en bout, la pile locale n'ayant pas d'adresse https ; leur contact passe par la même fonction.
+
+**Déploiement (12 décembre 2026)** : migration 074 appliquée avant le code (version `20261212131634`), avec une garde sur l'état final. Empreinte des 35 tables et des 681 fichiers identique avant, après la migration et après la mise en service. Accès par rôle inchangés, prochaine non-conformité numérotée 141 (essai en transaction annulée). PR #121, bascule en 3,0 s, image de retour `securionis-app:rollback-acf37e0-20261212d`. La minuterie de facturation du 1er janvier est toujours armée.
