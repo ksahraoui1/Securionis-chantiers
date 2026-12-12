@@ -1059,7 +1059,7 @@ Chaque 1er du mois à 06:00 (Zurich), un brouillon de facture par client actif, 
 
 **Demande** : chaque entreprise s'inscrit seule et utilise l'application immédiatement ; le propriétaire garde la main sur l'ensemble sans voir les chantiers des autres.
 
-**État** : développé et éprouvé hors production. **Non déployé** à la rédaction. Les inscriptions sont livrées **fermées**.
+**État** : en production depuis le 12 décembre 2026, inscriptions **fermées**.
 
 **Inscription** (`/inscription`) :
 1. Nom de l'entreprise, nom, email. Un lien valable 24 heures part vers l'adresse ; la réponse est la même si l'adresse a déjà un compte, le titulaire recevant alors un message différent. Aucun texte saisi ne figure dans l'email, sans quoi le formulaire diffuserait des messages depuis le domaine vérifié.
@@ -1080,3 +1080,5 @@ La base ne garde que l'empreinte du jeton, jamais de mot de passe en attente. `s
 **Ordre de mise en production** : migration 072, désignation du superutilisateur, puis code. L'ancien code fonctionne avec la nouvelle base ; le nouveau code refuse tout envoi d'email sans la migration.
 
 **Avant d'ouvrir les inscriptions** : référentiel et documents de départ (une nouvelle entreprise n'a aujourd'hui aucun point de contrôle), contact des emails et plafonds d'IA par entreprise, facturation masquée pour les autres, contrat de traitement des données validé par un juriste.
+
+**Déploiement (12 décembre 2026)** : migration 072 appliquée avant le code (version `20261212113805`), puis superutilisateur désigné en base. Empreinte des 35 tables et des 681 fichiers identique avant la migration, après elle et après la mise en service ; les 18 fonctions en base correspondent au dépôt. Accès relus sous chaque rôle : inchangés, l'espace plateforme n'étant ouvert qu'au superutilisateur avec son second facteur. PR #117, bascule en 2,3 s, image de retour `securionis-app:rollback-1c3464c-20261212b`. Vérifié sur le site : demande d'inscription refusée (403), routes de la plateforme refusées sans session (401), contrôle quotidien du serveur à 0. **Reste à éprouver** : page Plateforme avec le compte réel, et envoi réel d'un email d'inscription à l'ouverture.
