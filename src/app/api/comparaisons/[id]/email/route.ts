@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { canAccessChantier, getUserRole } from "@/lib/utils/security";
 import { getLimits } from "@/lib/roles/limites";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { refuserSiQuotaEmails } from "@/lib/entreprise/quota-emails";
 import { escapeHtml } from "@/lib/utils/security";
 import { getAppUrl, getResendApiKey, getResendFromEmail } from "@/lib/env";
 import {
@@ -90,6 +91,8 @@ export async function POST(
     if ("erreur" in capture) {
       return NextResponse.json({ error: capture.erreur }, { status: 400 });
     }
+    const quota = await refuserSiQuotaEmails(user.id, 1);
+    if (quota) return quota;
 
     // Le lien recharge exactement le même couple de plans
     const lien =

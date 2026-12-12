@@ -52,6 +52,10 @@ export type Database = {
           logo_url: string | null;
           created_at: string;
           updated_at: string;
+          inscrite_le: string | null;
+          suspendue_le: string | null;
+          max_comptes: number | null;
+          max_emails_jour: number | null;
         };
         Insert: {
           id?: string;

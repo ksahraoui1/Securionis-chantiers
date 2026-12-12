@@ -30,6 +30,13 @@ export async function requireApiUser(supabase: SupabaseClient): Promise<ApiSessi
           { status: 403 },
         ) };
       }
+      const { data: suspendue } = await supabase.rpc("entreprise_suspendue");
+      if (suspendue === true) {
+        return { user: null, response: NextResponse.json(
+          { error: "L'accès de votre entreprise est suspendu.", code: "ENTREPRISE_SUSPENDUE" },
+          { status: 403 },
+        ) };
+      }
       return { user: null, response: NextResponse.json(
         { error: "Validez votre second facteur pour continuer.", code: "MFA_REQUIRED" },
         { status: 403 },

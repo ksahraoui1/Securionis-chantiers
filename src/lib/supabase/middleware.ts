@@ -34,11 +34,10 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // `/register` a été retiré : l'inscription publique est fermée (APP-02).
-  // C'est la migration 053 qui la referme réellement — retirer la page ne fait
-  // que supprimer le point d'entrée, `supabase.auth.signUp` restant appelable
-  // directement avec la clé publique (piège n° 51).
-  const publicPaths = ["/login", "/forgot-password", "/reset-password", "/auth"];
+  // L'inscription directe par `supabase.auth.signUp` reste fermée (APP-02,
+  // migration 053). `/inscription` crée une entreprise par le serveur, après
+  // vérification de l'adresse, et seulement si la plateforme est ouverte (072).
+  const publicPaths = ["/login", "/forgot-password", "/reset-password", "/auth", "/inscription", "/api/inscription"];
   const pathname = request.nextUrl.pathname;
   // Appelée par la minuterie du serveur, sans session : authentifiée par un
   // secret dans la route elle-même. Correspondance exacte, jamais par préfixe.

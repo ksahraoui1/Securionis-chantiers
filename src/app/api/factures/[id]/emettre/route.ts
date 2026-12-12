@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { refuserSiQuotaEmails } from "@/lib/entreprise/quota-emails";
 import { exigerAdministrateur, reponseErreurSql, UUID } from "@/lib/facturation/acces";
 import { chargerFacture, chargerParametres } from "@/lib/facturation/donnees";
 import { assurerPdfEmis } from "@/lib/facturation/emission";
@@ -40,6 +41,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         avertissements.push("Aucune adresse de facturation valide pour ce client : facture non envoyée.");
       } else if (facture.email_envoye_le) {
         avertissements.push("Facture déjà envoyée : pas de second envoi automatique.");
+      } else if (await refuserSiQuotaEmails(acces.user.id, 1)) {
+        avertissements.push("Nombre d'envois autorisés par jour atteint : facture non envoyée.");
       } else {
         const parametres = await chargerParametres(supabase, acces.entrepriseId);
         await envoyerFacture({

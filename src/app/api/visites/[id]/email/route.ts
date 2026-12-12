@@ -6,6 +6,7 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { sendRapport } from "@/lib/email/send-rapport";
 import { canAccessVisite, canAccessChantier, getUserRole } from "@/lib/utils/security";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { refuserSiQuotaEmails } from "@/lib/entreprise/quota-emails";
 import { getLimits } from "@/lib/roles/limites";
 import { journaliser } from "@/lib/audit";
 
@@ -183,6 +184,9 @@ export async function POST(
     }
     const derniereLecture = await lireAvenants(supabase, visiteId);
     if (JSON.stringify(derniereLecture.map(a => a.id)) !== JSON.stringify(idsAvenants)) return NextResponse.json({ error: "Un avenant vient d’être ajouté. Vérifiez les pièces jointes avant l’envoi." }, { status: 409 });
+
+    const quota = await refuserSiQuotaEmails(user.id, destinataires.length);
+    if (quota) return quota;
 
     const tentativeId = crypto.randomUUID();
     if (!(await journaliser({ userId: user.id, action: "prepare_rapport_email", resource: "visite", resourceId: visiteId, details: { tentative_id: tentativeId, rapport_reference: referenceAttendue, avenants_ids: idsAvenants, destinataires: destinataires.map(d => d.email) } }))) return NextResponse.json({ error: "Journal de transmission indisponible. Aucun email n’a été envoyé." }, { status: 503 });

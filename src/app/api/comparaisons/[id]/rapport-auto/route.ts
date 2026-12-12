@@ -6,6 +6,7 @@ import { canAccessChantier, getUserRole } from "@/lib/utils/security";
 import { escapeHtml } from "@/lib/utils/security";
 import { getLimits } from "@/lib/roles/limites";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { refuserSiQuotaEmails } from "@/lib/entreprise/quota-emails";
 import { getResendApiKey, getResendFromEmail } from "@/lib/env";
 import {
   chargerComparaison,
@@ -373,6 +374,9 @@ export async function POST(
         if (adresses.length === 0) {
           avertissement =
             "Aucun destinataire n'est enregistré sur ce chantier : le rapport n'a pas été envoyé.";
+        } else if (await refuserSiQuotaEmails(user.id, adresses.length)) {
+          avertissement =
+            "Le nombre d'envois autorisés par jour pour votre entreprise est atteint : le rapport a été généré sans être envoyé.";
         } else {
           const expediteur =
             donnees.signePar.replace(/[<>"'\r\n]/g, "").trim() ||

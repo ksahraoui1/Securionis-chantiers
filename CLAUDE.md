@@ -150,7 +150,7 @@ Copier `.env.example` → `.env.local` et renseigner :
 
 ### Migrations
 
-Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `071`. Appliquer via :
+Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `072`. Appliquer via :
 ```bash
 npx supabase db push --linked
 # ou pour une migration spécifique :
@@ -2983,3 +2983,7 @@ Bouton « Ajuster » de la comparaison : similitude estimée par RANSAC (`src/li
 ### Accès des contrôleurs à leur entreprise (2026-12-12)
 
 Migration 071. Un inspecteur actif est rattaché par la base à tous les chantiers de son entreprise (nouveau chantier, nouvel inspecteur, promotion, réactivation). `chantier_inspecteurs` reste la seule source de l'accès : ne pas ajouter de politique « même entreprise » à côté, ni écrire ces liaisons depuis le client. Passer un inspecteur en « invité » retire ses liaisons. Un compte se **désactive** (`profiles.desactive_le`, route `activation-compte`), il ne se supprime plus : l'historique porte son nom. `session_mfa_valide`, `user_role` et `user_entreprise` refusent un compte désactivé ; toute nouvelle garde doit passer par elles. Le dernier administrateur actif d'une entreprise ne peut être ni désactivé ni rétrogradé. Spécification §47.
+
+### Inscription des entreprises et plateforme (2026-12-12)
+
+Migration 072. Une entreprise s'inscrit par `/inscription` : lien par email, puis mot de passe ; aucun compte avant cette preuve, jeton conservé sous forme d'empreinte, jamais de texte saisi dans l'email. Les inscriptions sont fermées par défaut (`plateforme_reglages`) et ne doivent pas être ouvertes avant le référentiel de départ. Le superutilisateur est une ligne de `securionis_prive.plateforme_administrateurs`, pas un rôle : `est_superutilisateur()` exige le second facteur et n'ouvre **aucune** donnée d'une autre entreprise ; ne pas l'ajouter aux politiques RLS. `entreprises.suspendue_le` ferme tout par `session_mfa_valide`, `user_role` et `user_entreprise`. Les clients n'écrivent dans `entreprises` que les colonnes de coordonnées (droits par colonne) : toute nouvelle colonne modifiable demande un `grant`. Tout nouvel envoi d'email passe par `refuserSiQuotaEmails`. ⚠️ Supabase refuse, sur les appels API, un `UPDATE`/`DELETE` sans `WHERE`, même dans une fonction `SECURITY DEFINER` ; PostgreSQL seul ne le montre pas. Spécification §48.

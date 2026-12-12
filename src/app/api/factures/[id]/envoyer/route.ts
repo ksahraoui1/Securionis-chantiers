@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { refuserSiQuotaEmails } from "@/lib/entreprise/quota-emails";
 import { exigerAdministrateur, UUID } from "@/lib/facturation/acces";
 import { chargerFacture, chargerParametres } from "@/lib/facturation/donnees";
 import { assurerPdfEmis } from "@/lib/facturation/emission";
@@ -25,6 +26,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       || !(await checkRateLimit(`factures-envoi-dest:${destinataire.toLowerCase()}`, 5, 3600_000))) {
     return NextResponse.json({ error: "Trop d'envois. Réessayez plus tard." }, { status: 429 });
   }
+  const quota = await refuserSiQuotaEmails(acces.user.id, 1);
+  if (quota) return quota;
   try {
     const pdf = await assurerPdfEmis(supabase, facture);
     const parametres = await chargerParametres(supabase, acces.entrepriseId);

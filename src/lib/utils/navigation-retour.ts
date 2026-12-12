@@ -30,6 +30,7 @@ const REGLES: Array<[RegExp, string]> = [
   // Facturation : revue d'une facture, clients et paramètres remontent à la liste.
   [/^\/admin\/facturation\/[^/]+$/, "/admin/facturation"],
   [/^\/admin\/[^/]+$/, "/admin"],
+  [/^\/plateforme$/, "/admin"],
   [/^\/admin$/, RACINE],
   [/^\/dashboard\/[^/]+$/, RACINE],
   // Réglages du compte (sécurité, second facteur).
