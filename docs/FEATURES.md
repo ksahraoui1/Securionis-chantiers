@@ -1049,6 +1049,8 @@ Chaque 1er du mois à 06:00 (Zurich), un brouillon de facture par client actif, 
 
 **Ordre de mise en production** : migration 071 d'abord, code ensuite. L'ancien code fonctionne avec la nouvelle base ; l'inverse n'est pas vrai (`desactive_le`, `compte_desactive`). Retour arrière : revenir à l'image précédente suffit, sans toucher aux liaisons.
 
-**État** : développé et testé sur base jetable. **Non déployé** à la rédaction.
+**Déploiement (12 décembre 2026)** : migration 071 appliquée avant le code (version `20261212110746`), avec une garde qui l'aurait annulée si elle n'avait pas ajouté exactement 17 liaisons. Empreinte des 35 tables comparée avant et après : identique partout, sauf `chantier_inspecteurs` passée de 17 à 34 lignes, les 17 premières intactes ; 681 fichiers inchangés. Mesuré sous chaque rôle : l'inspecteur voit 17 chantiers et 155 visites (0 auparavant), l'invité toujours aucun. PR #115 basculée en 6,5 s, image de retour `securionis-app:rollback-a0cc744-20261212`, conteneur sain, contrôle du serveur à 0. Vérifié dans l'application : liste des utilisateurs, fenêtre de désactivation (annulée), fiche et modification d'un chantier. **Non éprouvé en production** : une désactivation réelle et une connexion avec le compte inspecteur.
+
+> **Dépôt du serveur** : un commit local du 11 décembre (`7e57324`, mise à jour de `package-lock.json` : Sentry 10.78, OpenTelemetry 2.12.1) n'avait été ni envoyé sur GitHub, ni mis en service. Il est conservé sur la branche `main` du serveur, qui travaille depuis en position détachée sur `origin/main`. Tant qu'il n'est pas repris par une demande de fusion, `git pull --ff-only` y échoue ; déployer avec `git fetch && git switch --detach origin/main`.
 
 **Suites prévues** : inscription des entreprises et espace du superutilisateur ; référentiel de départ par entreprise ; identité, emails et numérotation des NC par entreprise ; départ d'une entreprise.
