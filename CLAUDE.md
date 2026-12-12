@@ -150,7 +150,7 @@ Copier `.env.example` → `.env.local` et renseigner :
 
 ### Migrations
 
-Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `070`. Appliquer via :
+Les migrations sont dans `supabase/migrations/`. Numérotées `001` → `071`. Appliquer via :
 ```bash
 npx supabase db push --linked
 # ou pour une migration spécifique :
@@ -2979,3 +2979,7 @@ La page de comparaison propose de désigner le plan PE et le plan EXE parmi les 
 ### Ajustement automatique des calques (2026-12-11)
 
 Bouton « Ajuster » de la comparaison : similitude estimée par RANSAC (`src/lib/comparaison/ajustement-calques.ts`, pur et testé) sur des paires ORB (`apparier-plans.ts`), appliquée au calque du dessus puis verrou ouvert pour finir à la main ; « Annuler l'ajustement » restaure la géométrie d'avant. Garder le refus sous 25 concordants ou 1 % des paires : un hasard sur des motifs répétés en atteint 16. Ne pas réintroduire le contrôle croisé ni le masque des murs dans l'appariement (mesuré : 9 paires justes au lieu de 572). Apparier les plans naturels, jamais recolorés. Le chargeur d'OpenCV (`src/lib/opencv.ts`) réessaie une fois quand le fichier n'a pas pu être chargé (`?essai=`, sans cache), puis nomme la cause : code HTTP, réseau, politique de sécurité ou exécution refusée (extension de blocage). Un échec du runtime ou un délai dépassé ne se réessaie pas. Ne pas revenir à « vérifiez votre connexion » : un `onerror` de script ne porte aucune cause. Spécification §46.
+
+### Accès des contrôleurs à leur entreprise (2026-12-12)
+
+Migration 071. Un inspecteur actif est rattaché par la base à tous les chantiers de son entreprise (nouveau chantier, nouvel inspecteur, promotion, réactivation). `chantier_inspecteurs` reste la seule source de l'accès : ne pas ajouter de politique « même entreprise » à côté, ni écrire ces liaisons depuis le client. Passer un inspecteur en « invité » retire ses liaisons. Un compte se **désactive** (`profiles.desactive_le`, route `activation-compte`), il ne se supprime plus : l'historique porte son nom. `session_mfa_valide`, `user_role` et `user_entreprise` refusent un compte désactivé ; toute nouvelle garde doit passer par elles. Le dernier administrateur actif d'une entreprise ne peut être ni désactivé ni rétrogradé. Spécification §47.

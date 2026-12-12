@@ -36,7 +36,9 @@ export default function LoginPage() {
     });
 
     if (authError) {
-      setError("Email ou mot de passe incorrect.");
+      setError(authError.code === "user_banned"
+        ? "Ce compte est désactivé. Contactez l'administrateur de votre entreprise."
+        : "Email ou mot de passe incorrect.");
       setLoading(false);
       return;
     }

@@ -328,6 +328,11 @@ Gérez la base de 568 points de contrôle SUVA :
 - Voir la liste des utilisateurs de votre entreprise
 - **Créer un utilisateur** : nom, email, rôle (inspecteur ou administrateur)
 - **Changer le rôle** d'un utilisateur existant
+- **Désactiver** un compte, puis le **réactiver** : l'accès est fermé, mais les visites, constats et rapports de la personne sont conservés
+
+Un inspecteur accède automatiquement à **tous les chantiers de votre entreprise**, y compris à ceux créés après son arrivée. Pour le retirer d'un chantier précis : page du chantier > **Modifier** > **Inspecteurs attribués**.
+
+Votre entreprise garde toujours au moins un administrateur actif : l'application refuse de désactiver ou de rétrograder le dernier.
 
 ### 9.3 Entreprise
 

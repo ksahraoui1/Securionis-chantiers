@@ -16,6 +16,7 @@ export type Database = {
           email: string;
           role: "invité" | "inspecteur" | "administrateur";
           entreprise_id: string | null;
+          desactive_le: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -25,6 +26,7 @@ export type Database = {
           email: string;
           role?: "invité" | "inspecteur" | "administrateur";
           entreprise_id?: string | null;
+          desactive_le?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -34,6 +36,7 @@ export type Database = {
           email?: string;
           role?: "invité" | "inspecteur" | "administrateur";
           entreprise_id?: string | null;
+          desactive_le?: string | null;
           updated_at?: string;
         };
       };

@@ -1028,3 +1028,27 @@ Chaque 1er du mois à 06:00 (Zurich), un brouillon de facture par client actif, 
 **Chargement d'OpenCV, même jour** : signalé en usage réel, « Ajustement impossible (OpenCV.js n'a pas pu être chargé. Vérifiez votre connexion…) » sur un poste, alors que la même page, le même compte et le même fichier fonctionnaient dans un autre navigateur (vérifié en production : 150 %, 183 points). Le fichier servi par Cloudflare est identique au dépôt, et la politique de sécurité est la même qu'en local. Un `onerror` de script ne porte aucune cause. Le chargeur (`src/lib/opencv.ts`) **réessaie une fois** quand le fichier lui-même n'a pas pu être chargé, en contournant les caches (`?essai=`). Si le second essai échoue aussi, il **nomme la cause** : réponse du serveur avec son code, coupure réseau, blocage par la politique de sécurité (`securitypolicyviolation`), ou fichier bien reçu mais refusé à l'exécution (le cas d'une extension de blocage). Un échec du runtime ou un délai dépassé ne déclenche pas de nouvel essai. Vérifié en local en provoquant l'échec du premier essai (rattrapé, ajustement à 185 points), puis des deux.
 
 **Déploiement (11 décembre 2026)** : PR #112 (ajustement) basculée en 2,3 s, image de retour `securionis-app:rollback-80014f1-20261211b` ; PR #113 (chargeur d'OpenCV) basculée en 3,0 s, image de retour `rollback-c66d27a-20261211c`. Conteneur sain, exécuté par `node`, sans `.env` dans l'image, contrôle du serveur à 0. Vérifié en production avec le compte administrateur, sur une paire déjà enregistrée (aucune écriture en base) : bâtiment A, niveau 01, ajusté à 150 %, rotation 0°, 177 points concordants. **Reste ouvert** : la cause de l'échec observé dans le navigateur habituel du propriétaire, que le nouveau message nommera à la prochaine occurrence.
+
+## 47. Plusieurs contrôleurs par entreprise (12 décembre 2026)
+
+**Demande** : ouvrir l'application à plusieurs entreprises ayant chacune plusieurs contrôleurs, sans modifier ni effacer les données existantes. Ce lot est le premier : il règle l'accès **à l'intérieur** d'une entreprise. La séparation entre entreprises existe depuis la migration 062 et n'est pas assouplie.
+
+**Problème mesuré** : l'accès d'un inspecteur dépend de `chantier_inspecteurs`. Les 17 chantiers n'étaient rattachés qu'à l'administrateur, donc l'inspecteur existant n'en voyait aucun, et chaque nouveau contrôleur aurait dû être attribué chantier par chantier.
+
+**Migration 071** :
+- La base tient les liaisons à jour : un nouveau chantier est rattaché à tous les inspecteurs actifs de l'entreprise ; un nouvel inspecteur, une promotion ou une réactivation rattache à tous ses chantiers. Les politiques existantes ne changent pas. Un verrou par entreprise couvre le cas d'un chantier et d'un compte créés au même instant.
+- Rattrapage par ajouts seuls : 17 liaisons attendues en production, aucune ligne existante modifiée. Une colonne nullable est ajoutée à `profiles`.
+- Un inspecteur lit les profils (nom, email, rôle) de ses collègues. Sans cela, les visites d'un collègue s'affichaient sans auteur et l'email du rapport partait sans signature. Un invité ne lit que le sien.
+- Un inspecteur passé en « invité » perd ses liaisons ; il les retrouve s'il redevient inspecteur.
+
+**Désactivation au lieu de suppression** : la suppression d'un compte ayant un historique échouait sur les clés étrangères, après une première écriture non vérifiée. La route `delete-user` est remplacée par `activation-compte`. `desactive_le` fait autorité et ferme l'accès immédiatement, jeton en cours compris (tables, fichiers, API) ; le bannissement Auth bloque en plus la connexion. Visites, constats, rapports et liaisons sont conservés. Le dernier administrateur actif d'une entreprise ne peut être ni désactivé ni rétrogradé.
+
+**Au passage** : le formulaire de création annonçait 6 caractères de mot de passe alors que le serveur en exige 8 avec majuscule, minuscule et chiffre ; il applique maintenant la même règle.
+
+**Tests** : `security-db-equipe.sql` (empreinte de toutes les tables identique avant et après, sauf les liaisons ajoutées ; rejeu ; deux entreprises ; désactivation ; dernier administrateur), `security-db-equipe-concurrency.sh`, `equipe.test.cjs`. Constat antérieur laissé en l'état : la politique `profiles_update_own` (023) est récursive, toute modification directe d'un profil par un client échoue donc en 42P17. C'est fermé, et l'application n'en dépend pas.
+
+**Ordre de mise en production** : migration 071 d'abord, code ensuite. L'ancien code fonctionne avec la nouvelle base ; l'inverse n'est pas vrai (`desactive_le`, `compte_desactive`). Retour arrière : revenir à l'image précédente suffit, sans toucher aux liaisons.
+
+**État** : développé et testé sur base jetable. **Non déployé** à la rédaction.
+
+**Suites prévues** : inscription des entreprises et espace du superutilisateur ; référentiel de départ par entreprise ; identité, emails et numérotation des NC par entreprise ; départ d'une entreprise.
