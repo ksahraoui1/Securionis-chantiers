@@ -1206,3 +1206,13 @@ Une connexion encore utilisée n'est jamais effacée, quel que soit son âge. Ch
 **Limites** : l'application n'empêche pas d'ouvrir les inscriptions sans déclaration publiée, elle le signale seulement. L'annonce d'un changement aux administrateurs reste à faire par email. Les durées des fournisseurs (Supabase, Resend, Anthropic, Cloudflare) ne dépendent pas de l'application.
 
 **Déploiement (12 décembre 2026)** : migration 077 appliquée avant le code (version `20261212174304`), avec une garde sur les nombres de lignes et les droits. Les 4 fonctions correspondent au dépôt. Empreinte des 35 tables et des 681 fichiers identique avant la migration, après elle et après la mise en service. Essais en transaction annulée : publication refusée sans second facteur, effacement refusé à un compte connecté, suppression d'une version refusée ; l'effacement retirerait 10 anciennes demandes de code et 3 compteurs, aucune connexion ni aucun compte. PR #128, bascule en 3,0 s, image de retour `securionis-app:rollback-56f9ff6-20261212h`. `/confidentialite` répond 404 et aucun lien n'apparaît tant que rien n'est publié. Premier passage de l'effacement : 13 décembre 2026 à 07:00, à contrôler.
+
+## 54. Exports des photos et des rapports en flux (13 décembre 2026)
+
+**Signalé** : les deux boutons d'export de l'administration affichaient « Unexpected token '<' … is not valid JSON ».
+
+**Cause** : chaque route téléchargeait tous les fichiers, construisait le ZIP en mémoire, puis seulement répondait. Au bout de 60 secondes sans réponse, nginx coupait (504, journal : « upstream timed out while reading response header ») et renvoyait une page HTML ; le bouton tentait de la lire comme du JSON. L'application, elle, terminait le ZIP pour rien.
+
+**Correction** : `zipEnFlux()` (`src/lib/utils/zip-flux.ts`) produit l'archive au fil du téléchargement, comme l'export de départ : les premiers octets partent tout de suite, un seul fichier est en mémoire à la fois, chaque téléchargement reste borné à 30 s. Les boutons deviennent de simples liens : le navigateur affiche sa propre progression, et un refus (droits, quota) s'affiche en texte. Un fichier illisible apparaît vide et est nommé dans `MANIFESTE.txt`, écrit en dernier, pour les photos comme pour les rapports. Les noms de chantier et de point ne peuvent plus créer de dossier ni de remontée dans l'archive. Aucune migration.
+
+**Vérifications** : `tests/zip-flux.test.cjs` (premiers octets avant un contenu lent, archive valide, manifeste en dernier, noms sûrs), suite complète, build.
