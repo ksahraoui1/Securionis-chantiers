@@ -3007,3 +3007,7 @@ Migration 076, à appliquer **avant** le code. Le contrat de traitement des donn
 ### Déclaration de confidentialité et durées de conservation (2026-12-12)
 
 Migration 077, à appliquer **avant** le code. La déclaration se publie depuis `/plateforme` en Markdown et se lit sur `/confidentialite`, sans compte ; son texte n'est pas dans le dépôt. `src/lib/confidentialite.ts` en lit un sous-ensemble et le rend par React : ne jamais le convertir en HTML. `verifierDeclaration` refuse un texte incomplet (crochets, liste à compléter) ; ne pas contourner ce refus. `purger_donnees_expirees()` efface chaque jour ce que le texte promet d'effacer (connexions 90 jours, demandes inachevées 7 jours, compteurs 1 jour) : changer une durée demande de republier la déclaration, et tout nouveau traitement de données personnelles (outil de mesure, Sentry, fournisseur, conservation) demande de la mettre à jour. Cette fonction ne doit jamais toucher une donnée d'entreprise. Spécification §53.
+
+### Exports en flux (2026-12-13)
+
+Toute route qui renvoie une archive passe par `zipEnFlux()` (`src/lib/utils/zip-flux.ts`) et s'ouvre par un simple lien. Ne jamais construire un ZIP entier en mémoire avant de répondre : nginx coupe à 60 s sans réponse et renvoie une page HTML. Les noms de dossiers venant de la base passent par `segmentSur()`. Spécification §54.

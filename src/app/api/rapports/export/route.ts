@@ -1,145 +1,61 @@
 import { requireApiUser } from "@/lib/supabase/require-api-user";
-import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getUserRole } from "@/lib/utils/security";
-import JSZip from "jszip";
 import { verifierRapportVisite } from "@/lib/utils/storage-reference";
+import { segmentSur, zipEnFlux, type EntreeZip } from "@/lib/utils/zip-flux";
 
-export const maxDuration = 300; // 5 minutes
+export const maxDuration = 3600;
+
+/** Ouvert par un simple lien : le refus se lit dans la page. */
+const refus = (texte: string, status: number) => new Response(texte, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 
 /**
- * Exporte tous les rapports de tous les chantiers en ZIP.
- * Réservé aux administrateurs uniquement.
+ * Tous les rapports des chantiers de l'entreprise, en ZIP produit au fil du
+ * téléchargement. Réservé aux administrateurs ; la RLS borne à l'entreprise.
  * GET /api/rapports/export
  */
-export async function GET(request: NextRequest) {
-  try {
-    // Authentification
-    const supabase = await createClient();
-    const { user, response: authResponse } = await requireApiUser(supabase);
-    if (authResponse) return authResponse;
+export async function GET() {
+  const supabase = await createClient();
+  const { user, response: authResponse } = await requireApiUser(supabase);
+  if (authResponse) return authResponse;
+  if (!(await checkRateLimit(`rapports-export:${user.id}`, 5, 60 * 60 * 1000))) return refus("Trop d'exports demandés. Réessayez dans une heure.", 429);
+  if ((await getUserRole(supabase, user.id)) !== "administrateur") return refus("Export réservé aux administrateurs.", 403);
 
-  // Export lourd (ZIP de tous les rapports) : 5 par heure
-  if (!(await checkRateLimit(`rapports-export:${user.id}`, 5, 60 * 60 * 1000))) {
-    return NextResponse.json(
-      { error: "Trop de requêtes. Réessayez plus tard." },
-      { status: 429 }
-    );
-  }
+  const { data: visites, error } = await supabase.from("visites")
+    .select("id, rapport_url, date_visite, chantier_id, chantiers(id, nom)")
+    .not("rapport_url", "is", null);
+  if (error) { console.error("Export rapports, lecture :", error.message); return refus("Export indisponible. Réessayez plus tard.", 503); }
+  if (!visites?.length) return refus("Aucun rapport à exporter.", 404);
 
-    // Vérifier que c'est un admin
-    const role = await getUserRole(supabase, user.id);
-    if (role !== "administrateur") {
-      return NextResponse.json(
-        { error: "Accès réservé aux administrateurs" },
-        { status: 403 }
-      );
-    }
-
-    // Récupérer toutes les visites avec rapports
-    const { data: visites, error: visitesError } = await supabase
-      .from("visites")
-      .select(
-        `
-        id,
-        rapport_url,
-        date_visite,
-        chantier_id,
-        chantiers (
-          id,
-          nom
-        )
-      `
-      )
-      .not("rapport_url", "is", null);
-
-    if (visitesError) {
-      console.error("Supabase error:", visitesError);
-      return NextResponse.json(
-        { error: `Erreur lecture base: ${visitesError.message}` },
-        { status: 500 }
-      );
-    }
-
-    console.log(`Visites avec rapports trouvées: ${visites?.length || 0}`);
-
-    if (!visites || visites.length === 0) {
-      return NextResponse.json(
-        { error: "Aucun rapport trouvé" },
-        { status: 404 }
-      );
-    }
-
-    // Créer le ZIP avec JSZip
-    const zip = new JSZip();
-
-    // Télécharger et ajouter chaque rapport au ZIP
-    let addedCount = 0;
-    const echecs: string[] = [];
-    for (const visite of visites) {
-      if (!visite.rapport_url) continue;
-
+  const echecs: string[] = [];
+  const entrees: EntreeZip[] = visites.map((visite) => {
+    const chantier = visite.chantiers as unknown as { id: string; nom: string | null } | null;
+    const nom = [
+      segmentSur(`${chantier?.id ?? "inconnu"}-${chantier?.nom ?? "Sans chantier"}`),
+      segmentSur((visite.date_visite ?? "sans-date").slice(0, 10)),
+      `rapport_${visite.id}.pdf`,
+    ].join("/");
+    return { nom, contenu: async () => {
       try {
-        const storagePath = verifierRapportVisite(visite.rapport_url, visite);
+        const chemin = verifierRapportVisite(visite.rapport_url!, visite);
         const parametres = { signal: AbortSignal.timeout(30_000), redirect: "error" as const };
-        const { data: rapport, error: erreurRapport } = await supabase.storage
-          .from("rapports").download(storagePath, {}, parametres);
-        if (erreurRapport || !rapport) throw new Error("Rapport inaccessible");
-        const buffer = await rapport.arrayBuffer();
-        const filename = `rapport_${visite.id}.pdf`;
-
-        // Chemin dans le ZIP: chantier/date/rapport.pdf
-        const chantier = visite.chantiers as any;
-        const safeChantierId = (chantier?.id || "unknown").replace(
-          /[^a-z0-9-]/gi,
-          "_"
-        );
-        const safeVisiteDate = visite.date_visite.substring(0, 10); // YYYY-MM-DD
-
-        const zipPath = `${safeChantierId}-${chantier?.nom || "Sans chantier"}/${safeVisiteDate}/${filename}`;
-
-        zip.file(zipPath, buffer);
-        addedCount++;
+        const { data, error: erreur } = await supabase.storage.from("rapports").download(chemin, {}, parametres);
+        if (erreur || !data) throw new Error("inaccessible");
+        return Buffer.from(await data.arrayBuffer());
       } catch (err) {
         echecs.push(`Visite ${visite.id} : rapport inaccessible ou référence invalide`);
-        console.warn(`Rapport non exporté pour la visite ${visite.id}:`, err);
+        console.warn(`Rapport non exporté pour la visite ${visite.id}:`, err instanceof Error ? err.message : err);
+        return null;
       }
-    }
+    } };
+  });
 
-    console.log(
-      `Rapports trouvés: ${visites.length}, ajoutés: ${addedCount}`
-    );
-
-    if (addedCount === 0) {
-      return NextResponse.json(
-        { error: "Aucun rapport n\'a pu être téléchargé" },
-        { status: 500 }
-      );
-    }
-
-    zip.file("MANIFESTE.txt", `${addedCount} rapport(s) inclus sur ${visites.length}.\n${echecs.join("\n")}`);
-
-    // Générer le ZIP et retourner
-    const zipBuffer = await zip.generateAsync({ type: "arraybuffer" });
-
-    const response = new NextResponse(zipBuffer, {
-      headers: {
-        "Content-Type": "application/zip",
-        "Content-Disposition": `attachment; filename="rapports-export-${new Date().toISOString().split("T")[0]}.zip"`,
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-      },
-    });
-
-    console.log("ZIP rapports complété");
-
-    return response;
-  } catch (err) {
-    const errMsg = err instanceof Error ? err.message : String(err);
-    console.error("Erreur export rapports:", errMsg, err);
-    return NextResponse.json(
-      { error: `Erreur serveur: ${errMsg}` },
-      { status: 500 }
-    );
-  }
+  const flux = zipEnFlux(entrees, { nom: "MANIFESTE.txt", contenu: async () =>
+    `${entrees.length - echecs.length} rapport(s) inclus sur ${entrees.length}.\n${echecs.join("\n")}\n` });
+  return new Response(flux, { headers: {
+    "Content-Type": "application/zip",
+    "Content-Disposition": `attachment; filename="rapports-export-${new Date().toISOString().slice(0, 10)}.zip"`,
+    "Cache-Control": "private, no-store",
+  } });
 }
