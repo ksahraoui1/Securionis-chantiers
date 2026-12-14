@@ -1288,4 +1288,6 @@ Le douzième portait sur les textes de marque : « La plateforme suisse du chant
 - **Word et archives** : rapport de comparaison, manuel utilisateur (titre, couleur, nom du fichier `BTP-UP_Mode_Emploi.docx`), `LISEZ-MOI.txt` des exports d'entreprise et des archives de visite. Ces textes sont produits au téléchargement et n'entrent dans aucune empreinte.
 - Les PDF déjà publiés ne changent pas : un rapport ou une facture émis reste tel qu'il a été produit.
 
+**Déploiement (14 décembre 2026, suite)** : PR #133, `main` à `55bb4f9`, aucune migration. Bascule en 2,4 s, image de retour `securionis-app:rollback-0aece47-20261214b`. Conteneur sain, exécuté par `node`, contrôle du serveur à 0, aucune erreur au journal. Pied d'email et mention des PDF présents dans le code déployé, plus aucune occurrence de l'ancien nom. **Non éprouvé en production** : un envoi réel et un PDF réel, pour ne rien écrire ni envoyer pendant la livraison. À regarder au prochain rapport envoyé.
+
 **Limites** : orange porte trois sens (action, remarque, plan EXE). Les écrans de comparaison gardent leurs palettes fonctionnelles (annotations, écarts).
