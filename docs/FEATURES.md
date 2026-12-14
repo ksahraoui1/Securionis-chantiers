@@ -1280,4 +1280,6 @@ Le douzième portait sur les textes de marque : « La plateforme suisse du chant
 - Checklist vue sur une page d'aperçu temporaire avec des points fictifs, faute de visite en cours en production. La page a été supprimée ensuite.
 - Le parcours réel d'une visite en cours reste à voir au premier usage.
 
+**Déploiement (14 décembre 2026)** : PR #131, `main` à `0aece47`, aucune migration. Image reconstruite sans `docker compose down`, bascule en 4,5 s, image de retour `securionis-app:rollback-c68983b-20261214`. Conteneur sain, exécuté par `node`, sans `.env` dans l'image ; contrôle du serveur à 0, aucune erreur au journal. En production : titre « BTP-UP », manifeste, `sw.js` v11, police et logo en 200. Dans le navigateur intégré de l'app Claude, l'enregistrement du service worker de production échoue (« unknown error when fetching the script »). Le même fichier s'installe et s'active sur le build local, et le serveur le sert en 200 avec le bon type. La cause probable est ce navigateur, pas le fichier. **À confirmer sur une tablette réelle** (mode hors ligne disponible après une première visite de l'app).
+
 **Limites** : orange porte trois sens (action, remarque, plan EXE). Les écrans de comparaison gardent leurs palettes fonctionnelles (annotations, écarts). L'identité des emails, PDF et du manuel reste une décision à prendre.
