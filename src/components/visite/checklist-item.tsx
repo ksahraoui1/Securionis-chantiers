@@ -6,6 +6,7 @@ import { PhotoAiAnalysis } from "./photo-ai-analysis";
 import { LegalAssistant } from "./legal-assistant";
 import { usePhotoUpload } from "@/hooks/use-photo-upload";
 import { VALEURS_REPONSE, LABELS_REPONSE, stripMarkdown } from "@/lib/utils/constants";
+import { SigneEtat, etatDeValeur } from "@/components/ui/signe-etat";
 import type { Tables } from "@/types/database";
 
 interface ChecklistItemProps {
@@ -25,14 +26,20 @@ interface ChecklistItemProps {
     origin: import("@/lib/offline/db").ResponseOrigin;
   }) => void;
   documents?: Tables<"point_controle_documents">[];
+  /** Rang du point dans la visite (affiché « Point n »). */
+  numero?: number;
+  /** Premier point sans réponse : encadré marine, c'est le suivant à traiter. */
+  enCours?: boolean;
   linkedDocs?: { id: string; titre: string; fichier_url: string; type_fichier: string }[];
 }
 
+// Chaque réponse porte son panneau d'état ; la sélection reprend la couleur du
+// panneau en bordure et en fond clair, le texte reste foncé (lisible au soleil).
 const VALEUR_OPTIONS = [
-  { value: VALEURS_REPONSE.CONFORME, color: "bg-green-600" },
-  { value: VALEURS_REPONSE.NON_CONFORME, color: "bg-red-600" },
-  { value: VALEURS_REPONSE.REMARQUES, color: "bg-amber-500" },
-  { value: VALEURS_REPONSE.PAS_NECESSAIRE, color: "bg-gray-500" },
+  { value: VALEURS_REPONSE.CONFORME, choisi: "border-green-600 bg-green-50 text-green-800" },
+  { value: VALEURS_REPONSE.NON_CONFORME, choisi: "border-red-600 bg-red-50 text-red-800" },
+  { value: VALEURS_REPONSE.REMARQUES, choisi: "border-amber-500 bg-amber-50 text-amber-900" },
+  { value: VALEURS_REPONSE.PAS_NECESSAIRE, choisi: "border-gray-600 bg-gray-100 text-gray-800" },
 ];
 
 export function ChecklistItem({
@@ -47,6 +54,8 @@ export function ChecklistItem({
   onChange,
   documents = [],
   linkedDocs = [],
+  numero,
+  enCours = false,
 }: ChecklistItemProps) {
   const [origin] = useState(initialOrigin);
   const [valeur, setValeur] = useState(initialValeur ?? "");
@@ -125,22 +134,28 @@ export function ChecklistItem({
   }
 
   return (
-    <fieldset disabled={!photoUpload.ready} className="min-w-0 bg-white rounded-lg border border-gray-400 p-4 space-y-4">
-      {!photoUpload.ready && <p role="status" className="text-sm text-gray-500">Reprise des photos locales…</p>}
+    <fieldset
+      id={`point-${pointControle.id}`}
+      disabled={!photoUpload.ready}
+      className={`min-w-0 scroll-mt-40 bg-white rounded-lg p-4 sm:p-5 space-y-4 ${enCours ? "border-2 border-marine" : "border border-trait"}`}
+    >
+      {!photoUpload.ready && <p role="status" className="text-sm text-gray-600">Reprise des photos locales…</p>}
       <div>
-        <p className="font-medium text-gray-900">{pointControle.intitule}</p>
+        <p className="flex items-center gap-2 text-[13px] font-bold text-gray-600">
+          <SigneEtat etat={etatDeValeur(valeur)} taille={16} />
+          {numero !== undefined && <span>Point {numero}</span>}
+          {pointControle.base_legale && (
+            <span className="font-semibold">{numero !== undefined && "· "}{pointControle.base_legale}</span>
+          )}
+        </p>
+        <p className="mt-1.5 text-[17px] sm:text-lg font-bold leading-snug text-marine">{pointControle.intitule}</p>
         {pointControle.critere && (
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-700 mt-1">
             Critère : {pointControle.critere}
           </p>
         )}
-        {pointControle.base_legale && (
-          <p className="text-xs text-gray-400 mt-1">
-            {pointControle.base_legale}
-          </p>
-        )}
         {pointControle.explications && (
-          <p className="text-xs text-gray-500 mt-1 italic">
+          <p className="text-sm text-gray-600 mt-1">
             {pointControle.explications}
           </p>
         )}
@@ -152,9 +167,9 @@ export function ChecklistItem({
                 href={doc.fichier_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium bg-red-50 text-red-700 rounded hover:bg-red-100 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 min-h-touch text-[13px] font-semibold text-marine bg-gray-100 border border-trait rounded-lg hover:bg-blue-50 transition-colors"
               >
-                <span translate="no" className="material-symbols-outlined text-xs">picture_as_pdf</span>
+                <span translate="no" className="material-symbols-outlined text-lg">picture_as_pdf</span>
                 {doc.nom}
               </a>
             ))}
@@ -164,13 +179,9 @@ export function ChecklistItem({
                 href={doc.fichier_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium rounded hover:opacity-80 transition-colors ${
-                  doc.type_fichier === "pdf"
-                    ? "bg-red-50 text-red-700"
-                    : "bg-blue-50 text-blue-700"
-                }`}
+                className="inline-flex items-center gap-1.5 px-3 min-h-touch text-[13px] font-semibold text-marine bg-gray-100 border border-trait rounded-lg hover:bg-blue-50 transition-colors"
               >
-                <span translate="no" className="material-symbols-outlined text-xs">
+                <span translate="no" className="material-symbols-outlined text-lg">
                   {doc.type_fichier === "pdf" ? "picture_as_pdf" : "image"}
                 </span>
                 {doc.titre}
@@ -180,28 +191,42 @@ export function ChecklistItem({
         )}
       </div>
 
-      <div className="flex gap-2 flex-wrap">
-        {VALEUR_OPTIONS.map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => handleValeurChange(opt.value)}
-            className={`px-4 py-3 min-h-touch min-w-touch rounded-lg text-sm font-medium transition-colors ${
-              valeur === opt.value
-                ? `${opt.color} text-white`
-                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-            }`}
-          >
-            {LABELS_REPONSE[opt.value]}
-          </button>
-        ))}
+      <div role="group" aria-label="Réponse" className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+        {VALEUR_OPTIONS.map((opt) => {
+          const choisi = valeur === opt.value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              aria-pressed={choisi}
+              onClick={() => handleValeurChange(opt.value)}
+              className={`flex items-center gap-2.5 px-3 min-h-16 rounded-lg border-2 text-[15px] text-left leading-tight transition-colors ${
+                choisi ? `${opt.choisi} font-bold` : "border-gray-400 bg-white text-gray-800 font-semibold hover:border-marine hover:bg-gray-50"
+              }`}
+            >
+              <SigneEtat etat={etatDeValeur(opt.value)} taille={26} />
+              {LABELS_REPONSE[opt.value]}
+            </button>
+          );
+        })}
       </div>
 
+      {/* Conséquence annoncée : la NC naît à la clôture (procédure serveur),
+          son numéro n'existe pas encore et ne se calcule pas ici. */}
+      {valeur === "non_conforme" && (
+        <p className="flex items-center gap-2 text-[13px] font-bold text-red-700">
+          <SigneEtat etat="non_conforme" taille={14} />
+          Une non-conformité sera créée à la clôture de la visite.
+        </p>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-2 md:items-start">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={`remarque-${pointControle.id}`} className="block text-sm font-semibold text-gray-700 mb-1">
           Remarque
         </label>
         <textarea
+          id={`remarque-${pointControle.id}`}
           value={remarque}
           onChange={(e) => {
             handleRemarqueChange(e.target.value);
@@ -213,8 +238,8 @@ export function ChecklistItem({
             e.target.style.height = e.target.scrollHeight + "px";
           }}
           rows={2}
-          className="w-full rounded-lg border border-gray-400 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none overflow-hidden"
-          placeholder="Remarque optionnelle..."
+          className="w-full min-h-touch rounded-lg border border-gray-400 px-3 py-2.5 text-[15px] text-gray-900 placeholder:text-gray-500 focus:border-marine focus:ring-2 focus:ring-blue-200 focus:outline-none resize-none overflow-hidden"
+          placeholder="Constat, emplacement, mesure prise…"
         />
       </div>
 
@@ -229,6 +254,7 @@ export function ChecklistItem({
         resoudreApercu={photoUpload.resoudreApercu}
         nbEnAttente={photoUpload.nbEnAttente}
       />
+      </div>
 
       {/* Analyse IA — seulement sur une photo réellement montée : la route
           serveur télécharge l'image, une photo encore en attente n'existe pas

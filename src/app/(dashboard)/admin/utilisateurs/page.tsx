@@ -19,9 +19,10 @@ const LIBELLE_ROLE: Record<string, string> = {
 };
 
 const COULEUR_ROLE: Record<string, string> = {
-  administrateur: "bg-purple-100 text-purple-700",
-  inspecteur: "bg-blue-100 text-blue-700",
-  "invité": "bg-amber-100 text-amber-700",
+  // L'orange désigne l'action, jamais un rôle.
+  administrateur: "bg-marine text-white",
+  inspecteur: "border border-marine text-marine",
+  "invité": "bg-gray-100 text-gray-700",
 };
 
 export default function AdminUtilisateursPage() {
@@ -106,7 +107,7 @@ export default function AdminUtilisateursPage() {
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="px-4 py-3 min-h-[44px] bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 inline-flex items-center gap-2"
+          className="px-4 py-3 min-h-[44px] bg-up text-nuit rounded-lg font-bold hover:bg-amber-400 inline-flex items-center gap-2"
         >
           <span translate="no" className="material-symbols-outlined text-lg">person_add</span>
           Nouvel utilisateur
@@ -307,7 +308,7 @@ function EditUserForm({
         <button
           type="submit"
           disabled={saving}
-          className="flex-1 py-3 min-h-[44px] bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          className="flex-1 py-3 min-h-[44px] bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50"
         >
           {saving ? "Enregistrement..." : "Enregistrer"}
         </button>

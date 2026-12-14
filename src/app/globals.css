@@ -1,16 +1,183 @@
 @import "tailwindcss";
 
-/**
- * Cibles tactiles : 44 x 44 px minimum.
+/*
+ * Inter, police de la charte BTP-UP, auto-hébergée (la CSP n'autorise aucun
+ * domaine tiers). Fichier variable : un seul fichier par jeu de caractères
+ * sert toutes les graisses.
+ */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Monde visuel « Signalisation de chantier » sur la charte BTP-UP.
  *
- * Exigence explicite du projet — l'application se manipule au doigt sur
- * tablette, souvent avec des gants. Elle était écrite 183 fois dans le code
- * (`min-h-touch`, `min-w-touch`) mais **n'a jamais produit la moindre règle** :
- * elle vivait dans `tailwind.config.ts`, que Tailwind v4 ne lit plus sans une
- * directive explicite. Elle est désormais déclarée ici, à la manière v4.
+ * Les couleurs de marque ont leur nom propre (marine, up, conforme, nc). Les
+ * palettes Tailwind déjà écrites dans les 33 pages (blue, gray, green, red,
+ * amber…) sont **remappées** sur ces couleurs : tout le code existant parle
+ * la charte sans réécrire chaque classe. Un nouveau code emploie les noms de
+ * marque.
+ *
+ * ⚠️ Lisibilité en plein soleil : deux écarts assumés avec la charte.
+ * - Bouton primaire : texte bleu nuit sur orange (6,5:1), jamais blanc
+ *   (2,85:1, sous le minimum de 4,5:1).
+ * - Légendes : gris foncé, jamais #8C8C8C (3,4:1).
+ *
+ * ⚠️ Le rouge (#B41E1E) est réservé aux non-conformités et aux dangers.
  */
 @theme {
+  /* Cibles tactiles : 44 × 44 px minimum (usage au doigt, avec des gants). */
   --spacing-touch: 44px;
+
+  --font-sans: "Inter", Helvetica, Arial, sans-serif;
+
+  /* Marque */
+  --color-marine: #002855;
+  --color-marine-clair: #1e4e8c;
+  --color-nuit: #001428;
+  --color-up: #e67e22;
+  --color-up-fonce: #d35400;
+  --color-up-texte: #9a4a07; /* orange lisible en texte sur blanc (6,1:1) */
+  --color-conforme: #2e7d32;
+  --color-nc: #b41e1e;
+  --color-fond: #f8f9fa;
+  --color-trait: #d5dae1;
+
+  /* Bleu et indigo → marine */
+  --color-blue-50: #eef2f8;
+  --color-blue-100: #dce4f0;
+  --color-blue-200: #b9c8de;
+  --color-blue-300: #8fa6c6;
+  --color-blue-400: #5b7398;
+  --color-blue-500: #1e4e8c;
+  --color-blue-600: #002855;
+  --color-blue-700: #001f44;
+  --color-blue-800: #001836;
+  --color-blue-900: #001428;
+  --color-blue-950: #000c18;
+  --color-indigo-50: #eef2f8;
+  --color-indigo-100: #dce4f0;
+  --color-indigo-200: #b9c8de;
+  --color-indigo-300: #8fa6c6;
+  --color-indigo-400: #5b7398;
+  --color-indigo-500: #1e4e8c;
+  --color-indigo-600: #002855;
+  --color-indigo-700: #001f44;
+  --color-indigo-800: #001836;
+  --color-indigo-900: #001428;
+  --color-sky-50: #eef2f8;
+  --color-sky-100: #dce4f0;
+  --color-sky-600: #1e4e8c;
+  --color-sky-700: #002855;
+
+  /* Gris neutres légèrement froids ; 500 et plus restent lisibles en texte. */
+  --color-gray-50: #f8f9fa;
+  --color-gray-100: #f1f3f5;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d6dd;
+  --color-gray-400: #6e7580;
+  --color-gray-500: #575e68;
+  --color-gray-600: #464c55;
+  --color-gray-700: #353a42;
+  --color-gray-800: #23272d;
+  --color-gray-900: #15181c;
+  --color-gray-950: #0b0d10;
+  --color-slate-50: #f8f9fa;
+  --color-slate-100: #f1f3f5;
+  --color-slate-200: #e5e7eb;
+  --color-slate-500: #575e68;
+  --color-slate-600: #464c55;
+  --color-slate-700: #353a42;
+
+  /* Vert → conforme */
+  --color-green-50: #edf5ee;
+  --color-green-100: #d6ead8;
+  --color-green-200: #b0d5b3;
+  --color-green-300: #81bb86;
+  --color-green-400: #57a05d;
+  --color-green-500: #388e3c;
+  --color-green-600: #2e7d32;
+  --color-green-700: #1b5e20;
+  --color-green-800: #154a19;
+  --color-green-900: #0e3511;
+  --color-emerald-50: #edf5ee;
+  --color-emerald-100: #d6ead8;
+  --color-emerald-600: #2e7d32;
+  --color-emerald-700: #1b5e20;
+
+  /* Rouge → non-conforme */
+  --color-red-50: #fbecec;
+  --color-red-100: #f6d5d5;
+  --color-red-200: #edabab;
+  --color-red-300: #e07c7c;
+  --color-red-400: #d0504d;
+  --color-red-500: #c93a33;
+  --color-red-600: #b41e1e;
+  --color-red-700: #8c1515;
+  --color-red-800: #6e1010;
+  --color-red-900: #520c0c;
+
+  /* Ambre, orange, jaune → orange UP (attention, remarque) */
+  --color-amber-50: #fdf3e9;
+  --color-amber-100: #fae3cc;
+  --color-amber-200: #f4c79a;
+  --color-amber-300: #eea963;
+  --color-amber-400: #ea9442;
+  --color-amber-500: #e67e22;
+  --color-amber-600: #a8520a;
+  --color-amber-700: #9a4a07;
+  --color-amber-800: #763806;
+  --color-amber-900: #5a2b05;
+  --color-orange-50: #fdf3e9;
+  --color-orange-100: #fae3cc;
+  --color-orange-200: #f4c79a;
+  --color-orange-300: #eea963;
+  --color-orange-400: #ea9442;
+  --color-orange-500: #e67e22;
+  --color-orange-600: #a8520a;
+  --color-orange-700: #9a4a07;
+  --color-orange-800: #763806;
+  --color-orange-900: #5a2b05;
+  --color-yellow-50: #fdf3e9;
+  --color-yellow-100: #fae3cc;
+  --color-yellow-200: #f4c79a;
+  --color-yellow-300: #eea963;
+  --color-yellow-400: #ea9442;
+  --color-yellow-500: #e67e22;
+  --color-yellow-600: #a8520a;
+  --color-yellow-700: #9a4a07;
+  --color-yellow-800: #763806;
+  --color-yellow-900: #5a2b05;
+
+  /* Teintes hors charte encore présentes (rôles, familles) → bleu éclairci. */
+  --color-purple-50: #eef2f8;
+  --color-purple-100: #dce4f0;
+  --color-purple-200: #b9c8de;
+  --color-purple-500: #1e4e8c;
+  --color-purple-600: #1e4e8c;
+  --color-purple-700: #173f72;
+  --color-teal-50: #eef2f8;
+  --color-teal-100: #dce4f0;
+  --color-teal-500: #1e4e8c;
+  --color-teal-600: #1e4e8c;
+  --color-teal-700: #173f72;
+  --color-rose-50: #fbecec;
+  --color-rose-700: #8c1515;
+  --color-stone-100: #f1f3f5;
+  --color-stone-700: #353a42;
 }
 
 /* Material Symbols Outlined — hébergé localement */
@@ -45,14 +212,59 @@ html {
   touch-action: manipulation;
 }
 
-body {
-  @apply min-h-screen bg-gray-50 text-gray-900;
+/* En couche « base » : les utilitaires Tailwind gardent toujours le dernier mot. */
+@layer base {
+  body {
+    @apply min-h-screen bg-white text-gray-800;
+  }
+
+  h1, h2, h3 {
+    color: var(--color-marine);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--color-amber-200);
+    color: var(--color-nuit);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-marine-clair);
+    outline-offset: 2px;
+  }
+
+  input, textarea, select {
+    caret-color: var(--color-marine);
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
 }
 
-/* Minimal scrollbar styling */
+/*
+ * Boutons de la charte. Principal : un seul par écran, orange, texte bleu
+ * nuit. Secondaire : contour marine de 2 px sur blanc. Les utilitaires
+ * Tailwind posés à côté gardent le dernier mot (couche « components »).
+ */
+@layer components {
+  .bouton-principal {
+    @apply inline-flex items-center justify-center gap-2 min-h-touch px-4 rounded-lg bg-up text-nuit text-[15px] font-bold transition-colors hover:bg-amber-400 disabled:opacity-50;
+  }
+  .bouton-secondaire {
+    @apply inline-flex items-center justify-center gap-2 min-h-touch px-4 rounded-lg border-2 border-marine bg-white text-marine text-[15px] font-semibold transition-colors hover:bg-blue-50 disabled:opacity-50;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Barres de défilement teintées marine */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -60,10 +272,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(156, 163, 175, 0.5);
-  border-radius: 3px;
+  background-color: rgba(0, 40, 85, 0.25);
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(156, 163, 175, 0.8);
+  background-color: rgba(0, 40, 85, 0.45);
 }

@@ -13,7 +13,7 @@ export function EmailHistory({ entries }: EmailHistoryProps) {
   if (entries.length === 0) return null;
 
   return (
-    <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-400 mt-6">
+    <div className="bg-white rounded-lg p-4 border border-trait mt-6">
       <h2 className="text-lg font-semibold mb-3">
         Historique d&apos;envoi ({entries.length})
       </h2>

@@ -49,7 +49,7 @@ export default async function PageSecurite() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-gray-900">
+        <h2 className="text-base font-semibold text-marine">
           Second facteur d&apos;authentification
         </h2>
         <GestionMfa facteursInitiaux={facteurs?.all ?? []} />

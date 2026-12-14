@@ -7,6 +7,7 @@ import { Modal } from "@/components/ui/modal";
 import { flushOfflineWrites, getPendingCount } from "@/lib/offline/db";
 import { logoutOfflineSession } from "@/lib/offline/logout";
 import { BoutonRetour } from "./bouton-retour";
+import { LogoMarque } from "@/components/ui/logo-marque";
 
 interface DashboardNavProps {
   userName: string;
@@ -45,7 +46,7 @@ export function DashboardNav({
   }
 
   const links = [
-    { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
+    { href: "/dashboard", label: "Tableau de bord", icon: "dashboard" },
     { href: "/chantiers", label: "Chantiers", icon: "foundation" },
     ...(userRole === "administrateur"
       ? [
@@ -82,28 +83,18 @@ export function DashboardNav({
   const icone = barreChargee ? "inline xl:hidden" : "hidden";
 
   return (
-    <nav className="bg-white border-b border-gray-200 sticky top-0 z-20">
+    <nav className="bg-white border-b border-trait sticky top-0 z-20">
       <Modal isOpen={logoutPending !== null} onClose={() => setLogoutPending(null)} title="Déconnexion de cet appareil">
         <p className="mb-4 text-sm text-gray-700">{logoutError ? "La sauvegarde locale n’a pas pu être vérifiée. Les modifications non enregistrées peuvent être perdues en quittant cette page." : `${logoutPending} modification(s) attendent l’envoi. Elles seront conservées sur cet appareil et ne pourront être reprises qu’avec ce compte et cette entreprise.`}</p>
-        <div className="flex gap-3"><button className="rounded border px-4 py-2" onClick={() => setLogoutPending(null)}>Rester connecté</button><button className="rounded bg-blue-700 px-4 py-2 text-white" disabled={logoutBusy} onClick={finishLogout}>Se déconnecter</button></div>
+        <div className="flex gap-3"><button className="rounded-lg border-2 border-marine px-4 min-h-[44px] font-semibold text-marine" onClick={() => setLogoutPending(null)}>Rester connecté</button><button className="ml-auto rounded-lg bg-white border border-red-600 px-4 min-h-[44px] font-semibold text-red-700" disabled={logoutBusy} onClick={finishLogout}>Se déconnecter</button></div>
       </Modal>
       <div className="max-w-6xl mx-auto px-4">
-        <div className="flex items-center justify-between gap-3 h-14 sm:h-16">
+        <div className="flex items-center justify-between gap-3 h-16">
           {/* Retour + logo */}
           <div className="flex items-center gap-1 sm:gap-2 min-w-0">
             <BoutonRetour />
-            <a href="/dashboard" className="flex items-center gap-2 shrink-0">
-              {entrepriseLogoUrl ? (
-                <img
-                  src={entrepriseLogoUrl}
-                  alt={entrepriseNom ?? "Logo"}
-                  className="h-8 sm:h-10 max-w-[90px] sm:max-w-[140px] object-contain"
-                />
-              ) : (
-                <span className="font-bold text-blue-700 text-sm sm:text-base truncate">
-                  {entrepriseNom ?? "Securionis"}
-                </span>
-              )}
+            <a href="/dashboard" className="flex items-center shrink-0 rounded-lg min-h-[44px] px-1" aria-label="Tableau de bord">
+              <LogoMarque />
             </a>
           </div>
 
@@ -118,8 +109,8 @@ export function DashboardNav({
                   title={link.label}
                   aria-label={link.label}
                   aria-current={actif ? "page" : undefined}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium min-h-[44px] flex items-center justify-center whitespace-nowrap ${
-                    actif ? "bg-blue-50 text-blue-700" : "text-gray-600 hover:bg-gray-100"
+                  className={`px-3 py-2 rounded-lg text-[15px] min-h-[44px] flex items-center justify-center whitespace-nowrap text-marine transition-colors ${
+                    actif ? "bg-marine !text-white font-bold" : "font-semibold hover:bg-gray-100"
                   }`}
                 >
                   <span className={icone}>
@@ -135,15 +126,20 @@ export function DashboardNav({
 
           {/* Zone utilisateur */}
           <div className="hidden md:flex items-center gap-2 shrink-0">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              {entrepriseLogoUrl ? (
+                <img src={entrepriseLogoUrl} alt={entrepriseNom ?? "Entreprise"} className="hidden xl:block h-8 max-w-[96px] object-contain" />
+              ) : entrepriseNom ? (
+                <span className="hidden xl:block text-sm font-semibold text-marine truncate max-w-[140px]">{entrepriseNom}</span>
+              ) : null}
               {/* Le nom cède avant les liens : c'est la seule information de la
                   barre qui ne sert pas à naviguer. */}
               <span className="hidden xl:block text-sm text-gray-600 truncate max-w-[150px]">
                 {userName}
               </span>
               {userRole === "invité" && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-700">
-                  GRATUIT
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-gray-100 text-gray-700">
+                  INVITÉ
                 </span>
               )}
             </div>
@@ -153,7 +149,7 @@ export function DashboardNav({
               href="/compte/securite"
               title="Sécurité du compte"
               aria-label="Sécurité du compte"
-              className="px-3 py-2 min-h-[44px] min-w-[44px] text-gray-600 hover:bg-gray-100 rounded-lg flex items-center justify-center"
+              className="px-3 py-2 min-h-[44px] min-w-[44px] text-marine hover:bg-gray-100 rounded-lg flex items-center justify-center"
             >
               <span translate="no" className="material-symbols-outlined text-xl">
                 shield_person
@@ -162,8 +158,9 @@ export function DashboardNav({
             <button
               onClick={handleLogout}
               title="Déconnexion"
+              
               aria-label="Déconnexion"
-              className="px-3 py-2 min-h-[44px] text-sm text-gray-600 hover:bg-gray-100 rounded-lg flex items-center justify-center"
+              className="ml-3 px-3 py-2 min-h-[44px] text-sm font-semibold text-gray-600 border border-trait hover:bg-gray-100 rounded-lg flex items-center justify-center gap-1.5"
             >
               <span className={icone}>
                 <span translate="no" className="material-symbols-outlined text-xl">
@@ -195,10 +192,10 @@ export function DashboardNav({
               key={link.href}
               href={link.href}
               onClick={() => setMenuOpen(false)}
-              className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium min-h-[44px] ${
+              className={`flex items-center gap-3 px-3 py-3 rounded-lg text-[15px] min-h-[44px] text-marine ${
                 pathname.startsWith(link.href)
-                  ? "bg-blue-50 text-blue-700"
-                  : "text-gray-600 hover:bg-gray-100"
+                  ? "bg-marine !text-white font-bold"
+                  : "font-semibold hover:bg-gray-100"
               }`}
             >
               <span translate="no" className="material-symbols-outlined text-lg">{link.icon}</span>

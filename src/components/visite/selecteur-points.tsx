@@ -273,7 +273,7 @@ export function SelecteurPoints({
             return (
               <section key={g.categorieId} className="bg-white rounded-lg border border-gray-200">
                 <header className="flex items-center justify-between gap-2 px-3 py-1 border-b border-gray-100">
-                  <h3 className="text-sm font-semibold text-gray-800">
+                  <h3 className="text-sm font-semibold text-marine">
                     {g.libelle}
                     <span className="ml-2 text-xs font-normal text-gray-400">
                       {coches > 0 ? `${coches} / ${libres.length}` : g.points.length}
@@ -370,7 +370,7 @@ export function SelecteurPoints({
           type="button"
           onClick={() => onConfirm(points.filter((p) => selection.has(p.id)))}
           disabled={nbSelection === 0 || enCours}
-          className="flex-1 py-3 min-h-[44px] bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 text-base"
+          className="flex-1 py-3 min-h-[44px] bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-base"
         >
           {enCours ? "Un instant…" : libelleAction(nbSelection)}
         </button>

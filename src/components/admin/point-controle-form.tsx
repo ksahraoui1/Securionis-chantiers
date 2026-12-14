@@ -238,7 +238,7 @@ export function PointControleForm({
         <button
           type="submit"
           disabled={saving}
-          className="flex-1 py-3 min-h-touch bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm"
+          className="flex-1 py-3 min-h-touch bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-sm"
         >
           {saving ? "Enregistrement..." : initialData ? "Modifier" : "Créer"}
         </button>

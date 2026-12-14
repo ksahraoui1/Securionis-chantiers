@@ -32,7 +32,7 @@ export function DashboardEmptyState() {
       {/* CTA principal */}
       <Link
         href="/chantiers/nouveau"
-        className="btn-gradient text-white h-14 pl-6 pr-7 rounded-2xl flex items-center gap-3 shadow-ambient hover:scale-105 active:scale-95 transition-all font-bold"
+        className="bouton-principal h-14 pl-6 pr-7"
       >
         <span translate="no" className="material-symbols-outlined" aria-hidden="true">
           add

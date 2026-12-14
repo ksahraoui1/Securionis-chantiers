@@ -1,23 +1,29 @@
 {
-  "name": "Securionis Chantiers",
-  "short_name": "Securionis",
-  "description": "Gestion de visites de chantiers SST — Santé et Sécurité au Travail",
+  "name": "BTP-UP",
+  "short_name": "BTP-UP",
+  "description": "Contrôle de chantiers SST — la plateforme suisse du chantier",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#1e40af",
+  "theme_color": "#002855",
   "orientation": "any",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/marque/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/marque/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/marque/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ]

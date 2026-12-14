@@ -9,7 +9,7 @@ export function PhotosExportButton() {
     <div className="space-y-3">
       <a
         href="/api/photos/export"
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-up px-4 py-2 text-sm font-bold text-nuit hover:bg-amber-400"
       >
         <Download className="h-4 w-4" />
         Télécharger toutes les photos (ZIP)

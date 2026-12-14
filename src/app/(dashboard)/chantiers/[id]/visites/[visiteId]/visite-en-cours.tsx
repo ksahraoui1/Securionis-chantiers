@@ -118,7 +118,7 @@ export function VisiteEnCours({
   return (
     <>
       <fieldset disabled={validating || showDelaiModal || confirmationIncertaine} className="min-w-0">
-      <div className="mb-6 bg-white rounded-lg border border-gray-400 p-4">
+      <div className="mb-6 bg-white rounded-lg border border-trait p-4">
         <label
           htmlFor="renseignements_par"
           className="block text-sm font-medium text-gray-700 mb-1"
@@ -135,7 +135,7 @@ export function VisiteEnCours({
         />
       </div>
 
-      <div className="mb-6 bg-white rounded-lg border border-gray-400 p-4">
+      <div className="mb-6 bg-white rounded-lg border border-trait p-4">
         <label
           htmlFor="remarques_generales"
           className="block text-sm font-medium text-gray-700 mb-1"

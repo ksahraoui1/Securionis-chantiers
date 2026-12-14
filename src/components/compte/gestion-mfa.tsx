@@ -249,14 +249,14 @@ export function GestionMfa({ facteursInitiaux }: { facteursInitiaux: Facteur[] }
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
               required
-              className="w-full rounded-lg border border-gray-400 px-4 py-3 min-h-touch text-center text-xl tracking-[0.4em] font-mono"
+              className="w-full rounded-lg border border-trait px-4 py-3 min-h-touch text-center text-xl tracking-[0.4em] font-mono"
               placeholder="000000"
             />
             <div className="flex gap-2 flex-wrap">
               <button
                 type="submit"
                 disabled={occupe || code.length !== 6}
-                className="flex-1 px-4 py-3 min-h-touch bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm"
+                className="flex-1 px-4 py-3 min-h-touch bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-sm"
               >
                 {occupe ? "Vérification…" : "Confirmer"}
               </button>

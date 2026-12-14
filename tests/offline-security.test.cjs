@@ -217,8 +217,8 @@ test('Service Worker : aucun cache HTML/RSC/API/photo privée, seulement ressour
 });
 test('Service Worker : activation supprime les anciens caches privés sans toucher aux autres applications', async () => {
   const sw = serviceWorker();
-  for (const name of ['securionis-pages-v9', 'securionis-static-v9', 'securionis-static-v10', 'other-app']) sw.stores.set(name, {});
-  await sw.activate(); assert.deepEqual([...sw.stores.keys()], ['securionis-static-v10', 'other-app']);
+  for (const name of ['securionis-pages-v9', 'securionis-static-v9', 'securionis-static-v10', 'securionis-static-v11', 'other-app']) sw.stores.set(name, {});
+  await sw.activate(); assert.deepEqual([...sw.stores.keys()], ['securionis-static-v11', 'other-app']);
 });
 test('Déconnexion hors ligne : cookies de ce projet effacés, verrou posé, file conservée', async () => {
   const { scope, db } = fixture(); const a = scope.activateOfflineScope(A, E); await db.savePendingResponse(a, data, edit);

@@ -244,7 +244,7 @@ export function RapportActions({
           </div>
 
           {showPreview && (
-            <div className="border border-gray-400 rounded-lg overflow-hidden">
+            <div className="border border-trait rounded-lg overflow-hidden">
               <iframe
                 key={pdfUrl}
                 src={pdfUrl}
@@ -402,7 +402,7 @@ export function RapportActions({
               type="button"
               onClick={handleSendEmail}
               disabled={totalSelected === 0 || sendingEmail}
-              className="flex-1 py-3 min-h-[44px] bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm flex items-center justify-center gap-2"
+              className="flex-1 py-3 min-h-[44px] bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-sm flex items-center justify-center gap-2"
             >
               <span translate="no" className="material-symbols-outlined text-lg">send</span>
               {sendingEmail

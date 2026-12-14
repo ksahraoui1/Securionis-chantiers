@@ -6,6 +6,7 @@ import { DashboardNav } from "./nav";
 import { OfflineBanner } from "@/components/ui/offline-banner";
 import { LienConfidentialite } from "@/components/confidentialite/lien-confidentialite";
 import { signerUrl } from "@/lib/utils/url-signee";
+import { NOM_MARQUE, SIGNATURE_MARQUE } from "@/lib/marque";
 
 export default async function DashboardLayout({
   children,
@@ -73,7 +74,7 @@ export default async function DashboardLayout({
 
   return (
     <OfflineProvider key={`${user.id}:${profile.entreprise_id ?? "sans-entreprise"}`} userId={user.id} entrepriseId={profile.entreprise_id}>
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white flex flex-col">
       <DashboardNav
         userName={profile?.nom ?? user.email ?? ""}
         userRole={profile?.role ?? "inspecteur"}
@@ -105,16 +106,19 @@ export default async function DashboardLayout({
             </p>
             <Link
               href="/compte/securite"
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-touch rounded-lg bg-[#002855] text-white text-sm font-medium hover:bg-[#002855]/90 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-touch rounded-lg bg-marine text-white text-sm font-semibold hover:bg-blue-700 whitespace-nowrap"
             >
               Activer le second facteur
             </Link>
           </div>
         </div>
       )}
-      <main className="max-w-6xl mx-auto px-4 py-6">{children}</main>
-      <footer className="text-center text-xs text-gray-400 py-6 border-t border-gray-200 mt-8">
-        &copy;2026 - Securionis Chantiers · <a href="/compte/saisies" className="underline">Saisies conservées</a><LienConfidentialite />
+      <main className="w-full max-w-6xl mx-auto px-4 py-6 flex-1">{children}</main>
+      <footer className="bg-white border-t border-trait mt-8">
+        <div className="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-600">
+          <span><span className="font-bold text-marine">{NOM_MARQUE}</span> · {SIGNATURE_MARQUE}</span>
+          <span className="ml-auto flex items-center gap-x-4 gap-y-2 flex-wrap">&copy;2026 · <a href="/compte/saisies" className="inline-flex items-center min-h-touch underline">Saisies conservées</a><LienConfidentialite /></span>
+        </div>
       </footer>
     </div>
     </OfflineProvider>

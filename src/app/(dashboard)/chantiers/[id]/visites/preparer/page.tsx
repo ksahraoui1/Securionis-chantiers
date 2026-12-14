@@ -94,7 +94,7 @@ export default async function PreparerVisitePage({
           <span translate="no" className="material-symbols-outlined text-base">arrow_back</span>
           Retour au chantier
         </Link>
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
+        <h1 className="text-xl sm:text-2xl font-bold text-marine">
           Préparer la visite
         </h1>
         <p className="text-sm text-gray-500 mt-0.5">
@@ -228,7 +228,7 @@ export default async function PreparerVisitePage({
         <div className="sticky bottom-0 bg-gray-50 pt-4 pb-6">
           <Link
             href={nouvelleVisiteHref}
-            className="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors text-lg w-full"
+            className="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-3 bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 transition-colors text-lg w-full"
           >
             <span translate="no" className="material-symbols-outlined text-xl">play_arrow</span>
             Démarrer la visite

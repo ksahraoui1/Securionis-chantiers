@@ -18,7 +18,7 @@ export interface EtatPlateforme { inscriptions_ouvertes: boolean; max_entreprise
 const BOUTON = "min-h-touch px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50";
 const SECONDAIRE = `${BOUTON} border border-gray-300 text-gray-700 hover:bg-gray-50`;
 const DANGER = `${BOUTON} bg-red-600 text-white hover:bg-red-700`;
-const PRINCIPAL = `${BOUTON} bg-blue-600 text-white hover:bg-blue-700`;
+const PRINCIPAL = `${BOUTON} bg-up text-nuit hover:bg-amber-400 font-bold`;
 const CHAMP = "w-full rounded-lg border border-gray-300 px-3 py-2 min-h-touch";
 const date = (iso: string) => new Date(iso).toLocaleDateString("fr-CH", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Zurich" });
 const limite = (texte: string) => texte.trim() === "" ? null : Number(texte);
@@ -77,7 +77,7 @@ export function PlateformeEntreprises({ etat, departs, children }: { etat: EtatP
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Plateforme</h1>
+        <h1 className="text-2xl font-bold text-marine">Plateforme</h1>
         <p className="text-sm text-gray-600 mt-1">
           Nom, état et nombre de comptes de chaque entreprise. Leurs chantiers, visites et rapports ne vous sont pas accessibles.
         </p>
@@ -87,7 +87,7 @@ export function PlateformeEntreprises({ etat, departs, children }: { etat: EtatP
       <section className="bg-white rounded-lg border border-gray-200 p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-semibold text-gray-900">
+            <h2 className="font-semibold text-marine">
               Inscriptions {etat.inscriptions_ouvertes ? "ouvertes" : "fermées"}
             </h2>
             <p className="text-sm text-gray-600">
@@ -108,7 +108,7 @@ export function PlateformeEntreprises({ etat, departs, children }: { etat: EtatP
       </section>
 
       <section className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
-        <h2 className="font-semibold text-gray-900">Contrat de traitement des données</h2>
+        <h2 className="font-semibold text-marine">Contrat de traitement des données</h2>
         {etat.contrat ? (
           <div className="text-sm text-gray-600">
             <p>Version {etat.contrat.version}, publiée le {date(etat.contrat.publie_le)}. Chaque nouvelle entreprise doit l&apos;accepter.</p>
@@ -182,7 +182,7 @@ export function PlateformeEntreprises({ etat, departs, children }: { etat: EtatP
 
       {detruites.length > 0 && (
         <section className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
-          <h2 className="font-semibold text-gray-900">Entreprises supprimées</h2>
+          <h2 className="font-semibold text-marine">Entreprises supprimées</h2>
           <ul className="space-y-2 text-sm text-gray-600">
             {detruites.map((d) => (
               <li key={d.entreprise_id} className="break-words">

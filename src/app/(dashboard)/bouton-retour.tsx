@@ -19,7 +19,7 @@ export function BoutonRetour() {
   // Sur le tableau de bord, l'emplacement est réservé pour que le logo ne
   // sautille pas d'une page à l'autre.
   if (!destination) {
-    return <span aria-hidden className="w-[44px] shrink-0 sm:w-[88px]" />;
+    return <span aria-hidden className="w-[44px] shrink-0 lg:w-[88px]" />;
   }
 
   const libelle = libelleRetour(destination);
@@ -34,7 +34,7 @@ export function BoutonRetour() {
       <span translate="no" className="material-symbols-outlined text-xl">
         arrow_back
       </span>
-      <span className="hidden sm:inline text-sm font-medium">Retour</span>
+      <span className="hidden lg:inline text-sm font-medium">Retour</span>
     </Link>
   );
 }

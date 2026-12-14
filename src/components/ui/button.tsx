@@ -19,7 +19,7 @@ interface ButtonProps {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 focus-visible:ring-blue-500",
+    "bg-up text-nuit hover:bg-amber-400 active:bg-amber-500 focus-visible:ring-marine-clair font-bold",
   secondary:
     "bg-gray-200 text-gray-800 hover:bg-gray-300 active:bg-gray-400 focus-visible:ring-gray-400",
   danger:

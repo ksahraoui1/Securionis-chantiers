@@ -220,7 +220,7 @@ export default function AdminPointsControlePage() {
               setEditingPoint(null);
               setShowForm(true);
             }}
-            className="px-4 py-3 min-h-touch bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 text-sm"
+            className="px-4 py-3 min-h-touch bg-up text-nuit rounded-lg font-bold hover:bg-amber-400 text-sm"
           >
             + Nouveau point
           </button>
@@ -301,7 +301,7 @@ export default function AdminPointsControlePage() {
                   type="button"
                   onClick={handleCreateCategory}
                   disabled={!newCatName.trim() || savingCat}
-                  className="px-3 py-2 min-h-touch bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 disabled:opacity-50"
+                  className="px-3 py-2 min-h-touch bg-up text-nuit rounded-lg text-xs font-bold hover:bg-amber-400 disabled:opacity-50"
                 >
                   {savingCat ? "..." : "Créer"}
                 </button>
@@ -353,7 +353,7 @@ export default function AdminPointsControlePage() {
                   type="button"
                   onClick={handleCreateTheme}
                   disabled={!newThemeName.trim() || savingTheme}
-                  className="px-3 py-2 min-h-touch bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 disabled:opacity-50"
+                  className="px-3 py-2 min-h-touch bg-up text-nuit rounded-lg text-xs font-bold hover:bg-amber-400 disabled:opacity-50"
                 >
                   {savingTheme ? "..." : "Créer"}
                 </button>

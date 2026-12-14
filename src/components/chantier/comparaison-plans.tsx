@@ -1752,7 +1752,7 @@ export function ComparaisonPlans({
   return (
     <div className="space-y-5">
       {/* Sélecteurs */}
-      <div className="rounded-lg bg-white p-4 shadow-sm border border-gray-400 space-y-3">
+      <div className="rounded-lg bg-white p-4 border border-trait space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label
@@ -1841,7 +1841,7 @@ export function ComparaisonPlans({
       {charge && (
         <div
           ref={cadreRef}
-          className={`rounded-lg bg-white border border-gray-400 overflow-hidden flex flex-col ${
+          className={`rounded-lg bg-white border border-trait overflow-hidden flex flex-col ${
             pleinEcran ? "h-dvh rounded-none" : ""
           }`}
         >

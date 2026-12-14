@@ -161,12 +161,12 @@ export function LegalAssistant({ context, onInsertRemarque }: LegalAssistantProp
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-4 py-2 min-h-touch bg-indigo-50 text-indigo-700 rounded-lg text-sm font-medium hover:bg-indigo-100 transition-colors"
+        className="bouton-secondaire"
       >
         <span translate="no" className="material-symbols-outlined text-lg">gavel</span>
         Assistant juridique
         {messages.length > 0 && (
-          <span className="bg-indigo-600 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">
+          <span className="bg-marine text-white text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center tabular-nums">
             {messages.filter((m) => m.role === "assistant").length}
           </span>
         )}

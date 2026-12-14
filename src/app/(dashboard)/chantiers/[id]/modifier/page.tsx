@@ -68,7 +68,7 @@ export default async function ModifierChantierPage({
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
-      <h1 className="text-2xl font-bold text-gray-900">
+      <h1 className="text-2xl font-bold text-marine">
         Modifier le chantier
       </h1>
 

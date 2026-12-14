@@ -31,8 +31,8 @@ export function FormulaireInscription({ confidentialite }: { confidentialite: bo
 
   if (envoye) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-400 p-5 sm:p-8 text-center" role="status">
-        <h1 className="text-xl font-bold text-gray-900">Consultez votre boîte email</h1>
+      <div className="bg-white rounded-xl border border-trait p-5 sm:p-8 text-center" role="status">
+        <h1 className="text-xl font-bold text-marine">Consultez votre boîte email</h1>
         <p className="text-sm text-gray-600 mt-3 break-words">
           Un message vient de partir vers <strong>{email}</strong>. Ouvrez son lien dans les 24 heures pour choisir votre mot de passe.
         </p>
@@ -45,9 +45,9 @@ export function FormulaireInscription({ confidentialite }: { confidentialite: bo
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-400 p-5 sm:p-8">
+    <div className="bg-white rounded-xl border border-trait p-5 sm:p-8">
       <div className="text-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Inscrire votre entreprise</h1>
+        <h1 className="text-2xl font-bold text-marine">Inscrire votre entreprise</h1>
         <p className="text-sm text-gray-500 mt-2">Vous en serez l&apos;administrateur et créerez ensuite les comptes de vos contrôleurs.</p>
       </div>
       <form onSubmit={soumettre} className="space-y-4">
@@ -64,7 +64,7 @@ export function FormulaireInscription({ confidentialite }: { confidentialite: bo
           <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} autoComplete="email" className={CHAMP} />
         </div>
         {erreur && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg p-3">{erreur}</p>}
-        <button type="submit" disabled={envoi} className="w-full py-4 min-h-touch bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 text-lg">
+        <button type="submit" disabled={envoi} className="w-full py-4 min-h-touch bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-lg">
           {envoi ? "Envoi..." : "Recevoir le lien"}
         </button>
       </form>

@@ -10,10 +10,10 @@ interface CardProps {
 export function Card({ title, children, footer, className = "" }: CardProps) {
   return (
     <div
-      className={`rounded-lg bg-white p-4 shadow-sm border border-gray-400 ${className}`}
+      className={`rounded-lg bg-white p-4 border border-trait ${className}`}
     >
       {title && (
-        <h3 className="mb-3 text-lg font-semibold text-gray-900">{title}</h3>
+        <h3 className="mb-3 text-lg font-semibold text-marine">{title}</h3>
       )}
       <div>{children}</div>
       {footer && (

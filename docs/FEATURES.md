@@ -1216,3 +1216,68 @@ Une connexion encore utilisée n'est jamais effacée, quel que soit son âge. Ch
 **Correction** : `zipEnFlux()` (`src/lib/utils/zip-flux.ts`) produit l'archive au fil du téléchargement, comme l'export de départ : les premiers octets partent tout de suite, un seul fichier est en mémoire à la fois, chaque téléchargement reste borné à 30 s. Les boutons deviennent de simples liens : le navigateur affiche sa propre progression, et un refus (droits, quota) s'affiche en texte. Un fichier illisible apparaît vide et est nommé dans `MANIFESTE.txt`, écrit en dernier, pour les photos comme pour les rapports. Les noms de chantier et de point ne peuvent plus créer de dossier ni de remontée dans l'archive. Aucune migration.
 
 **Vérifications** : `tests/zip-flux.test.cjs` (premiers octets avant un contenu lent, archive valide, manifeste en dernier, noms sûrs), suite complète, build.
+
+## 55. Identité BTP-UP et signalisation de chantier (14 décembre 2026)
+
+**Décision du propriétaire** : l'interface web porte la marque **BTP-UP** (charte `docs/Charte_Graphique_BTP-UP.docx`) et adopte la direction « Signalisation de chantier ». L'état d'un constat se lit par sa **forme** avant sa couleur, comme un panneau de sécurité : lisible au soleil, et pour un daltonien. Cela remplace la règle du 12 décembre qui imposait « Securionis Chantiers » comme marque commune.
+
+**Marque** : le nom n'est écrit qu'une fois, dans `src/lib/marque.ts` (`NOM_MARQUE`, `SIGNATURE_MARQUE`). `tests/identite.test.cjs` refuse « BTP-UP » partout ailleurs dans `src/`, et toujours toute adresse personnelle. Logo horizontal (`LogoMarque`, images `public/marque/icone.png` et `mot.png` tirées du PNG de la charte), favicon et icônes PWA (`app-180/192/512.png`, tirées de l'icône d'application de la charte). Titre, manifeste, page de connexion, pied de page et page hors ligne du service worker sont concernés. Le logo de l'entreprise cliente reste affiché à droite de la barre. **Non couverts** : emails, PDF, manuel Word, archives ZIP, qui portent encore « Securionis Chantiers ».
+
+**Jetons** (`src/app/globals.css`, `@theme`) :
+- Couleurs de marque : `marine` #002855, `marine-clair` #1E4E8C, `nuit` #001428, `up` #E67E22, `up-texte` #9A4A07, `conforme` #2E7D32, `nc` #B41E1E, `fond` #F8F9FA, `trait` #D5DAE1.
+- **Les palettes Tailwind existantes sont remappées** sur la charte : blue/indigo/sky → marine ; gray/slate → neutres plus foncés (gray-400 = 4,7:1, lisible en texte) ; green → conforme ; red → NC ; amber/orange/yellow → orange UP ; purple/teal → bleu éclairci. Tout le code existant parle donc la charte sans réécriture. Le nouveau code emploie les noms de marque.
+- Inter auto-hébergée (`public/fonts/inter-latin*.woff2`, fichier variable).
+- Styles d'éléments (`body`, titres, focus, sélection) en `@layer base`, boutons en `@layer components` (`.bouton-principal`, `.bouton-secondaire`) : les utilitaires Tailwind gardent toujours le dernier mot.
+
+**Deux écarts assumés avec la charte**, pour la lisibilité au soleil : le bouton principal est orange avec texte **bleu nuit** (6,5:1) et non blanc (2,85:1) ; les légendes n'utilisent jamais #8C8C8C (3,4:1).
+
+**Panneaux d'état** (`src/components/ui/signe-etat.tsx`) : carré vert coché (conforme), cercle rouge barré (non-conforme), triangle orange avec point d'exclamation (remarques), carré gris barré (pas nécessaire), carré au trait (sans réponse). Les formes ne changent jamais de sens. Ils sont repris par la checklist, le bandeau d'avancement, les statuts de NC (ouverte, en correction, à vérifier, corrigée), la carte de chantier, la chronologie des visites, le rapport, la comparaison de visites et les tuiles du tableau de bord.
+
+**Checklist** :
+- Quatre boutons de réponse de 64 px, avec leur panneau.
+- Point suivant (premier sans réponse) encadré en marine, chaque point numéroté avec sa base légale.
+- Bandeau marine collé sous la navigation (`bandeau-avancement.tsx`) : un panneau par point, compteur « n / N répondus », état d'enregistrement ou hors ligne.
+- Annonce « Une non-conformité sera créée à la clôture » sous une réponse non conforme. Aucun numéro n'est affiché : il naît côté serveur.
+- Remarque et photos côte à côte dès 768 px, pour que le point suivant reste en vue sur une tablette en paysage.
+- Colonne « Familles de la visite » à partir de 1024 px (`FamillesVisite`) : compteur « répondus / total » par famille, chaque famille menant à son premier point.
+- Validation de la visite en bouton principal orange.
+
+**Règles d'usage des couleurs** :
+- Le vert est réservé à la conformité : une visite terminée, un chantier actif, un PDF généré sont en marine.
+- Le rouge est réservé aux NC et aux dangers.
+- L'orange sert à l'action principale et à l'attention.
+- Les tuiles d'indicateurs sont blanches, et leur état se dit par un panneau, jamais par une teinte de fond.
+- Les ombres décoratives des cartes sont retirées.
+- Le fond des pages connectées est blanc franc ; le gris clair `fond` est réservé aux colonnes latérales.
+- L'onglet actif de la navigation est plein marine, lisible au soleil.
+- Les rôles n'utilisent jamais l'orange : administrateur plein marine, inspecteur au contour marine, invité en gris.
+- Les actions secondaires (photo, galerie, assistant juridique, archivage, export) utilisent `.bouton-secondaire`, au contour marine de 2 px.
+- Les contours des boutons de réponse non choisis sont en gray-400 (4,6:1).
+- `orange-600` vaut #a8520a (5,4:1).
+
+**Revue finale** (agent `impeccable-finish-reviewer`) : douze constats. Onze sont corrigés :
+- sur-titre retiré ;
+- point suivant en vue ;
+- annonce de la NC ;
+- colonne des familles ;
+- onglet actif ;
+- contraste de l'orange 600 ;
+- boutons secondaires unifiés ;
+- contours de réponse ;
+- fond blanc ;
+- cibles de 44 px pour « Mot de passe oublié » et le pied de page ;
+- rôles distincts.
+
+Le douzième portait sur les textes de marque : « La plateforme suisse du chantier » vient de la charte et reste. L'accroche « Le contrôle chantier, enfin simple », qui n'en venait pas, est remplacée par « Santé et sécurité au travail sur les chantiers ».
+
+**Navigation entre 768 et 1280 px** : le logo de l'entreprise cliente et le libellé « Retour » n'apparaissent qu'à partir de 1280 et 1024 px. Sans cela, le logo BTP-UP était recouvert par les icônes à 768 px.
+
+**Service worker** : `CACHE_VERSION` v11. La police et le logo sont pré-cachés, la page hors ligne est aux couleurs de la marque, et le test d'activation est mis à jour.
+
+**Vérifications** :
+- `tsc`, build de production, 179/179 tests.
+- Navigateur sur le build de production (le serveur de développement ne reflète pas `@theme`), en 1024 et 375 px : connexion, tableau de bord, chantiers, chantier, rapport, utilisateurs, points de contrôle. Débordement horizontal nul.
+- Checklist vue sur une page d'aperçu temporaire avec des points fictifs, faute de visite en cours en production. La page a été supprimée ensuite.
+- Le parcours réel d'une visite en cours reste à voir au premier usage.
+
+**Limites** : orange porte trois sens (action, remarque, plan EXE). Les écrans de comparaison gardent leurs palettes fonctionnelles (annotations, écarts). L'identité des emails, PDF et du manuel reste une décision à prendre.

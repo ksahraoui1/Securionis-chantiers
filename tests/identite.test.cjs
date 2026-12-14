@@ -25,16 +25,24 @@ test('Rapport de visite : le contact suit l’entreprise de l’inspecteur', asy
   for (const route of ['documents/email', 'comparaisons/[id]/email', 'comparaisons/[id]/rapport-auto']) assert(fs.readFileSync(path.join(__dirname, `../src/app/api/${route}/route.ts`), 'utf8').includes('${avertissementReponse('));
 });
 
-test('Aucune adresse personnelle ni marque d’une entreprise dans le code', () => {
+// BTP-UP est la marque de la plateforme (décision du 14 décembre 2026) : elle
+// ne s'écrit qu'une fois, dans src/lib/marque.ts. Aucune adresse personnelle ni
+// marque d'entreprise cliente ailleurs dans le code.
+test('Aucune adresse personnelle, marque de plateforme écrite une seule fois', () => {
   const fautifs = [];
+  const marque = path.join(__dirname, '../src/lib/marque.ts');
   (function parcourir(dossier) {
     for (const e of fs.readdirSync(dossier, { withFileTypes: true })) {
       const chemin = path.join(dossier, e.name);
       if (e.isDirectory()) parcourir(chemin);
-      else if (/\.tsx?$/.test(e.name) && /@gmail\.com|BTP-UP/i.test(fs.readFileSync(chemin, 'utf8'))) fautifs.push(chemin);
+      else if (/\.tsx?$/.test(e.name)) {
+        const source = fs.readFileSync(chemin, 'utf8');
+        if (/@gmail\.com/i.test(source) || (chemin !== marque && /BTP-?UP/i.test(source))) fautifs.push(chemin);
+      }
     }
   })(path.join(__dirname, '../src'));
   assert.deepEqual(fautifs, []);
+  assert.match(fs.readFileSync(marque, 'utf8'), /NOM_MARQUE = "BTP-UP"/);
 });
 
 test('Plafond de l’IA : aucun appel payant sans accord de la base', async () => {

@@ -54,17 +54,17 @@ export default function PageConfirmation() {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-400 p-5 sm:p-8">
+    <div className="bg-white rounded-xl border border-trait p-5 sm:p-8">
       {termine ? (
         <div className="text-center" role="status">
-          <h1 className="text-xl font-bold text-gray-900">Votre espace est prêt</h1>
+          <h1 className="text-xl font-bold text-marine">Votre espace est prêt</h1>
           <p className="text-sm text-gray-600 mt-3">Connectez-vous avec votre adresse email et le mot de passe choisi.</p>
           <p className="text-sm text-gray-600 mt-2">Votre checklist est en place. Les documents de référence arrivent dans les prochaines minutes.</p>
-          <a href="/login" className="mt-6 flex items-center justify-center w-full min-h-touch py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700">Se connecter</a>
+          <a href="/login" className="mt-6 flex items-center justify-center w-full min-h-touch py-3 bg-up text-nuit font-bold rounded-lg hover:bg-amber-400">Se connecter</a>
         </div>
       ) : refus ? (
         <div className="text-center" role="alert">
-          <h1 className="text-xl font-bold text-gray-900">Inscription impossible</h1>
+          <h1 className="text-xl font-bold text-marine">Inscription impossible</h1>
           <p className="text-sm text-gray-600 mt-3">{refus}</p>
           <a href="/inscription" className="mt-4 inline-flex items-center min-h-touch text-sm text-blue-600 hover:underline">Recommencer l&apos;inscription</a>
         </div>
@@ -73,7 +73,7 @@ export default function PageConfirmation() {
       ) : (
         <>
           <div className="text-center mb-6">
-            <h1 className="text-xl font-bold text-gray-900 break-words">{demande.entreprise}</h1>
+            <h1 className="text-xl font-bold text-marine break-words">{demande.entreprise}</h1>
             <p className="text-sm text-gray-500 mt-2 break-words">{demande.nom} — {demande.email}</p>
           </div>
           <form onSubmit={soumettre} className="space-y-4">
@@ -97,7 +97,7 @@ export default function PageConfirmation() {
               </label>
             </div>
             {erreur && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg p-3">{erreur}</p>}
-            <button type="submit" disabled={envoi} className="w-full py-4 min-h-touch bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 text-lg">
+            <button type="submit" disabled={envoi} className="w-full py-4 min-h-touch bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-lg">
               {envoi ? "Création..." : "Créer mon espace"}
             </button>
           </form>

@@ -26,7 +26,8 @@ const variantClasses: Record<BadgeVariant, string> = {
   corrige: "bg-green-100 text-green-800",
   brouillon: "bg-gray-100 text-gray-600",
   en_cours: "bg-amber-100 text-amber-800",
-  terminee: "bg-green-100 text-green-800",
+  // Le vert est réservé à la conformité : une visite terminée est neutre.
+  terminee: "bg-blue-50 text-marine border border-blue-200",
 };
 
 export function Badge({ variant, children, className = "" }: BadgeProps) {
@@ -34,8 +35,8 @@ export function Badge({ variant, children, className = "" }: BadgeProps) {
     <span
       className={`
         inline-flex items-center
-        rounded-full px-2.5 py-0.5
-        text-xs font-medium
+        rounded-md px-2 py-1
+        text-[13px] font-semibold whitespace-nowrap
         ${variantClasses[variant]}
         ${className}
       `}

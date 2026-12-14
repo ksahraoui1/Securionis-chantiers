@@ -123,17 +123,16 @@ export default async function ChantierDetailPage({
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 break-words">
+            <h1 className="text-xl sm:text-2xl font-bold text-marine break-words">
               {chantier.nom || chantier.adresse}
             </h1>
             {chantier.archived ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-trait text-[13px] font-semibold text-gray-700">
                 <span translate="no" className="material-symbols-outlined text-xs">inventory_2</span>
                 Archivé
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                <span translate="no" className="material-symbols-outlined text-xs">check_circle</span>
+              <span className="inline-flex items-center px-2 py-1 rounded-md border border-blue-200 bg-blue-50 text-[13px] font-semibold text-marine">
                 Actif
               </span>
             )}
@@ -149,15 +148,16 @@ export default async function ChantierDetailPage({
           <a
             href={`/api/export/xlsx?scope=chantier&chantierId=${chantierId}`}
             download
-            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="bouton-secondaire px-3"
             title="Export Excel"
+            aria-label="Export Excel"
           >
             <span translate="no" className="material-symbols-outlined text-lg">download</span>
           </a>
           <ArchiveToggleButton chantierId={chantierId} archived={chantier.archived} />
           <Link
             href={`/chantiers/${chantierId}/modifier`}
-            className="inline-flex items-center justify-center min-h-[44px] px-3 py-2 text-sm bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors"
+            className="bouton-secondaire"
           >
             Modifier
           </Link>
@@ -216,14 +216,14 @@ export default async function ChantierDetailPage({
                   <div className="flex items-center gap-2 flex-wrap justify-end mb-3">
                     <Link
                       href={`/chantiers/${chantierId}/visites/preparer`}
-                      className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 bg-amber-50 text-amber-800 border border-amber-200 font-medium rounded-lg hover:bg-amber-100 transition-colors text-sm w-full sm:w-auto"
+                      className="bouton-secondaire"
                     >
                       <span translate="no" className="material-symbols-outlined text-lg">checklist</span>
                       Préparer la visite
                     </Link>
                     <Link
                       href={`/chantiers/${chantierId}/visites/nouvelle`}
-                      className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors text-sm w-full sm:w-auto"
+                      className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 transition-colors text-sm w-full sm:w-auto"
                     >
                       <span translate="no" className="material-symbols-outlined text-lg">add</span>
                       Nouvelle visite
@@ -277,7 +277,7 @@ export default async function ChantierDetailPage({
             </div>
             <Link
               href={`/chantiers/${chantierId}/visites/${v.id}/rapport`}
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors text-sm shrink-0"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 transition-colors text-sm shrink-0"
             >
               <span translate="no" className="material-symbols-outlined text-lg">picture_as_pdf</span>
               Générer le rapport
@@ -288,7 +288,7 @@ export default async function ChantierDetailPage({
 
       {/* Non-conformités */}
       <div>
-        <h2 className="text-lg font-semibold text-gray-900 mb-3">Non-conformités</h2>
+        <h2 className="text-lg font-semibold text-marine mb-3">Non-conformités</h2>
         <EcartListWithActions suivis={suivis ?? []} suiviIndisponible={!!suiviError} aujourdHui={jourSuisse()} ecarts={ecarts ?? []} chantierId={chantierId} />
       </div>
     </div>

@@ -3011,3 +3011,8 @@ Migration 077, à appliquer **avant** le code. La déclaration se publie depuis 
 ### Exports en flux (2026-12-13)
 
 Toute route qui renvoie une archive passe par `zipEnFlux()` (`src/lib/utils/zip-flux.ts`) et s'ouvre par un simple lien. Ne jamais construire un ZIP entier en mémoire avant de répondre : nginx coupe à 60 s sans réponse et renvoie une page HTML. Les noms de dossiers venant de la base passent par `segmentSur()`. Spécification §54.
+
+### Identité BTP-UP et signalisation de chantier (2026-12-14)
+
+Décision du propriétaire : l'interface web porte la marque BTP-UP, écrite **uniquement** dans `src/lib/marque.ts`. `tests/identite.test.cjs` refuse ce nom ailleurs, ainsi que tout fichier dont le nom le contient. Les palettes Tailwind (blue, gray, green, red, amber, purple, teal…) sont **remappées** sur la charte dans `@theme`. Le vert ne sert qu'à la conformité, le rouge qu'aux NC et aux dangers, l'orange qu'à l'action principale et à l'attention. L'état d'un constat s'affiche avec `SigneEtat` (forme avant couleur) : ne pas inventer de cinquième forme ni en détourner une. Bouton principal : `.bouton-principal` (orange, texte bleu nuit, jamais blanc) ; secondaire : `.bouton-secondaire`. Les règles globales restent en `@layer base` et les classes de bouton en `@layer components` : une règle hors couche battrait les utilitaires. Vérifier tout changement de thème sur le build de production. Emails, PDF et manuel ne sont pas couverts. Spécification §55.
+
