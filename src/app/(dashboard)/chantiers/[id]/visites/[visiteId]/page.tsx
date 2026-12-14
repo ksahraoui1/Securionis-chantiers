@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect, notFound } from "next/navigation";
 import { VisiteEnCours } from "./visite-en-cours";
 import { signerUrls } from "@/lib/utils/url-signee";
+import { SigneEtat } from "@/components/ui/signe-etat";
 
 export default async function VisitePage({
   params,
@@ -82,13 +83,22 @@ export default async function VisitePage({
     .single();
   const peutCreerPoint = profile?.role === "administrateur" || profile?.role === "inspecteur";
 
+  const { data: chantier } = await supabase
+    .from("chantiers")
+    .select("nom")
+    .eq("id", chantierId)
+    .single();
+
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">
-        Visite en cours
+    <div>
+      <h1 className="text-2xl sm:text-[28px] font-extrabold leading-tight text-marine">
+        {chantier?.nom ?? "Chantier"}
       </h1>
-      <p className="text-sm text-gray-500 mb-6">
-        {new Date(visite.date_visite).toLocaleDateString("fr-CH")}
+      <p className="mt-1 mb-6 flex flex-wrap items-center gap-2 text-[15px] font-medium text-gray-600">
+        Visite du {new Date(visite.date_visite).toLocaleDateString("fr-CH")}
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-400 bg-amber-50 px-2 py-0.5 text-[13px] font-bold text-amber-900">
+          <SigneEtat etat="remarques" taille={12} />En cours
+        </span>
       </p>
       <VisiteEnCours
         visiteId={visiteId}

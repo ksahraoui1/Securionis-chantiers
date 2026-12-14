@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { SigneEtat, etatDeValeur } from "@/components/ui/signe-etat";
 
 interface VisiteOption {
   id: string;
@@ -78,7 +79,8 @@ const STATUS_CONFIG: Record<
 const VALEUR_LABELS: Record<string, { label: string; color: string }> = {
   conforme: { label: "Conforme", color: "text-green-700" },
   non_conforme: { label: "Non-conforme", color: "text-red-700" },
-  pas_necessaire: { label: "Pas néc.", color: "text-gray-500" },
+  remarques: { label: "Remarques", color: "text-amber-800" },
+  pas_necessaire: { label: "Pas néc.", color: "text-gray-600" },
 };
 
 export function VisiteCompare({ visites }: VisiteCompareProps) {
@@ -397,6 +399,9 @@ function ValeurBadge({ valeur }: { valeur: string | null }) {
   const cfg = VALEUR_LABELS[valeur];
   if (!cfg) return <span className="text-xs text-gray-400">{valeur}</span>;
   return (
-    <span className={`text-xs font-bold ${cfg.color}`}>{cfg.label}</span>
+    <span className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${cfg.color}`}>
+      <SigneEtat etat={etatDeValeur(valeur)} taille={14} />
+      {cfg.label}
+    </span>
   );
 }

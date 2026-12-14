@@ -8,6 +8,7 @@ import { RapportActions } from "./rapport-actions";
 import { EmailHistory } from "./email-history";
 import { verifierRapportVisite } from "@/lib/utils/storage-reference";
 import { requireApiUser } from "@/lib/supabase/require-api-user";
+import { SigneEtat } from "@/components/ui/signe-etat";
 
 export default async function RapportPage({
   params,
@@ -143,7 +144,7 @@ export default async function RapportPage({
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">
+      <h1 className="text-2xl font-bold text-marine mb-2">
         Rapport de visite
       </h1>
       <p className="text-sm text-gray-500 mb-6">
@@ -153,17 +154,17 @@ export default async function RapportPage({
 
       {/* Summary */}
       <div className="grid grid-cols-3 gap-3 mb-6">
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-400 text-center">
-          <p className="text-2xl font-bold text-gray-900">{totalReponses}</p>
-          <p className="text-xs text-gray-500">Points</p>
+        <div className="bg-white rounded-lg p-4 border border-trait text-center">
+          <p className="text-[28px] font-extrabold text-marine tabular-nums">{totalReponses}</p>
+          <p className="text-[13px] font-semibold text-gray-600">Points</p>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-400 text-center">
-          <p className="text-2xl font-bold text-green-600">{conformeCount}</p>
-          <p className="text-xs text-gray-500">Conformes</p>
+        <div className="bg-white rounded-lg p-4 border border-trait text-center">
+          <p className="flex items-center justify-center gap-2 text-[28px] font-extrabold text-green-700 tabular-nums"><SigneEtat etat="conforme" taille={22} />{conformeCount}</p>
+          <p className="text-[13px] font-semibold text-gray-600">Conformes</p>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-400 text-center">
-          <p className="text-2xl font-bold text-red-600">{ncCount}</p>
-          <p className="text-xs text-gray-500">Non-conformes</p>
+        <div className="bg-white rounded-lg p-4 border border-trait text-center">
+          <p className="flex items-center justify-center gap-2 text-[28px] font-extrabold text-red-700 tabular-nums"><SigneEtat etat="non_conforme" taille={22} />{ncCount}</p>
+          <p className="text-[13px] font-semibold text-gray-600">Non-conformes</p>
         </div>
       </div>
 
@@ -187,7 +188,7 @@ export default async function RapportPage({
 
       {/* Ecarts summary */}
       {visiteEcarts.length > 0 && (
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-400 mb-6">
+        <div className="bg-white rounded-lg p-4 border border-trait mb-6">
           <h2 className="text-lg font-semibold mb-3">Non-conformités</h2>
           <ul className="space-y-2">
             {visiteEcarts.map((ecart) => (
@@ -195,17 +196,17 @@ export default async function RapportPage({
                 key={ecart.id}
                 className="flex items-start justify-between text-sm"
               >
-                <div className="flex items-center gap-2 min-w-0 flex-1">
+                <div className="flex items-start gap-2.5 min-w-0 flex-1">
                   {ecart.statut === "corrige" ? (
-                    <span translate="no" className="material-symbols-outlined text-green-500 text-base shrink-0">check_circle</span>
+                    <SigneEtat etat="conforme" taille={18} titre="Corrigée" />
                   ) : (
-                    <span translate="no" className="material-symbols-outlined text-red-500 text-base shrink-0">error</span>
+                    <SigneEtat etat="non_conforme" taille={18} titre="Ouverte" />
                   )}
-                  <span className={`${ecart.statut === "corrige" ? "text-gray-400 line-through" : "text-gray-700"}`}>
+                  <span className={`${ecart.statut === "corrige" ? "text-gray-600 line-through" : "text-gray-800"}`}>
                     {ecart.description}
                   </span>
                 </div>
-                <span className="text-xs text-gray-500 whitespace-nowrap ml-2">
+                <span className="text-[13px] font-semibold text-gray-700 whitespace-nowrap ml-2">
                   {ecart.delai ?? "Pas de délai"}
                 </span>
               </li>
@@ -215,25 +216,25 @@ export default async function RapportPage({
       )}
 
       {/* Status indicators */}
-      <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-400 mb-6 space-y-2">
+      <div className="bg-white rounded-lg p-4 border border-trait mb-6 space-y-2">
         <div className="flex items-center gap-2 text-sm">
           {visite.rapport_url ? (
-            <span className="text-green-600 font-medium flex items-center gap-1">
-              <span translate="no" className="material-symbols-outlined text-sm">check_circle</span>
+            <span className="text-marine font-semibold flex items-center gap-1.5">
+              <span translate="no" className="material-symbols-outlined text-lg">task_alt</span>
               PDF généré
             </span>
           ) : (
-            <span className="text-gray-400">PDF non généré</span>
+            <span className="text-gray-600">PDF non généré</span>
           )}
         </div>
         <div className="flex items-center gap-2 text-sm">
           {visite.email_envoye ? (
-            <span className="text-green-600 font-medium flex items-center gap-1">
-              <span translate="no" className="material-symbols-outlined text-sm">check_circle</span>
+            <span className="text-marine font-semibold flex items-center gap-1.5">
+              <span translate="no" className="material-symbols-outlined text-lg">task_alt</span>
               Email envoyé
             </span>
           ) : (
-            <span className="text-gray-400">Email non envoyé</span>
+            <span className="text-gray-600">Email non envoyé</span>
           )}
         </div>
       </div>

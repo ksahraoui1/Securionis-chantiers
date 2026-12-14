@@ -42,9 +42,9 @@ export function PointSelector({ points, onConfirm }: PointSelectorProps) {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-lg border border-gray-400 p-4 space-y-4">
+      <div className="bg-white rounded-lg border border-trait p-4 space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-lg font-semibold text-marine">
             Sélection des points à contrôler
           </h2>
           <p className="text-sm text-gray-500 mt-1">
@@ -114,7 +114,7 @@ export function PointSelector({ points, onConfirm }: PointSelectorProps) {
           type="button"
           onClick={() => onConfirm(Array.from(selectedIds))}
           disabled={selectedIds.size === 0}
-          className="w-full py-4 min-h-[44px] bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 text-lg"
+          className="w-full py-4 min-h-[44px] bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-lg"
         >
           Commencer le contrôle ({selectedIds.size} point{selectedIds.size > 1 ? "s" : ""})
         </button>

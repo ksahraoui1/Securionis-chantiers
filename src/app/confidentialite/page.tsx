@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import { TexteDeclaration } from "@/components/confidentialite/texte-declaration";
 import { declarationEnVigueur } from "@/lib/entreprise/declaration";
+import { NOM_MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Déclaration de confidentialité — Securionis Chantiers" };
+export const metadata = { title: `Déclaration de confidentialité — ${NOM_MARQUE}` };
 
 /** Page publique : lisible sans compte, avant l'inscription comme après. */
 export default async function PageConfidentialite() {

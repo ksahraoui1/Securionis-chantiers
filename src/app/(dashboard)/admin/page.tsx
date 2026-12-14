@@ -25,13 +25,13 @@ export default async function AdminPage() {
         {/* Facturation */}
         {facturation === true && (
           <Link href="/admin/facturation">
-            <div className="group rounded-lg border border-gray-200 p-6 hover:border-teal-500 hover:shadow-lg transition-all">
+            <div className="group rounded-lg border border-trait p-6 hover:border-marine transition-colors">
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-teal-100 p-3">
                   <Receipt className="h-6 w-6 text-teal-600" />
                 </div>
                 <div>
-                  <h2 className="font-semibold text-gray-900">Facturation</h2>
+                  <h2 className="font-semibold text-marine">Facturation</h2>
                   <p className="text-sm text-gray-600">
                     Factures mensuelles, clients et paramètres
                   </p>
@@ -43,13 +43,13 @@ export default async function AdminPage() {
 
         {/* Utilisateurs */}
         <Link href="/admin/utilisateurs">
-          <div className="group rounded-lg border border-gray-200 p-6 hover:border-blue-500 hover:shadow-lg transition-all">
+          <div className="group rounded-lg border border-trait p-6 hover:border-marine transition-colors">
             <div className="flex items-center gap-3">
               <div className="rounded-lg bg-blue-100 p-3">
                 <Users className="h-6 w-6 text-blue-600" />
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900">Utilisateurs</h2>
+                <h2 className="font-semibold text-marine">Utilisateurs</h2>
                 <p className="text-sm text-gray-600">
                   Gérer les inspecteurs et administrateurs
                 </p>
@@ -60,13 +60,13 @@ export default async function AdminPage() {
 
         {/* Entreprise */}
         <Link href="/admin/entreprise">
-          <div className="group rounded-lg border border-gray-200 p-6 hover:border-green-500 hover:shadow-lg transition-all">
+          <div className="group rounded-lg border border-trait p-6 hover:border-marine transition-colors">
             <div className="flex items-center gap-3">
               <div className="rounded-lg bg-green-100 p-3">
                 <Building2 className="h-6 w-6 text-green-600" />
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900">Entreprise</h2>
+                <h2 className="font-semibold text-marine">Entreprise</h2>
                 <p className="text-sm text-gray-600">
                   Paramètres et logo de l&apos;entreprise
                 </p>
@@ -77,13 +77,13 @@ export default async function AdminPage() {
 
         {/* Points de contrôle */}
         <Link href="/admin/points-controle">
-          <div className="group rounded-lg border border-gray-200 p-6 hover:border-purple-500 hover:shadow-lg transition-all">
+          <div className="group rounded-lg border border-trait p-6 hover:border-marine transition-colors">
             <div className="flex items-center gap-3">
               <div className="rounded-lg bg-purple-100 p-3">
                 <CheckSquare className="h-6 w-6 text-purple-600" />
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900">Points de contrôle</h2>
+                <h2 className="font-semibold text-marine">Points de contrôle</h2>
                 <p className="text-sm text-gray-600">
                   Gérer les catégories, thèmes et points
                 </p>
@@ -94,13 +94,13 @@ export default async function AdminPage() {
 
         {/* Documents */}
         <Link href="/admin/documents">
-          <div className="group rounded-lg border border-gray-200 p-6 hover:border-orange-500 hover:shadow-lg transition-all">
+          <div className="group rounded-lg border border-trait p-6 hover:border-marine transition-colors">
             <div className="flex items-center gap-3">
               <div className="rounded-lg bg-orange-100 p-3">
                 <FileText className="h-6 w-6 text-orange-600" />
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900">Documents</h2>
+                <h2 className="font-semibold text-marine">Documents</h2>
                 <p className="text-sm text-gray-600">
                   Base documentaire et fichiers PDF
                 </p>
@@ -111,13 +111,13 @@ export default async function AdminPage() {
 
         {superutilisateur === true && (
           <Link href="/plateforme">
-            <div className="group rounded-lg border border-gray-200 p-6 hover:border-slate-500 hover:shadow-lg transition-all">
+            <div className="group rounded-lg border border-trait p-6 hover:border-marine transition-colors">
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-slate-100 p-3">
                   <Globe className="h-6 w-6 text-slate-600" />
                 </div>
                 <div>
-                  <h2 className="font-semibold text-gray-900">Plateforme</h2>
+                  <h2 className="font-semibold text-marine">Plateforme</h2>
                   <p className="text-sm text-gray-600">
                     Entreprises inscrites, limites et suspensions
                   </p>
@@ -129,13 +129,13 @@ export default async function AdminPage() {
       </div>
 
       <Link href="/admin/depart" className="block">
-        <div className="group rounded-lg border border-gray-200 p-6 hover:border-gray-500 hover:shadow-lg transition-all">
+        <div className="group rounded-lg border border-trait p-6 hover:border-marine transition-colors">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-gray-100 p-3">
               <PackageOpen className="h-6 w-6 text-gray-600" />
             </div>
             <div>
-              <h2 className="font-semibold text-gray-900">Export et départ</h2>
+              <h2 className="font-semibold text-marine">Export et départ</h2>
               <p className="text-sm text-gray-600">
                 Télécharger toutes les données de l&apos;entreprise
               </p>
@@ -153,7 +153,7 @@ export default async function AdminPage() {
               <Images className="h-6 w-6 text-indigo-600" />
             </div>
             <div className="flex-1">
-              <h2 className="font-semibold text-gray-900">Export des photos</h2>
+              <h2 className="font-semibold text-marine">Export des photos</h2>
               <p className="mt-1 text-sm text-gray-600">
                 Téléchargez toutes les photos de tous les chantiers et visites au
                 format ZIP. Les fichiers sont organisés par chantier, visite et
@@ -173,7 +173,7 @@ export default async function AdminPage() {
               <File className="h-6 w-6 text-red-600" />
             </div>
             <div className="flex-1">
-              <h2 className="font-semibold text-gray-900">Export des rapports</h2>
+              <h2 className="font-semibold text-marine">Export des rapports</h2>
               <p className="mt-1 text-sm text-gray-600">
                 Téléchargez tous les rapports de tous les chantiers et visites au
                 format ZIP. Les fichiers sont organisés par chantier et date de

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { EcartStatusBadge } from "@/components/ecart/ecart-status-badge";
+import { SigneEtat, type Etat } from "@/components/ui/signe-etat";
 import { NcThemeChart } from "./nc-theme-chart";
 
 export default async function DashboardPage() {
@@ -182,11 +183,11 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Tableau de bord</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-marine">Tableau de bord</h1>
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <Link
             href="/chantiers/archives"
-            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors text-sm"
+            className="bouton-secondaire"
           >
             <span translate="no" className="material-symbols-outlined text-lg">inventory_2</span>
             Archives
@@ -194,7 +195,7 @@ export default async function DashboardPage() {
           <a
             href="/api/export/xlsx?scope=all"
             download
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors text-sm flex-1 sm:flex-initial"
+            className="bouton-secondaire flex-1 sm:flex-initial"
           >
             <span translate="no" className="material-symbols-outlined text-lg">download</span>
             Export Excel
@@ -287,14 +288,14 @@ export default async function DashboardPage() {
                               <Link
                                 key={v.id}
                                 href={href}
-                                className={`text-xs px-2 py-1 rounded transition-colors ${
+                                title={v.statut === "terminee" ? "Rapport de la visite" : "Visite à poursuivre"}
+                                className={`inline-flex items-center gap-1.5 min-h-touch px-3 rounded-lg border text-[13px] font-semibold tabular-nums transition-colors ${
                                   v.statut === "terminee"
-                                    ? "bg-green-100 text-green-700 hover:bg-green-200"
-                                    : v.statut === "en_cours"
-                                      ? "bg-amber-100 text-amber-700 hover:bg-amber-200"
-                                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                    ? "border-trait bg-white text-marine hover:bg-blue-50"
+                                    : "border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100"
                                 }`}
                               >
+                                {v.statut !== "terminee" && <SigneEtat etat="remarques" taille={12} />}
                                 {dateStr}
                               </Link>
                             );
@@ -373,44 +374,34 @@ function KpiCard({
   icon?: string;
   color: string;
 }) {
-  const colorMap: Record<string, { card: string; icon: string }> = {
-    blue: { card: "text-blue-700 bg-blue-50 border-blue-200", icon: "bg-blue-100 text-blue-600" },
-    red: { card: "text-red-700 bg-red-50 border-red-200", icon: "bg-red-100 text-red-600" },
-    green: { card: "text-green-700 bg-green-50 border-green-200", icon: "bg-green-100 text-green-600" },
-    amber: { card: "text-amber-700 bg-amber-50 border-amber-200", icon: "bg-amber-100 text-amber-600" },
-    indigo: { card: "text-indigo-700 bg-indigo-50 border-indigo-200", icon: "bg-indigo-100 text-indigo-600" },
-    gray: { card: "text-gray-700 bg-gray-50 border-gray-200", icon: "bg-gray-100 text-gray-600" },
-  };
-
-  const colors = colorMap[color] ?? colorMap.gray;
+  // Tuile blanche : seule la valeur parle. Un état (bon, à surveiller,
+  // mauvais) se dit par son panneau, jamais par une teinte de fond.
+  const signe: Etat | null =
+    color === "green" ? "conforme" : color === "red" ? "non_conforme" : color === "amber" ? "remarques" : null;
 
   const content = (
-    <div className={`rounded-xl border p-4 ${colors.card} ${href ? "hover:shadow-md hover:scale-[1.02] cursor-pointer" : ""} transition-all`}>
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm font-medium opacity-75">{label}</p>
-          <p className="text-3xl font-bold mt-1">{value}</p>
-          {subtitle && (
-            <p className="text-xs opacity-60 mt-1">{subtitle}</p>
-          )}
-        </div>
-        {icon && (
-          <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${colors.icon}`}>
-            <span translate="no" className="material-symbols-outlined text-xl">{icon}</span>
-          </div>
-        )}
+    <div className={`h-full rounded-lg border border-trait bg-white p-4 ${href ? "hover:border-marine transition-colors" : ""}`}>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-semibold text-gray-600">{label}</p>
+        {signe ? (
+          <SigneEtat etat={signe} taille={22} />
+        ) : icon ? (
+          <span translate="no" className="material-symbols-outlined text-[22px] text-marine">{icon}</span>
+        ) : null}
       </div>
+      <p className="mt-1 text-[32px] font-extrabold leading-tight text-marine tabular-nums">{value}</p>
+      {subtitle && <p className="text-[13px] text-gray-600">{subtitle}</p>}
       {href && (
-        <p className="text-[10px] opacity-50 mt-2 flex items-center gap-0.5">
+        <p className="mt-2 flex items-center gap-1 text-[13px] font-semibold text-marine-clair">
           Voir le détail
-          <span translate="no" className="material-symbols-outlined text-xs">arrow_forward</span>
+          <span translate="no" className="material-symbols-outlined text-base">arrow_forward</span>
         </p>
       )}
     </div>
   );
 
   if (href) {
-    return <Link href={href} className="block">{content}</Link>;
+    return <Link href={href} className="block h-full">{content}</Link>;
   }
 
   return content;
@@ -444,7 +435,7 @@ function ChantierNcRow({
       </div>
       <div className="flex items-center gap-2 ml-4 shrink-0">
         {ncUrgentes > 0 && (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800">
+          <span className="inline-flex items-center px-2 py-1 rounded-md border border-red-600 bg-white text-[13px] font-bold text-red-800">
             {ncUrgentes} urgente{ncUrgentes > 1 ? "s" : ""}
           </span>
         )}

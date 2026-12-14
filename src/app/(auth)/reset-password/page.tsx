@@ -82,11 +82,11 @@ export default function ResetPasswordPage() {
 
   if (success) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-400 p-8 text-center">
+      <div className="bg-white rounded-xl border border-trait p-8 text-center">
         <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <span translate="no" className="material-symbols-outlined text-green-600 text-3xl">check_circle</span>
         </div>
-        <h1 className="text-xl font-bold text-gray-900 mb-2">
+        <h1 className="text-xl font-bold text-marine mb-2">
           Mot de passe modifié
         </h1>
         <p className="text-sm text-gray-600">
@@ -98,11 +98,11 @@ export default function ResetPasswordPage() {
 
   if (!sessionReady) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-400 p-8 text-center">
+      <div className="bg-white rounded-xl border border-trait p-8 text-center">
         <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <span translate="no" className="material-symbols-outlined text-amber-600 text-3xl">hourglass_top</span>
         </div>
-        <h1 className="text-xl font-bold text-gray-900 mb-2">
+        <h1 className="text-xl font-bold text-marine mb-2">
           Vérification en cours...
         </h1>
         <p className="text-sm text-gray-600 mb-6">
@@ -119,9 +119,9 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-400 p-5 sm:p-8">
+    <div className="bg-white rounded-xl border border-trait p-5 sm:p-8">
       <div className="text-center mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-2xl font-bold text-marine">
           Nouveau mot de passe
         </h1>
         <p className="text-sm text-gray-500 mt-2">
@@ -173,7 +173,7 @@ export default function ResetPasswordPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-4 min-h-touch bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 text-lg"
+          className="w-full py-4 min-h-touch bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-lg"
         >
           {loading ? "Modification..." : "Changer le mot de passe"}
         </button>

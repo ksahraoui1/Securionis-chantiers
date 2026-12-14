@@ -43,7 +43,7 @@ export function PublicationDeclaration({ declaration }: { declaration: { version
 
   return (
     <section className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
-      <h2 className="font-semibold text-gray-900">Déclaration de confidentialité</h2>
+      <h2 className="font-semibold text-marine">Déclaration de confidentialité</h2>
       {declaration ? (
         <div className="text-sm text-gray-600">
           <p>Version {declaration.version}, publiée le {new Date(declaration.publie_le).toLocaleDateString("fr-CH", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Zurich" })}.</p>
@@ -67,7 +67,7 @@ export function PublicationDeclaration({ declaration }: { declaration: { version
         </div>
         <div className="flex flex-wrap gap-3 mt-4">
           <button type="button" onClick={fermer} className={`${BOUTON} border border-gray-300 text-gray-700 hover:bg-gray-50`}>Annuler</button>
-          <button type="button" disabled={envoi} onClick={publier} className={`${BOUTON} bg-blue-600 text-white hover:bg-blue-700`}>{envoi ? "En cours…" : "Publier"}</button>
+          <button type="button" disabled={envoi} onClick={publier} className={`${BOUTON} bg-up text-nuit hover:bg-amber-400 font-bold`}>{envoi ? "En cours…" : "Publier"}</button>
         </div>
       </Modal>
     </section>

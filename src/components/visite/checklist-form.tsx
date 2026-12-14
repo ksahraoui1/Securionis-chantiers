@@ -12,6 +12,8 @@ import { deduireRattachements, type PointSelectionnable } from "@/lib/visites/se
 import { useAutosave } from "@/hooks/use-autosave";
 import type { Tables } from "@/types/database";
 import { signerUrls } from "@/lib/utils/url-signee";
+import { SigneEtat, etatDeValeur } from "@/components/ui/signe-etat";
+import { BandeauAvancement } from "./bandeau-avancement";
 
 type LinkedDoc = {
   base_documentaire: { id: string; titre: string; fichier_url: string; type_fichier: string } | null;
@@ -96,6 +98,8 @@ export function ChecklistForm({
   const [ajoutErreur, setAjoutErreur] = useState<string | null>(null);
   const [themeIds, setThemeIds] = useState<string[]>([]);
   const [selectionDone, setSelectionDone] = useState(false);
+  // Réponses saisies dans cette session ; les autres viennent de la reprise.
+  const [valeursSaisies, setValeursSaisies] = useState<Record<string, string>>({});
   const { save, saveStatus } = useAutosave(visiteId);
 
   // Load points based on current themeIds
@@ -219,6 +223,7 @@ export function ChecklistForm({
       photos: string[];
       origin: import("@/lib/offline/db").ResponseOrigin;
     }) => {
+      setValeursSaisies((prev) => (prev[data.point_controle_id] === data.valeur ? prev : { ...prev, [data.point_controle_id]: data.valeur }));
       save({
         visite_id: visiteId,
         point_controle_id: data.point_controle_id,
@@ -236,7 +241,7 @@ export function ChecklistForm({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="text-gray-500">
+        <div className="text-gray-600" role="status">
           Chargement des points de contrôle...
         </div>
       </div>
@@ -253,32 +258,48 @@ export function ChecklistForm({
     );
   }
 
+  const valeurDe = (id: string) => valeursSaisies[id] ?? restoredResponses[id]?.valeur ?? "";
+  const suivantId = points.find((p) => valeurDe(p.id) === "")?.id;
+  const familles: FamilleVisite[] = [];
+  for (const p of points) {
+    const nom = p.famille ?? "Autres";
+    let f = familles.find((x) => x.nom === nom);
+    if (!f) { f = { nom, premierId: p.id, repondus: 0, total: 0 }; familles.push(f); }
+    f.total += 1;
+    if (valeurDe(p.id) !== "") f.repondus += 1;
+  }
+  const etatSauvegarde =
+    saveStatus === "saving" ? { texte: "Enregistrement…", alerte: false }
+    : saveStatus === "saved" ? { texte: "Enregistré", alerte: false }
+    : saveStatus === "saved-offline" ? { texte: "Hors ligne · conservé sur l’appareil", alerte: true }
+    : saveStatus === "conflict" ? { texte: "Saisie conservée — vérification requise", alerte: true }
+    : saveStatus === "error" ? { texte: "Erreur de sauvegarde", alerte: true }
+    : null;
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between sticky top-0 bg-gray-50 py-2 z-10">
-        <span className="text-sm text-gray-500">
-          {points.length} point{points.length > 1 ? "s" : ""} de contrôle
-        </span>
-        <span className="text-xs text-gray-400">
-          {saveStatus === "saving" && "Enregistrement..."}
-          {saveStatus === "saved" && "Enregistré"}
-          {saveStatus === "saved-offline" && "Sauvegardé hors-ligne"}
-          {saveStatus === "conflict" && "Saisie conservée — vérification requise"}
-          {saveStatus === "error" && "Erreur de sauvegarde"}
-        </span>
-      </div>
+      <BandeauAvancement
+        etats={points.map((p) => etatDeValeur(valeurDe(p.id)))}
+        sauvegarde={etatSauvegarde}
+      />
 
+      <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-6 lg:items-start">
+      <FamillesVisite familles={familles} />
+      <div className="min-w-0 space-y-4">
       <fieldset disabled={editingDisabled} className="min-w-0 space-y-4">
       {points.length === 0 ? (
-        <div className="text-center py-12 text-gray-500">
-          Aucun point de contrôle pour les thèmes sélectionnés.
+        <div className="rounded-lg border border-dashed border-gray-300 bg-white px-6 py-10 text-center text-gray-700">
+          <p className="font-semibold text-marine">Aucun point de contrôle dans cette visite.</p>
+          <p className="mt-1 text-sm">Ajoutez les points à contrôler avec le bouton ci-dessous.</p>
         </div>
       ) : (
-        points.map((point) => {
+        points.map((point, index) => {
           const existing = restoredResponses[point.id];
           return (
             <ChecklistItem
               key={point.id}
+              numero={index + 1}
+              enCours={point.id === suivantId}
               pointControle={point}
               chantierId={chantierId}
               visiteId={visiteId}
@@ -299,9 +320,9 @@ export function ChecklistForm({
 
       {/* Ajout de points existants ou nouveaux */}
       {showAjout ? (
-        <div className="rounded-lg border border-green-300 bg-white p-4 space-y-3">
+        <div className="rounded-lg border-2 border-marine bg-white p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-gray-900">Ajouter des points</h2>
+            <h2 className="text-base font-semibold text-marine">Ajouter des points</h2>
             <button
               type="button"
               onClick={() => setShowAjout(false)}
@@ -325,7 +346,7 @@ export function ChecklistForm({
         <button
           type="button"
           onClick={() => setShowAjout(true)}
-          className="w-full py-3 min-h-[44px] text-sm font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center justify-center gap-2"
+          className="w-full py-3 min-h-[52px] text-[15px] font-semibold bg-white text-marine border-2 border-marine rounded-lg hover:bg-blue-50 flex items-center justify-center gap-2"
         >
           <span translate="no" className="material-symbols-outlined text-lg">add</span>
           Ajouter des points{peutCreerPoint ? " (existants ou nouveaux)" : ""}
@@ -334,16 +355,47 @@ export function ChecklistForm({
 
       </fieldset>
 
-      <div className="sticky bottom-0 bg-gray-50 pt-4 pb-6 border-t">
+      <div className="sticky bottom-0 -mx-4 sm:mx-0 bg-white/95 backdrop-blur-sm px-4 sm:px-0 pt-3 pb-5 border-t border-trait">
         <button
           type="button"
           onClick={onValidate}
           disabled={validating}
-          className="w-full py-4 min-h-touch bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 text-lg"
+          className="w-full py-4 min-h-[56px] bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-lg transition-colors"
         >
           {validating ? "Validation en cours..." : "Valider la visite"}
         </button>
       </div>
+      </div>
+      </div>
     </div>
+  );
+}
+
+interface FamilleVisite { nom: string; premierId: string; repondus: number; total: number }
+
+/**
+ * Colonne des familles (à partir de 1024 px) : le repère de progression d'une
+ * longue visite. Chaque famille mène à son premier point.
+ */
+function FamillesVisite({ familles }: { familles: FamilleVisite[] }) {
+  if (familles.length < 2) return null;
+  return (
+    <nav aria-label="Familles de la visite" className="hidden lg:block lg:sticky lg:top-[136px] rounded-lg bg-fond border border-trait p-2">
+      <p className="px-2 pt-1 pb-2 text-[13px] font-bold text-gray-700">Familles de la visite</p>
+      <ul>
+        {familles.map((f) => {
+          const complete = f.repondus === f.total;
+          return (
+            <li key={f.nom}>
+              <a href={`#point-${f.premierId}`} className="flex items-center gap-2 min-h-touch px-2 rounded-md text-sm font-semibold text-marine hover:bg-white">
+                <SigneEtat etat={complete ? "conforme" : "vide"} taille={14} titre={complete ? "Famille complète" : undefined} />
+                <span className="flex-1 min-w-0 leading-tight">{f.nom}</span>
+                <span className="text-[13px] font-bold text-gray-700 tabular-nums">{f.repondus} / {f.total}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

@@ -375,7 +375,7 @@ export function DocumentManager({ chantierId, initialDocuments }: DocumentManage
         <button
           type="button"
           onClick={() => setShowUpload(!showUpload)}
-          className="inline-flex items-center gap-1 px-4 py-2 min-h-[44px] bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors text-sm"
+          className="inline-flex items-center gap-1 px-4 py-2 min-h-[44px] bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 transition-colors text-sm"
         >
           <span translate="no" className="material-symbols-outlined text-lg">upload_file</span>
           Ajouter
@@ -481,7 +481,7 @@ export function DocumentManager({ chantierId, initialDocuments }: DocumentManage
               type="button"
               onClick={handleUpload}
               disabled={!uploadFile || !uploadNom.trim() || uploading}
-              className="px-4 py-2 min-h-touch text-sm bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              className="px-4 py-2 min-h-touch text-sm bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 transition-colors"
             >
               {uploading ? "Envoi..." : "Enregistrer"}
             </button>

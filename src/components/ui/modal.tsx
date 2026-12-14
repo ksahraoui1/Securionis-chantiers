@@ -49,7 +49,7 @@ export function Modal({ isOpen, onClose, title, children, footer }: ModalProps) 
     >
       <div className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-lg bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+          <h2 className="text-lg font-semibold text-marine">{title}</h2>
           <button
             onClick={onClose}
             className="flex h-[44px] w-[44px] items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600"

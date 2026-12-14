@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T14:49:59.747971+00:00",
+  "title": "Design System: BTP-UP — Securionis Chantiers",
+  "extensions": {
+    "colorMeta": {
+      "marine": {
+        "role": "primary",
+        "displayName": "Marine BTP-UP",
+        "canonical": "#002855",
+        "tonalRamp": [
+          "#000c18",
+          "#001428",
+          "#002855",
+          "#1e4e8c",
+          "#5b7398",
+          "#8fa6c6",
+          "#dce4f0",
+          "#eef2f8"
+        ]
+      },
+      "marine-clair": {
+        "role": "primary",
+        "displayName": "Marine clair",
+        "canonical": "#1e4e8c",
+        "tonalRamp": [
+          "#000c18",
+          "#001428",
+          "#002855",
+          "#1e4e8c",
+          "#5b7398",
+          "#8fa6c6",
+          "#dce4f0",
+          "#eef2f8"
+        ]
+      },
+      "nuit": {
+        "role": "primary",
+        "displayName": "Bleu nuit",
+        "canonical": "#001428",
+        "tonalRamp": [
+          "#000c18",
+          "#001428",
+          "#002855",
+          "#1e4e8c",
+          "#5b7398",
+          "#8fa6c6",
+          "#dce4f0",
+          "#eef2f8"
+        ]
+      },
+      "up": {
+        "role": "secondary",
+        "displayName": "Orange UP",
+        "canonical": "#e67e22",
+        "tonalRamp": [
+          "#5a2b05",
+          "#763806",
+          "#9a4a07",
+          "#a8520a",
+          "#e67e22",
+          "#eea963",
+          "#fae3cc",
+          "#fdf3e9"
+        ]
+      },
+      "up-survol": {
+        "role": "secondary",
+        "displayName": "Orange UP survol",
+        "canonical": "#ea9442",
+        "tonalRamp": [
+          "#5a2b05",
+          "#763806",
+          "#9a4a07",
+          "#a8520a",
+          "#e67e22",
+          "#eea963",
+          "#fae3cc",
+          "#fdf3e9"
+        ]
+      },
+      "up-fonce": {
+        "role": "secondary",
+        "displayName": "Orange UP foncé (charte)",
+        "canonical": "#d35400",
+        "tonalRamp": [
+          "#5a2b05",
+          "#763806",
+          "#9a4a07",
+          "#a8520a",
+          "#e67e22",
+          "#eea963",
+          "#fae3cc",
+          "#fdf3e9"
+        ]
+      },
+      "up-texte": {
+        "role": "secondary",
+        "displayName": "Orange texte",
+        "canonical": "#9a4a07",
+        "tonalRamp": [
+          "#5a2b05",
+          "#763806",
+          "#9a4a07",
+          "#a8520a",
+          "#e67e22",
+          "#eea963",
+          "#fae3cc",
+          "#fdf3e9"
+        ]
+      },
+      "orange-texte-600": {
+        "role": "secondary",
+        "displayName": "Orange 600",
+        "canonical": "#a8520a",
+        "tonalRamp": [
+          "#5a2b05",
+          "#763806",
+          "#9a4a07",
+          "#a8520a",
+          "#e67e22",
+          "#eea963",
+          "#fae3cc",
+          "#fdf3e9"
+        ]
+      },
+      "attention-fond": {
+        "role": "secondary",
+        "displayName": "Fond d'attention",
+        "canonical": "#fdf3e9",
+        "tonalRamp": [
+          "#5a2b05",
+          "#763806",
+          "#9a4a07",
+          "#a8520a",
+          "#e67e22",
+          "#eea963",
+          "#fae3cc",
+          "#fdf3e9"
+        ]
+      },
+      "conforme": {
+        "role": "tertiary",
+        "displayName": "Conforme",
+        "canonical": "#2e7d32",
+        "tonalRamp": [
+          "#0e3511",
+          "#154a19",
+          "#1b5e20",
+          "#2e7d32",
+          "#57a05d",
+          "#b0d5b3",
+          "#d6ead8",
+          "#edf5ee"
+        ]
+      },
+      "conforme-fond": {
+        "role": "tertiary",
+        "displayName": "Fond conforme",
+        "canonical": "#edf5ee",
+        "tonalRamp": [
+          "#0e3511",
+          "#154a19",
+          "#1b5e20",
+          "#2e7d32",
+          "#57a05d",
+          "#b0d5b3",
+          "#d6ead8",
+          "#edf5ee"
+        ]
+      },
+      "conforme-texte": {
+        "role": "tertiary",
+        "displayName": "Texte conforme",
+        "canonical": "#154a19",
+        "tonalRamp": [
+          "#0e3511",
+          "#154a19",
+          "#1b5e20",
+          "#2e7d32",
+          "#57a05d",
+          "#b0d5b3",
+          "#d6ead8",
+          "#edf5ee"
+        ]
+      },
+      "nc": {
+        "role": "tertiary",
+        "displayName": "Non-conformité",
+        "canonical": "#b41e1e",
+        "tonalRamp": [
+          "#520c0c",
+          "#6e1010",
+          "#8c1515",
+          "#b41e1e",
+          "#d0504d",
+          "#edabab",
+          "#f6d5d5",
+          "#fbecec"
+        ]
+      },
+      "nc-fond": {
+        "role": "tertiary",
+        "displayName": "Fond NC",
+        "canonical": "#fbecec",
+        "tonalRamp": [
+          "#520c0c",
+          "#6e1010",
+          "#8c1515",
+          "#b41e1e",
+          "#d0504d",
+          "#edabab",
+          "#f6d5d5",
+          "#fbecec"
+        ]
+      },
+      "nc-texte": {
+        "role": "tertiary",
+        "displayName": "Texte NC",
+        "canonical": "#6e1010",
+        "tonalRamp": [
+          "#520c0c",
+          "#6e1010",
+          "#8c1515",
+          "#b41e1e",
+          "#d0504d",
+          "#edabab",
+          "#f6d5d5",
+          "#fbecec"
+        ]
+      },
+      "marine-voile": {
+        "role": "primary",
+        "displayName": "Voile marine",
+        "canonical": "#eef2f8",
+        "tonalRamp": [
+          "#000c18",
+          "#001428",
+          "#002855",
+          "#1e4e8c",
+          "#5b7398",
+          "#8fa6c6",
+          "#dce4f0",
+          "#eef2f8"
+        ]
+      },
+      "blanc": {
+        "role": "neutral",
+        "displayName": "Blanc",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#15181c",
+          "#23272d",
+          "#353a42",
+          "#464c55",
+          "#575e68",
+          "#6e7580",
+          "#d1d6dd",
+          "#f8f9fa"
+        ]
+      },
+      "fond": {
+        "role": "neutral",
+        "displayName": "Fond des colonnes",
+        "canonical": "#f8f9fa",
+        "tonalRamp": [
+          "#15181c",
+          "#23272d",
+          "#353a42",
+          "#464c55",
+          "#575e68",
+          "#6e7580",
+          "#d1d6dd",
+          "#f8f9fa"
+        ]
+      },
+      "trait": {
+        "role": "neutral",
+        "displayName": "Trait",
+        "canonical": "#d5dae1",
+        "tonalRamp": [
+          "#15181c",
+          "#23272d",
+          "#353a42",
+          "#464c55",
+          "#575e68",
+          "#6e7580",
+          "#d1d6dd",
+          "#f8f9fa"
+        ]
+      },
+      "gris-controle": {
+        "role": "neutral",
+        "displayName": "Gris contrôle (gray-400)",
+        "canonical": "#6e7580",
+        "tonalRamp": [
+          "#15181c",
+          "#23272d",
+          "#353a42",
+          "#464c55",
+          "#575e68",
+          "#6e7580",
+          "#d1d6dd",
+          "#f8f9fa"
+        ]
+      },
+      "gris-legende": {
+        "role": "neutral",
+        "displayName": "Gris légende (gray-500)",
+        "canonical": "#575e68",
+        "tonalRamp": [
+          "#15181c",
+          "#23272d",
+          "#353a42",
+          "#464c55",
+          "#575e68",
+          "#6e7580",
+          "#d1d6dd",
+          "#f8f9fa"
+        ]
+      },
+      "gris-texte": {
+        "role": "neutral",
+        "displayName": "Gris texte (gray-600)",
+        "canonical": "#464c55",
+        "tonalRamp": [
+          "#15181c",
+          "#23272d",
+          "#353a42",
+          "#464c55",
+          "#575e68",
+          "#6e7580",
+          "#d1d6dd",
+          "#f8f9fa"
+        ]
+      },
+      "gris-corps": {
+        "role": "neutral",
+        "displayName": "Gris corps (gray-800)",
+        "canonical": "#23272d",
+        "tonalRamp": [
+          "#15181c",
+          "#23272d",
+          "#353a42",
+          "#464c55",
+          "#575e68",
+          "#6e7580",
+          "#d1d6dd",
+          "#f8f9fa"
+        ]
+      },
+      "gris-encre": {
+        "role": "neutral",
+        "displayName": "Encre (gray-900)",
+        "canonical": "#15181c",
+        "tonalRamp": [
+          "#15181c",
+          "#23272d",
+          "#353a42",
+          "#464c55",
+          "#575e68",
+          "#6e7580",
+          "#d1d6dd",
+          "#f8f9fa"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "chiffre": {
+        "displayName": "Chiffre",
+        "purpose": "Valeur des tuiles d'indicateurs."
+      },
+      "titre-page": {
+        "displayName": "Titre de page",
+        "purpose": "h1 des pages, marine."
+      },
+      "titre-point": {
+        "displayName": "Titre de point",
+        "purpose": "Intitulé d'un point de contrôle."
+      },
+      "corps": {
+        "displayName": "Corps",
+        "purpose": "Texte courant, champs, navigation."
+      },
+      "bouton": {
+        "displayName": "Bouton",
+        "purpose": "Libellés d'action."
+      },
+      "legende": {
+        "displayName": "Légende",
+        "purpose": "Numéros, bases légales, badges, compteurs."
+      }
+    },
+    "shadows": [
+      {
+        "name": "modale",
+        "value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+        "purpose": "Seule ombre tolérée : la fenêtre modale au-dessus de son voile. Aucune ombre sur cartes ou tuiles."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-couleurs",
+        "value": "color, background-color, border-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Survols et états des boutons, liens, tuiles ; aucune autre animation."
+      },
+      {
+        "name": "mouvement-reduit",
+        "value": "prefers-reduced-motion: transitions et animations à 0,01ms, défilement non animé",
+        "purpose": "Respect de la préférence système."
+      }
+    ],
+    "focus": {
+      "value": "outline 3px solid #1e4e8c, offset 2px",
+      "purpose": "Anneau de focus global (@layer base)."
+    },
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ],
+    "brandProvenance": {
+      "charte": "docs/Charte_Graphique_BTP-UP.docx",
+      "logo": "docs/Logo-BTP-UP.png",
+      "assets": "public/marque/ (icone.png, mot.png, favicon-32.png, app-180/192/512.png), découpés dans les images de la charte",
+      "nom": "src/lib/marque.ts",
+      "worldSeed": "seed:58478d0e7e88b9fa",
+      "maquette": ".impeccable/mocks/decision/assigned.html"
+    }
+  },
+  "components": [
+    {
+      "name": "Panneaux d'état",
+      "kind": "custom",
+      "refersTo": "signe-etat",
+      "description": "Signature : l'état d'un constat se lit par sa forme avant sa couleur.",
+      "html": "<div class=\"ds-signes\"><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"3\" fill=\"#2E7D32\"/><path d=\"M6.5 12.5l3.6 3.6 7.4-8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Conforme</span><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\" fill=\"#fff\" stroke=\"#B41E1E\" stroke-width=\"3.6\"/><path d=\"M5.6 18.4L18.4 5.6\" stroke=\"#B41E1E\" stroke-width=\"3.6\"/></svg>Non-conforme</span><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 1.8L23 21.6H1z\" fill=\"#E67E22\"/><path d=\"M12 8.4v6.2\" stroke=\"#001428\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"18.1\" r=\"1.45\" fill=\"#001428\"/></svg>Remarques</span><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"3\" fill=\"none\" stroke=\"#575E68\" stroke-width=\"2.6\"/><path d=\"M7 12h10\" stroke=\"#575E68\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></svg>Pas nécessaire</span><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"2.5\" width=\"19\" height=\"19\" rx=\"3\" fill=\"none\" stroke=\"#8A929C\" stroke-width=\"2\"/></svg>Sans réponse</span></div>",
+      "css": ":host{--marine:#002855;--marine-clair:#1e4e8c;--nuit:#001428;--up:#e67e22;--trait:#d5dae1;font-family:Inter,Helvetica,Arial,sans-serif}.ds-signes{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:600;color:#23272d}.ds-signes span{display:inline-flex;align-items:center;gap:6px}"
+    },
+    {
+      "name": "Bouton principal",
+      "kind": "button",
+      "refersTo": "bouton-principal",
+      "description": "Une seule action orange par écran, texte bleu nuit.",
+      "html": "<button class=\"ds-btn-principal\">Valider la visite</button>",
+      "css": ":host{--marine:#002855;--marine-clair:#1e4e8c;--nuit:#001428;--up:#e67e22;--trait:#d5dae1;font-family:Inter,Helvetica,Arial,sans-serif}.ds-btn-principal{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:none;border-radius:8px;background:#e67e22;color:#001428;font:700 15px/1.25 Inter,Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color .15s}.ds-btn-principal:hover{background:#ea9442}.ds-btn-principal:active{background:#d35400}.ds-btn-principal:focus-visible{outline:3px solid #1e4e8c;outline-offset:2px}.ds-btn-principal:disabled{opacity:.5}"
+    },
+    {
+      "name": "Bouton secondaire",
+      "kind": "button",
+      "refersTo": "bouton-secondaire",
+      "description": "Actions secondaires : contour marine 2px sur blanc.",
+      "html": "<button class=\"ds-btn-secondaire\">Exporter</button>",
+      "css": ":host{--marine:#002855;--marine-clair:#1e4e8c;--nuit:#001428;--up:#e67e22;--trait:#d5dae1;font-family:Inter,Helvetica,Arial,sans-serif}.ds-btn-secondaire{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid #002855;border-radius:8px;background:#fff;color:#002855;font:600 15px/1.25 Inter,Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color .15s}.ds-btn-secondaire:hover{background:#eef2f8}.ds-btn-secondaire:active{background:#dce4f0}.ds-btn-secondaire:focus-visible{outline:3px solid #1e4e8c;outline-offset:2px}"
+    },
+    {
+      "name": "Boutons de réponse",
+      "kind": "button",
+      "refersTo": "bouton-reponse",
+      "description": "Réponses de la checklist, 64px, avec leur panneau.",
+      "html": "<div class=\"ds-reponses\" role=\"group\"><button class=\"ds-rep ds-rep-conforme\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"3\" fill=\"#2E7D32\"/><path d=\"M6.5 12.5l3.6 3.6 7.4-8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Conforme</button><button class=\"ds-rep\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\" fill=\"#fff\" stroke=\"#B41E1E\" stroke-width=\"3.6\"/><path d=\"M5.6 18.4L18.4 5.6\" stroke=\"#B41E1E\" stroke-width=\"3.6\"/></svg>Non-conforme</button><button class=\"ds-rep\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 1.8L23 21.6H1z\" fill=\"#E67E22\"/><path d=\"M12 8.4v6.2\" stroke=\"#001428\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"18.1\" r=\"1.45\" fill=\"#001428\"/></svg>Remarques</button><button class=\"ds-rep\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"3\" fill=\"none\" stroke=\"#575E68\" stroke-width=\"2.6\"/><path d=\"M7 12h10\" stroke=\"#575E68\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></svg>Pas nécessaire</button></div>",
+      "css": ":host{--marine:#002855;--marine-clair:#1e4e8c;--nuit:#001428;--up:#e67e22;--trait:#d5dae1;font-family:Inter,Helvetica,Arial,sans-serif}.ds-reponses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ds-rep{display:flex;align-items:center;gap:10px;min-height:64px;padding:0 12px;border:2px solid #6e7580;border-radius:8px;background:#fff;color:#23272d;font:600 15px/1.25 Inter,Helvetica,Arial,sans-serif;text-align:left;cursor:pointer;transition:border-color .15s,background-color .15s}.ds-rep svg{width:26px;height:26px}.ds-rep:hover{border-color:#002855;background:#f8f9fa}.ds-rep:focus-visible{outline:3px solid #1e4e8c;outline-offset:2px}.ds-rep-conforme{border-color:#2e7d32;background:#edf5ee;color:#154a19;font-weight:700}"
+    },
+    {
+      "name": "Carte de point en cours",
+      "kind": "card",
+      "refersTo": "carte",
+      "description": "Point de contrôle ; le premier sans réponse est encadré en marine.",
+      "html": "<article class=\"ds-point\"><p class=\"ds-point-meta\">3 · OTConst</p><p class=\"ds-point-titre\">Garde-corps de l'échafaudage</p><p class=\"ds-point-nc\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\" fill=\"#fff\" stroke=\"#B41E1E\" stroke-width=\"3.6\"/><path d=\"M5.6 18.4L18.4 5.6\" stroke=\"#B41E1E\" stroke-width=\"3.6\"/></svg>Une non-conformité sera créée à la clôture de la visite.</p></article>",
+      "css": ":host{--marine:#002855;--marine-clair:#1e4e8c;--nuit:#001428;--up:#e67e22;--trait:#d5dae1;font-family:Inter,Helvetica,Arial,sans-serif}.ds-point{background:#fff;border:2px solid #002855;border-radius:8px;padding:20px}.ds-point-meta{margin:0;font:700 13px/1.4 Inter,sans-serif;color:#464c55}.ds-point-titre{margin:6px 0 12px;font:700 18px/1.375 Inter,sans-serif;color:#002855}.ds-point-nc{display:flex;align-items:center;gap:8px;margin:0;font:700 13px/1.4 Inter,sans-serif;color:#8c1515}.ds-point-nc svg{width:14px;height:14px}"
+    },
+    {
+      "name": "Bandeau d'avancement",
+      "kind": "custom",
+      "refersTo": "bandeau-avancement",
+      "description": "Aplat marine collé : un panneau par point et le compteur.",
+      "html": "<div class=\"ds-bandeau\"><span class=\"ds-bandeau-signes\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"3\" fill=\"#2E7D32\"/><path d=\"M6.5 12.5l3.6 3.6 7.4-8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"3\" fill=\"#2E7D32\"/><path d=\"M6.5 12.5l3.6 3.6 7.4-8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\" fill=\"#fff\" stroke=\"#B41E1E\" stroke-width=\"3.6\"/><path d=\"M5.6 18.4L18.4 5.6\" stroke=\"#B41E1E\" stroke-width=\"3.6\"/></svg><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><rect x=\"2.5\" y=\"2.5\" width=\"19\" height=\"19\" rx=\"3\" fill=\"none\" stroke=\"#8FA6C6\" stroke-width=\"2\"/></svg></span><b>3 / 4</b><small>répondus</small><span class=\"ds-bandeau-etat\">Enregistré</span></div>",
+      "css": ":host{--marine:#002855;--marine-clair:#1e4e8c;--nuit:#001428;--up:#e67e22;--trait:#d5dae1;font-family:Inter,Helvetica,Arial,sans-serif}.ds-bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:#002855;color:#fff;border-radius:8px;padding:12px 16px;font-family:Inter,sans-serif}.ds-bandeau-signes{display:flex;gap:4px}.ds-bandeau b{font-size:15px;font-variant-numeric:tabular-nums}.ds-bandeau small{font-size:13px;font-weight:500;color:#dce4f0;margin-left:-12px}.ds-bandeau-etat{margin-left:auto;background:#fff;color:#002855;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-actif",
+      "description": "Barre blanche, onglet actif plein marine.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-lien ds-actif\" aria-current=\"page\" href=\"#\">Tableau de bord</a><a class=\"ds-nav-lien\" href=\"#\">Chantiers</a><a class=\"ds-nav-lien\" href=\"#\">Administration</a></nav>",
+      "css": ":host{--marine:#002855;--marine-clair:#1e4e8c;--nuit:#001428;--up:#e67e22;--trait:#d5dae1;font-family:Inter,Helvetica,Arial,sans-serif}.ds-nav{display:flex;gap:4px;align-items:center;height:64px;padding:0 16px;background:#fff;border-bottom:1px solid #d5dae1}.ds-nav-lien{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:#002855;font:600 15px Inter,sans-serif;text-decoration:none;transition:background-color .15s}.ds-nav-lien:hover{background:#f1f3f5}.ds-nav-lien:focus-visible{outline:3px solid #1e4e8c;outline-offset:2px}.ds-actif,.ds-actif:hover{background:#002855;color:#fff;font-weight:700}"
+    },
+    {
+      "name": "Tuile d'indicateur",
+      "kind": "card",
+      "refersTo": "carte",
+      "description": "Blanche ; son état se dit par un panneau, jamais par un fond teinté.",
+      "html": "<a class=\"ds-tuile\" href=\"#\"><span class=\"ds-tuile-tete\"><span>NC ouvertes</span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\" fill=\"#fff\" stroke=\"#B41E1E\" stroke-width=\"3.6\"/><path d=\"M5.6 18.4L18.4 5.6\" stroke=\"#B41E1E\" stroke-width=\"3.6\"/></svg></span><span class=\"ds-tuile-chiffre\">7</span><span class=\"ds-tuile-voir\">Voir →</span></a>",
+      "css": ":host{--marine:#002855;--marine-clair:#1e4e8c;--nuit:#001428;--up:#e67e22;--trait:#d5dae1;font-family:Inter,Helvetica,Arial,sans-serif}.ds-tuile{display:block;background:#fff;border:1px solid #d5dae1;border-radius:8px;padding:16px;text-decoration:none;font-family:Inter,sans-serif;transition:border-color .15s}.ds-tuile:hover{border-color:#002855}.ds-tuile:focus-visible{outline:3px solid #1e4e8c;outline-offset:2px}.ds-tuile-tete{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:#464c55}.ds-tuile-chiffre{display:block;margin-top:4px;font-size:32px;font-weight:800;line-height:1.25;color:#002855;font-variant-numeric:tabular-nums}.ds-tuile-voir{display:block;margin-top:8px;font-size:13px;font-weight:600;color:#1e4e8c}"
+    },
+    {
+      "name": "Badge de statut de NC",
+      "kind": "chip",
+      "refersTo": "badge-statut",
+      "description": "Statut d'une NC avec son panneau.",
+      "html": "<span class=\"ds-badge ds-badge-ouvert\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\" fill=\"#fff\" stroke=\"#B41E1E\" stroke-width=\"3.6\"/><path d=\"M5.6 18.4L18.4 5.6\" stroke=\"#B41E1E\" stroke-width=\"3.6\"/></svg>Ouverte</span> <span class=\"ds-badge ds-badge-cours\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 1.8L23 21.6H1z\" fill=\"#E67E22\"/><path d=\"M12 8.4v6.2\" stroke=\"#001428\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"18.1\" r=\"1.45\" fill=\"#001428\"/></svg>En correction</span> <span class=\"ds-badge ds-badge-corrige\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"3\" fill=\"#2E7D32\"/><path d=\"M6.5 12.5l3.6 3.6 7.4-8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Corrigée</span>",
+      "css": ":host{--marine:#002855;--marine-clair:#1e4e8c;--nuit:#001428;--up:#e67e22;--trait:#d5dae1;font-family:Inter,Helvetica,Arial,sans-serif}.ds-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid;border-radius:6px;font:600 13px Inter,sans-serif;white-space:nowrap}.ds-badge-ouvert{background:#fbecec;color:#6e1010;border-color:#edabab}.ds-badge-cours{background:#fdf3e9;color:#5a2b05;border-color:#f4c79a}.ds-badge-corrige{background:#edf5ee;color:#154a19;border-color:#b0d5b3}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Signalisation de chantier",
+    "overview": "L'interface se lit comme la signalétique d'un chantier : un panneau dit son sens par sa forme avant sa couleur, il reste lisible au soleil, à distance, pour un daltonien, et il ne change jamais de sens d'un endroit à l'autre. Tout le système découle de là. Le fond est blanc franc, l'encre est bleu marine, l'orange BTP-UP désigne le geste à faire, et seuls deux sens sont colorés en propre : le vert de la conformité, le rouge de la non-conformité. Les quatre panneaux d'état (carré coché, cercle barré, triangle d'avertissement, carré barré) portent la signature du monde et reviennent sur chaque écran qui parle d'un constat.\n\nLa marque est BTP-UP, d'après la charte graphique du propriétaire (`docs/Charte_Graphique_BTP-UP.docx`, `docs/Logo-BTP-UP.png`). Les images de `public/marque/` (icône, wordmark, favicon, icônes PWA 180/192/512) ont été **découpées dans les images mêmes de la charte**, sans redessin ; le nom n'est écrit qu'une fois, dans `src/lib/marque.ts` (`NOM_MARQUE`, `SIGNATURE_MARQUE`). Le monde a été assigné par le tirage Impeccable (`seed:58478d0e7e88b9fa`), maquette approuvée dans `.impeccable/mocks/decision/assigned.html` ; ce document décrit ce qui a été livré (`docs/FEATURES.md` §55), pas la maquette.\n\nLa charte est suivie sauf sur deux points, écartés pour la lisibilité en extérieur : le texte du bouton principal est bleu nuit et non blanc, et les légendes n'emploient jamais le gris clair de la charte (#8C8C8C, 3,4:1). Rejeté explicitement : les dégradés, les ombres décoratives, les fonds de tuile teintés pour dire un état, l'orange pour désigner un rôle.",
+    "keyCharacteristics": [
+      "Forme avant couleur : chaque état a son panneau, toujours le même.",
+      "Fond blanc, encre marine, une seule action orange par écran.",
+      "Vert et rouge réservés à leur sens ; tout le reste est marine ou gris.",
+      "Cibles de 44 px au minimum, 64 px pour répondre à un point.",
+      "Plat : des traits, pas d'ombres."
+    ],
+    "rules": [
+      {
+        "name": "The Deux Sens Rule",
+        "body": "Le vert ne dit que « conforme », le rouge ne dit que « non-conformité ou danger ». Une visite terminée, un chantier actif, un PDF généré sont en marine, jamais en vert.",
+        "section": "colors"
+      },
+      {
+        "name": "The Orange Agit Rule",
+        "body": "L'orange désigne l'action principale et l'attention ; il ne désigne jamais un rôle (administrateur plein marine, inspecteur au contour marine, invité en gris).",
+        "section": "colors"
+      },
+      {
+        "name": "The Nuit sur Orange Rule",
+        "body": "Le texte d'un fond orange est bleu nuit #001428 (6,5:1), jamais blanc (2,85:1, refusé).",
+        "section": "colors"
+      },
+      {
+        "name": "The Trait Pas l'Ombre Rule",
+        "body": "Une carte est séparée du fond blanc par un trait #d5dae1 de 1px ; mise en avant, elle prend un trait marine de 2px. Aucune ombre décorative.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** dire chaque état par son panneau `SigneEtat` avant toute couleur, et garder les cinq formes dans leur sens.",
+      "**Do** poser le texte bleu nuit #001428 sur l'orange #e67e22.",
+      "**Do** garder le fond des pages en blanc #ffffff et réserver #f8f9fa aux colonnes latérales.",
+      "**Do** border une carte de #d5dae1 (1px) et un contrôle interactif d'au moins `gray-400` #6e7580.",
+      "**Do** donner 44px (`--spacing-touch`, `min-h-touch`) à toute cible, 64px aux réponses de la checklist.",
+      "**Do** écrire le texte en `gray-500` #575e68 au plus clair.",
+      "**Do** employer les noms de marque (`marine`, `up`, `nuit`, `conforme`, `nc`, `trait`, `fond`) dans le nouveau code.",
+      "**Do** prendre le nom de marque dans `src/lib/marque.ts` et nulle part ailleurs."
+    ],
+    "donts": [
+      "**Don't** mettre du texte blanc sur l'orange (2,85:1).",
+      "**Don't** utiliser le vert pour autre chose que la conformité, ni le rouge pour autre chose que les NC et les dangers.",
+      "**Don't** colorer un rôle en orange.",
+      "**Don't** teinter le fond d'une tuile pour dire un état.",
+      "**Don't** ajouter d'ombre décorative, de dégradé ou de soulèvement au survol.",
+      "**Don't** utiliser le gris #8C8C8C de la charte pour du texte (3,4:1).",
+      "**Don't** mettre plus d'un bouton principal orange par écran.",
+      "**Don't** inventer un sixième panneau d'état ou détourner une forme existante."
+    ]
+  }
+}

@@ -36,11 +36,11 @@ export default function ForgotPasswordPage() {
 
   if (success) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-400 p-8 text-center">
+      <div className="bg-white rounded-xl border border-trait p-8 text-center">
         <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <span translate="no" className="material-symbols-outlined text-blue-600 text-3xl">forward_to_inbox</span>
         </div>
-        <h1 className="text-xl font-bold text-gray-900 mb-2">
+        <h1 className="text-xl font-bold text-marine mb-2">
           Email envoyé
         </h1>
         <p className="text-sm text-gray-600 mb-6">
@@ -60,9 +60,9 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-400 p-5 sm:p-8">
+    <div className="bg-white rounded-xl border border-trait p-5 sm:p-8">
       <div className="text-center mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-2xl font-bold text-marine">
           Mot de passe oublié
         </h1>
         <p className="text-sm text-gray-500 mt-2">
@@ -96,7 +96,7 @@ export default function ForgotPasswordPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-4 min-h-touch bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 text-lg"
+          className="w-full py-4 min-h-touch bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-lg"
         >
           {loading ? "Envoi..." : "Envoyer le lien"}
         </button>

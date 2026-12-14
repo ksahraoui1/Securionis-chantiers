@@ -11,12 +11,12 @@ export function EcartList({ecarts,chantierId,suivis=[],suiviIndisponible=false,a
  const retard=(e:Tables<"ecarts">)=>estEnRetard(e.statut,parId.get(e.id)?.echeance,aujourdHui);
  const visibles=ecarts.filter(e=>filtre==="corrigees"?e.statut==="corrige":filtre==="retard"?retard(e):filtre==="a_verifier"?e.statut==="a_verifier":e.statut!=="corrige").sort((a,b)=>(parId.get(a.id)?.echeance??"9999").localeCompare(parId.get(b.id)?.echeance??"9999"));
  return <div className="space-y-3">
-  <label className="block text-sm font-medium">Afficher<select className="block mt-1 border border-gray-400 rounded-lg p-2 min-h-[44px] w-full" value={filtre} onChange={e=>setFiltre(e.target.value)}>
+  <label className="block text-sm font-medium">Afficher<select className="block mt-1 border border-trait rounded-lg p-2 min-h-[44px] w-full" value={filtre} onChange={e=>setFiltre(e.target.value)}>
    <option value="actives">NC actives ({ecarts.filter(e=>e.statut!=="corrige").length})</option><option value="a_verifier">À vérifier ({ecarts.filter(e=>e.statut==="a_verifier").length})</option><option value="retard" disabled={suiviIndisponible}>Échéance dépassée ({ecarts.filter(retard).length})</option><option value="corrigees">Corrigées ({ecarts.filter(e=>e.statut==="corrige").length})</option>
   </select></label>
   {suiviIndisponible && <p role="status" className="text-sm text-amber-800">Les échéances sont momentanément indisponibles. Rechargez la page pour consulter les retards.</p>}
   {!visibles.length && <p className="text-sm text-gray-500 py-4">Aucune non-conformité dans cette sélection.</p>}
-  {visibles.map(ecart=><article key={ecart.id} className="bg-white rounded-lg border border-gray-400 p-4 space-y-2">
+  {visibles.map(ecart=><article key={ecart.id} className="bg-white rounded-lg border border-trait p-4 space-y-2">
    <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs font-bold text-[#002855]">NC #{ecart.numero}{ecart.type==="ecart_plan"?" · Écart de plan":""}</p>{ecart.titre && <p className="text-sm font-semibold mt-1">{ecart.titre}</p>}</div><EcartStatusBadge statut={ecart.statut}/></div>
    <p className="text-sm whitespace-pre-wrap">{ecart.description}</p>
    {ecart.delai && <p className="text-xs text-gray-500">Délai du constat : {ecart.delai}</p>}

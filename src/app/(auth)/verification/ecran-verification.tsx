@@ -19,9 +19,9 @@ export function EcranVerification({
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-400 p-5 sm:p-8">
+    <div className="bg-white rounded-xl border border-trait p-5 sm:p-8">
       <div className="text-center mb-6">
-        <h1 className="text-xl font-bold text-gray-900">Vérification en deux étapes</h1>
+        <h1 className="text-xl font-bold text-marine">Vérification en deux étapes</h1>
         <p className="text-sm text-gray-500 mt-2 break-words">{email}</p>
       </div>
 

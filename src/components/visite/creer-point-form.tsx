@@ -221,7 +221,7 @@ export function CreerPointForm({
           type="button"
           onClick={handleCreer}
           disabled={!intituleValide || !categorieId || saving}
-          className="px-4 min-h-[44px] text-sm bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          className="px-4 min-h-[44px] text-sm bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50"
         >
           {saving ? "Création…" : "Créer et cocher"}
         </button>

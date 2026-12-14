@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { LABELS_STATUT_VISITE } from "@/lib/utils/constants";
 import { DeleteVisiteButton } from "./delete-visite-button";
+import { SigneEtat } from "@/components/ui/signe-etat";
 
 interface VisiteForTimeline {
   id: string;
@@ -41,7 +42,7 @@ export function TimelineVisites({
           <div key={visite.id} className="relative">
             <Link
               href={href}
-              className="block bg-white rounded-lg border border-gray-400 p-4 hover:shadow-sm transition-shadow"
+              className="block bg-white rounded-lg border border-trait p-4 hover:shadow-sm transition-shadow"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -59,7 +60,8 @@ export function TimelineVisites({
                 </div>
                 <div className="flex items-center gap-2">
                   {visite.nc_count > 0 && (
-                    <span className="text-xs font-medium text-red-600">
+                    <span className="inline-flex items-center gap-1 text-[13px] font-bold text-red-700 tabular-nums">
+                      <SigneEtat etat="non_conforme" taille={14} />
                       {visite.nc_count} NC
                     </span>
                   )}

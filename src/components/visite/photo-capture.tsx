@@ -165,7 +165,7 @@ export function PhotoCapture({
             type="button"
             onClick={() => cameraRef.current?.click()}
             disabled={uploading}
-            className="flex items-center gap-1.5 px-4 py-2 min-h-touch bg-blue-100 text-blue-700 rounded-lg text-sm font-medium hover:bg-blue-200 disabled:opacity-50"
+            className="bouton-secondaire"
           >
             <span translate="no" className="material-symbols-outlined text-lg">photo_camera</span>
             Appareil photo
@@ -174,7 +174,7 @@ export function PhotoCapture({
             type="button"
             onClick={() => galleryRef.current?.click()}
             disabled={uploading}
-            className="flex items-center gap-1.5 px-4 py-2 min-h-touch bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 disabled:opacity-50"
+            className="bouton-secondaire"
           >
             <span translate="no" className="material-symbols-outlined text-lg">photo_library</span>
             Galerie
@@ -189,7 +189,7 @@ export function PhotoCapture({
       )}
 
       {uploading && (
-        <p className="text-sm text-blue-600">Envoi en cours...</p>
+        <p className="text-sm font-semibold text-marine">Envoi en cours…</p>
       )}
 
       {error && <p className="text-sm text-red-600">{error}</p>}

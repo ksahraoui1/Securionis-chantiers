@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { logoutOfflineSession } from "@/lib/offline/logout";
 import { unlockOfflineSessionAfterLogin } from "@/lib/offline/scope";
 import { FormulaireCodeMfa } from "@/components/compte/formulaire-code-mfa";
+import { NOM_MARQUE } from "@/lib/marque";
+import { LogoMarque } from "@/components/ui/logo-marque";
 
 export function FormulaireConnexion({ inscriptionOuverte }: { inscriptionOuverte: boolean }) {
   const [email, setEmail] = useState("");
@@ -74,9 +76,9 @@ export function FormulaireConnexion({ inscriptionOuverte }: { inscriptionOuverte
 
   if (facteurAConfirmer) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-400 p-5 sm:p-8">
+      <div className="bg-white rounded-xl border border-trait p-5 sm:p-8">
         <div className="text-center mb-6">
-          <h1 className="text-xl font-bold text-gray-900">
+          <h1 className="text-xl font-bold text-marine">
             Vérification en deux étapes
           </h1>
           <p className="text-sm text-gray-500 mt-2 break-words">{email}</p>
@@ -94,13 +96,12 @@ export function FormulaireConnexion({ inscriptionOuverte }: { inscriptionOuverte
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-400 p-5 sm:p-8">
-      <div className="text-center mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">
-          Securionis Chantiers
-        </h1>
-        <p className="text-sm text-gray-500 mt-2">
-          Santé et Sécurité au Travail
+    <div className="bg-white rounded-lg border border-trait p-5 sm:p-8">
+      <div className="mb-8 flex flex-col items-center text-center">
+        <h1 className="sr-only">{NOM_MARQUE}</h1>
+        <LogoMarque hauteur={56} />
+        <p className="text-sm font-medium text-gray-600 mt-4">
+          Santé et sécurité au travail sur les chantiers
         </p>
       </div>
 
@@ -135,7 +136,7 @@ export function FormulaireConnexion({ inscriptionOuverte }: { inscriptionOuverte
             <button
               type="button"
               onClick={() => { window.location.href = "/forgot-password"; }}
-              className="text-xs text-blue-600 hover:underline"
+              className="inline-flex items-center min-h-touch px-1 text-sm font-semibold text-marine-clair hover:underline"
             >
               Mot de passe oublié ?
             </button>
@@ -160,7 +161,7 @@ export function FormulaireConnexion({ inscriptionOuverte }: { inscriptionOuverte
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-4 min-h-touch bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 text-lg"
+          className="w-full py-4 min-h-touch bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-lg"
         >
           {loading ? "Connexion..." : "Se connecter"}
         </button>

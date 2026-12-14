@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/components/ui/modal";
 import { lienContrat } from "@/lib/entreprise/contrat";
+import { NOM_MARQUE } from "@/lib/marque";
 
 export interface EtatDepart { demande_le: string; avertie_le: string | null; confirmee: boolean; destruction_le: string }
 export interface ContratAccepte { version: number; empreinte: string; acceptee_le: string; nom: string }
@@ -41,17 +42,17 @@ export function DepartEntreprise({ nom, possible, etat, contrat, parties, fichie
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Export et départ</h1>
+      <h1 className="text-2xl font-bold text-marine">Export et départ</h1>
       {erreur && <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg p-3">{erreur}</p>}
 
       <section className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
-        <h2 className="font-semibold text-gray-900">Télécharger toutes les données</h2>
+        <h2 className="font-semibold text-marine">Télécharger toutes les données</h2>
         <p className="text-sm text-gray-600">
           Chantiers, visites, non-conformités, rapports, photos, documents et comptes de {nom}, avec un classeur Excel. {fichiers} fichier{fichiers > 1 ? "s" : ""}, {poids(octets)}. Le téléchargement peut durer plusieurs minutes.
         </p>
         <div className="flex flex-wrap gap-2">
           {Array.from({ length: parties }, (_, i) => (
-            <a key={i} href={`/api/entreprise/export?partie=${i + 1}`} className={`${BOUTON} bg-blue-600 text-white hover:bg-blue-700`}>
+            <a key={i} href={`/api/entreprise/export?partie=${i + 1}`} className={`${BOUTON} bg-up text-nuit hover:bg-amber-400 font-bold`}>
               {parties > 1 ? `Télécharger la partie ${i + 1} sur ${parties}` : "Télécharger (ZIP)"}
             </a>
           ))}
@@ -65,14 +66,14 @@ export function DepartEntreprise({ nom, possible, etat, contrat, parties, fichie
 
       {contrat && (
         <section className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
-          <h2 className="font-semibold text-gray-900">Contrat de traitement des données</h2>
+          <h2 className="font-semibold text-marine">Contrat de traitement des données</h2>
           <p className="text-sm text-gray-600 break-words">Version {contrat.version}, acceptée le {jour(contrat.acceptee_le)} par {contrat.nom}.</p>
           <a href={lienContrat(contrat.empreinte)} target="_blank" rel="noopener" className={SECONDAIRE}>Consulter le contrat (PDF)</a>
         </section>
       )}
 
       <section className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
-        <h2 className="font-semibold text-gray-900">Quitter Securionis Chantiers</h2>
+        <h2 className="font-semibold text-marine">Quitter {NOM_MARQUE}</h2>
         {etat ? (
           <>
             <p className="text-sm text-gray-700">

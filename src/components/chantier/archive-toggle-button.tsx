@@ -58,11 +58,7 @@ export function ArchiveToggleButton({ chantierId, archived }: ArchiveToggleButto
         type="button"
         onClick={handleToggle}
         disabled={loading}
-        className={`inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-lg font-medium text-sm transition-colors disabled:opacity-50 ${
-          archived
-            ? "bg-green-50 text-green-700 hover:bg-green-100"
-            : "bg-amber-50 text-amber-700 hover:bg-amber-100"
-        }`}
+        className="bouton-secondaire"
       >
         <span translate="no" className="material-symbols-outlined text-lg">
           {loading ? "hourglass_top" : archived ? "unarchive" : "archive"}
