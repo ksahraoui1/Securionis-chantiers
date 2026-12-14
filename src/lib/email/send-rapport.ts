@@ -2,6 +2,7 @@ import { Resend } from "resend";
 import { getResendApiKey, getResendFromEmail } from "@/lib/env";
 import { escapeHtml } from "@/lib/utils/security";
 import { avertissementReponse } from "@/lib/email/avertissement";
+import { piedMarque } from "@/lib/email/pied-marque";
 
 function getResend() {
   return new Resend(getResendApiKey());
@@ -111,5 +112,6 @@ function buildEmailHtml(
     <p>Veuillez trouver ci-joint le rapport de visite du ${dateFormatted}${nombreAvenants ? `, accompagné de ses ${nombreAvenants} avenant(s) conservé(s)` : ""}.</p>
     <p>Excellente journée<br/>Portez-vous bien<br/>Bien à vous</p>
     ${signature}
+    ${piedMarque()}
   `;
 }

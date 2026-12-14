@@ -1,3 +1,4 @@
+import { NOM_MARQUE } from "@/lib/marque";
 import {
   AlignmentType,
   Document,
@@ -204,7 +205,7 @@ export async function construireRapportDocx(
       : new Paragraph({
           children: [
             new TextRun({
-              text: "Securionis Chantiers",
+              text: NOM_MARQUE,
               bold: true,
               size: 26,
               color: NAVY,
@@ -418,7 +419,7 @@ export async function construireRapportDocx(
       children: [
         new TextRun({
           text: `© ${new Date().getFullYear()} ${
-            props.entrepriseNom || "Securionis Chantiers"
+            props.entrepriseNom || NOM_MARQUE
           }`,
           size: 16,
           color: ORANGE,

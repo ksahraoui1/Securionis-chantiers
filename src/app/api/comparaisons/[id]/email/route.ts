@@ -15,6 +15,8 @@ import {
   nomFichierComparaison,
 } from "@/lib/utils/comparaison-rapport";
 import { journaliser } from "@/lib/audit";
+import { piedMarque } from "@/lib/email/pied-marque";
+import { NOM_MARQUE } from "@/lib/marque";
 
 export const maxDuration = 60;
 
@@ -104,7 +106,7 @@ export async function POST(
     // Nettoyage du nom d'expéditeur (injection d'en-têtes email)
     const expediteur =
       donnees.signePar.replace(/[<>"'\r\n]/g, "").trim() ||
-      "Securionis Chantiers";
+      NOM_MARQUE;
 
     const versionPE = donnees.planPE.version
       ? `V${donnees.planPE.version}`
@@ -153,6 +155,7 @@ export async function POST(
         <p>Cordialement,<br>${escapeHtml(expediteur)}${
           donnees.entrepriseNom ? `<br>${escapeHtml(donnees.entrepriseNom)}` : ""
         }</p>
+        ${piedMarque()}
       `,
       attachments: [
         {

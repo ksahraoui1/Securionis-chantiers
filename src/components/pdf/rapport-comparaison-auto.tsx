@@ -1,3 +1,4 @@
+import { MENTION_DOCUMENT, NOM_MARQUE } from "@/lib/marque";
 import React from "react";
 import {
   Document,
@@ -241,7 +242,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     fontSize: 7.5,
-    color: "#9ca3af",
+    color: "#575e68",
   },
 });
 
@@ -275,10 +276,10 @@ function surface(aireRelative: number): string {
 function Pied({ entrepriseNom }: { entrepriseNom: string | null }) {
   return (
     <View style={styles.pied} fixed>
-      <Text>{entrepriseNom || "Securionis Chantiers"}</Text>
+      <Text>{entrepriseNom || NOM_MARQUE}</Text>
       <Text
         render={({ pageNumber, totalPages }) =>
-          `Page ${pageNumber} / ${totalPages}`
+          `${MENTION_DOCUMENT} · Page ${pageNumber} / ${totalPages}`
         }
       />
     </View>
@@ -329,7 +330,7 @@ export function RapportComparaisonAuto(props: RapportComparaisonAutoProps) {
         {logo ? (
           <Image src={logo} style={styles.logo} />
         ) : (
-          <Text style={styles.marque}>Securionis Chantiers</Text>
+          <Text style={styles.marque}>{NOM_MARQUE}</Text>
         )}
 
         <Text style={styles.surtitre}>SÉCURITÉ ET SANTÉ AU TRAVAIL</Text>

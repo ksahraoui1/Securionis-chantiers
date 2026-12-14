@@ -26,6 +26,8 @@ import type {
 import type { TypeDifference } from "@/lib/plan-diff-detection";
 import { journaliser } from "@/lib/audit";
 import { creerChargeurImagesPdf, ImagePdfInvalide } from "@/lib/supabase/pdf-images";
+import { piedMarque } from "@/lib/email/pied-marque";
+import { NOM_MARQUE } from "@/lib/marque";
 
 // Le rapport embarque trois images et jusqu'à 300 lignes : la génération PDF
 // peut dépasser la minute par défaut sur un petit conteneur.
@@ -381,7 +383,7 @@ export async function POST(
         } else {
           const expediteur =
             donnees.signePar.replace(/[<>"'\r\n]/g, "").trim() ||
-            "Securionis Chantiers";
+            NOM_MARQUE;
           const resend = new Resend(getResendApiKey());
           const resultat = await resend.emails.send({
             from: `${expediteur} <${getResendFromEmail()}>`,
@@ -411,6 +413,7 @@ export async function POST(
               <p>Cordialement,<br>${escapeHtml(expediteur)}${
                 props.entrepriseNom ? `<br>${escapeHtml(props.entrepriseNom)}` : ""
               }</p>
+              ${piedMarque()}
             `,
             attachments: [{ filename: nomFichier, content: fichier }],
           });

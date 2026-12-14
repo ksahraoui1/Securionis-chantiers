@@ -2,6 +2,7 @@ import React from "react";
 import { Document, Image, Page, Text, View } from "@react-pdf/renderer";
 import { formatDate, formatMontant, formatQuantite } from "@/lib/facturation/format";
 import type { DocumentFacture } from "@/lib/facturation/types";
+import { NOM_MARQUE } from "@/lib/marque";
 
 // Mise en page A4 en points (1 mm = 2,835 pt). La fenêtre d'adresse est placée
 // pour une enveloppe C5/6 à fenêtre droite (fenêtre à ~20 mm du bord droit,
@@ -50,7 +51,7 @@ export function FactureDocument({ facture, logo, pagesAnnexes = 0 }: { facture: 
   const libelleTotal = e.assujetti_tva ? "montant de la facture" : "montant de la facture défiscalisé";
 
   return (
-    <Document title={titre} author={e.emetteur_nom} creator="Securionis Chantiers">
+    <Document title={titre} author={e.emetteur_nom} creator={NOM_MARQUE}>
       <Page size="A4" style={{ fontFamily: "Helvetica", fontSize: 9.5, color: "#111827", paddingTop: HAUT_SUITE, paddingBottom: BAS, paddingLeft: MARGE_G, paddingRight: MARGE_D }}>
         {facture.provisoire && (
           <Text fixed style={{ position: "absolute", top: 380, left: 70, fontSize: 90, color: "#ef4444", opacity: 0.12, transform: "rotate(-35deg)" }}>BROUILLON</Text>

@@ -6,6 +6,7 @@ import { SwissQRBill } from "swissqrbill/pdf";
 import { FactureDocument } from "@/components/pdf/facture";
 import { donneesQr } from "@/lib/facturation/qr";
 import type { DocumentFacture } from "@/lib/facturation/types";
+import { NOM_MARQUE } from "@/lib/marque";
 
 /** Dernière page : section paiement + récépissé (Swiss QR-bill, SIX). */
 async function pageQr(facture: DocumentFacture): Promise<Buffer> {
@@ -52,7 +53,7 @@ export async function genererPdfFacture(facture: DocumentFacture, logo: string |
     });
   }
   assemble.setTitle(facture.provisoire ? "Facture (brouillon)" : facture.duplicata ? `Duplicata facture ${facture.numero}` : `Facture ${facture.numero}`);
-  assemble.setCreator("Securionis Chantiers");
-  assemble.setProducer("Securionis Chantiers");
+  assemble.setCreator(NOM_MARQUE);
+  assemble.setProducer(NOM_MARQUE);
   return Buffer.from(await assemble.save());
 }

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Tables } from "@/types/database";
 import { referenceStockage, cheminStockageValide } from "@/lib/utils/storage-reference";
 import { getSupabaseUrl } from "@/lib/env";
+import { NOM_MARQUE } from "@/lib/marque";
 
 export class ArchiveError extends Error {
   constructor(message: string, public status = 422) { super(message); }
@@ -117,7 +118,7 @@ export async function exporterArchive(client: SupabaseClient, archive: ArchiveVi
   const contenu = verifierArchive(archive);
   zip.file("archive.json", JSON.stringify(archive, null, 2));
   zip.file("contenu-canonique.json", archive.contenu);
-  zip.file("LISEZ-MOI.txt", `Archive Securionis ${archive.id}\nSHA-256 du fichier contenu-canonique.json (octets UTF-8) : ${archive.sha256}\nLes fichiers sont rangés sous fichiers/<bucket>/<chemin du manifeste>. Leur SHA-256 figure dans le manifeste.\nMode : ${archive.mode}. Une reprise historique représente les sources à la date de copie ; elle ne certifie pas leur état à la date de visite.\n`);
+  zip.file("LISEZ-MOI.txt", `Archive ${NOM_MARQUE} ${archive.id}\nSHA-256 du fichier contenu-canonique.json (octets UTF-8) : ${archive.sha256}\nLes fichiers sont rangés sous fichiers/<bucket>/<chemin du manifeste>. Leur SHA-256 figure dans le manifeste.\nMode : ${archive.mode}. Une reprise historique représente les sources à la date de copie ; elle ne certifie pas leur état à la date de visite.\n`);
   let total = 0;
   const seen = new Set<string>();
   const options = { signal: AbortSignal.timeout(120_000), redirect: "error" as const };

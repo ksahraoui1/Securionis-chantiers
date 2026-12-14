@@ -9,6 +9,8 @@ import { refuserSiQuotaEmails } from "@/lib/entreprise/quota-emails";
 import { escapeHtml, isAllowedSupabaseUrl, getUserRole } from "@/lib/utils/security";
 import { getLimits } from "@/lib/roles/limites";
 import { signerUrl } from "@/lib/utils/url-signee";
+import { piedMarque } from "@/lib/email/pied-marque";
+import { NOM_MARQUE } from "@/lib/marque";
 
 /**
  * POST /api/documents/email
@@ -141,9 +143,9 @@ export async function POST(request: Request) {
       }
     }
 
-    const rawName = profile?.nom ?? "Securionis Chantiers";
+    const rawName = profile?.nom ?? NOM_MARQUE;
     // Nettoyer le nom d'expéditeur (pas de caractères spéciaux email)
-    const senderName = rawName.replace(/[<>"'\r\n]/g, "").trim() || "Securionis Chantiers";
+    const senderName = rawName.replace(/[<>"'\r\n]/g, "").trim() || NOM_MARQUE;
 
     const resend = new Resend(getResendApiKey());
 
@@ -159,6 +161,7 @@ export async function POST(request: Request) {
         ${doc.reference ? `<p><em>Référence : ${escapeHtml(doc.reference)}</em></p>` : ""}
         <br>
         <p>Cordialement,<br>${escapeHtml(senderName)}${entrepriseNom ? `<br>${escapeHtml(entrepriseNom)}` : ""}</p>
+        ${piedMarque()}
       `,
       attachments: [
         {

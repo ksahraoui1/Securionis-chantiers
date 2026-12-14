@@ -1,3 +1,4 @@
+import { COULEUR_MARINE, NOM_MARQUE, SIGNATURE_MARQUE } from "@/lib/marque";
 import { requireApiUser } from "@/lib/supabase/require-api-user";
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle, TableOfContents, StyleLevel } from "docx";
 import { NextResponse } from "next/server";
@@ -8,7 +9,7 @@ function title(text: string): Paragraph {
   return new Paragraph({
     heading: HeadingLevel.HEADING_1,
     spacing: { before: 400, after: 200 },
-    children: [new TextRun({ text, bold: true, size: 32, color: "1e40af" })],
+    children: [new TextRun({ text, bold: true, size: 32, color: COULEUR_MARINE.slice(1) })],
   });
 }
 
@@ -104,7 +105,7 @@ export async function GET() {
           new Paragraph({
             alignment: AlignmentType.CENTER,
             spacing: { after: 200 },
-            children: [new TextRun({ text: "SECURIONIS CHANTIERS", bold: true, size: 48, color: "1e40af" })],
+            children: [new TextRun({ text: NOM_MARQUE, bold: true, size: 48, color: COULEUR_MARINE.slice(1) })],
           }),
           new Paragraph({
             alignment: AlignmentType.CENTER,
@@ -125,14 +126,14 @@ export async function GET() {
           new Paragraph({
             alignment: AlignmentType.CENTER,
             spacing: { after: 200 },
-            children: [new TextRun({ text: "© 2026 Securionis Chantiers. Tous droits réservés.", size: 20, color: "9ca3af" })],
+            children: [new TextRun({ text: `© 2026 ${NOM_MARQUE}. Tous droits réservés.`, size: 20, color: "9ca3af" })],
           }),
 
           // ===== TABLE DES MATIÈRES =====
           new Paragraph({ children: [], pageBreakBefore: true }),
           new Paragraph({
             heading: HeadingLevel.HEADING_1,
-            children: [new TextRun({ text: "Table des matières", bold: true, size: 32, color: "1e40af" })],
+            children: [new TextRun({ text: "Table des matières", bold: true, size: 32, color: COULEUR_MARINE.slice(1) })],
           }),
           new TableOfContents("Sommaire", {
             hyperlink: true,
@@ -147,7 +148,7 @@ export async function GET() {
           // ===== 1. INTRODUCTION =====
           new Paragraph({ children: [], pageBreakBefore: true }),
           title("1. Introduction"),
-          para("Securionis Chantiers est une application web professionnelle dédiée à la gestion des inspections de Santé et Sécurité au Travail (SST) sur les chantiers de construction. Elle permet aux inspecteurs de terrain de réaliser des visites de contrôle, documenter les non-conformités et générer des rapports PDF professionnels."),
+          para(`${NOM_MARQUE} est une application web professionnelle dédiée à la gestion des inspections de Santé et Sécurité au Travail (SST) sur les chantiers de construction. Elle permet aux inspecteurs de terrain de réaliser des visites de contrôle, documenter les non-conformités et générer des rapports PDF professionnels.`),
           empty(),
           sub3("1.1 Fonctionnalités principales"),
           bullet("Gestion complète des chantiers (création, modification, archivage)"),
@@ -447,7 +448,7 @@ export async function GET() {
           // ===== 11. MODE HORS-LIGNE =====
           new Paragraph({ children: [], pageBreakBefore: true }),
           title("11. Mode hors-ligne (PWA)"),
-          para("Securionis Chantiers fonctionne comme une application web progressive (PWA) et supporte le mode hors-ligne :"),
+          para(`${NOM_MARQUE} fonctionne comme une application web progressive (PWA) et supporte le mode hors-ligne :`),
           empty(),
           subtitle("11.1 Installation"),
           para("Vous pouvez installer l'application sur votre appareil :"),
@@ -481,7 +482,7 @@ export async function GET() {
           empty(),
           new Paragraph({
             alignment: AlignmentType.CENTER,
-            children: [new TextRun({ text: "© 2026 Securionis Chantiers — Santé et Sécurité au Travail", size: 18, color: "9ca3af", italics: true })],
+            children: [new TextRun({ text: `© 2026 ${NOM_MARQUE} — ${SIGNATURE_MARQUE}`, size: 18, color: "9ca3af", italics: true })],
           }),
           new Paragraph({
             alignment: AlignmentType.CENTER,
@@ -498,7 +499,7 @@ export async function GET() {
   return new NextResponse(uint8, {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "Content-Disposition": 'attachment; filename="Securionis_Chantiers_Mode_Emploi.docx"',
+      "Content-Disposition": `attachment; filename="${NOM_MARQUE}_Mode_Emploi.docx"`,
     },
   });
 }
