@@ -6,6 +6,7 @@ import { getAppUrl, getResendApiKey, getResendFromEmail } from "@/lib/env";
 import { escapeHtml } from "@/lib/utils/security";
 import { formatDate, formatMontant, libellePeriode } from "@/lib/facturation/format";
 import type { ResultatGeneration } from "@/lib/facturation/donnees";
+import { piedMarque } from "@/lib/email/pied-marque";
 
 const EMAIL_VALIDE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -34,7 +35,8 @@ export async function envoyerFacture(options: {
     <p>Veuillez trouver ci-joint la facture <strong>${escapeHtml(options.numero)}</strong> du ${escapeHtml(formatDate(options.dateFacture))},
     d'un montant de CHF ${escapeHtml(formatMontant(options.montant))}. La QR-facture figure en dernière page.</p>
     <p>Merci pour votre confiance.</p>
-    <p>Cordialement,<br>${escapeHtml(options.emetteur)}</p>`;
+    <p>Cordialement,<br>${escapeHtml(options.emetteur)}</p>
+    ${piedMarque()}`;
   await envoyer({
     from: getResendFromEmail(),
     to: [options.destinataire],
@@ -63,6 +65,7 @@ export async function envoyerRecapitulatif(destinataire: string, resultat: Resul
       ${resultat.existantes.length ? `${resultat.existantes.length} facture(s) existaient déjà pour ce mois.` : ""}</p>
       ${lignes ? `<table cellpadding="4" style="border-collapse:collapse">${lignes}</table>` : ""}
       ${sansClient}${erreurs}
-      <p><a href="${escapeHtml(getAppUrl())}/admin/facturation">Revoir et valider les brouillons</a></p>`,
+      <p><a href="${escapeHtml(getAppUrl())}/admin/facturation">Revoir et valider les brouillons</a></p>
+      ${piedMarque()}`,
   });
 }

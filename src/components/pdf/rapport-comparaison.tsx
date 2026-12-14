@@ -1,3 +1,4 @@
+import { MENTION_DOCUMENT, NOM_MARQUE } from "@/lib/marque";
 import React from "react";
 import {
   Document,
@@ -230,7 +231,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     fontSize: 8,
-    color: "#9ca3af",
+    color: "#575e68",
   },
 });
 
@@ -335,10 +336,10 @@ export function RapportComparaison({
         </View>
 
         <View style={styles.pied} fixed>
-          <Text>{entrepriseNom || "Securionis Chantiers"}</Text>
+          <Text>{entrepriseNom || NOM_MARQUE}</Text>
           <Text
             render={({ pageNumber, totalPages }) =>
-              `Page ${pageNumber} / ${totalPages}`
+              `${MENTION_DOCUMENT} · Page ${pageNumber} / ${totalPages}`
             }
           />
         </View>
@@ -435,10 +436,10 @@ export function RapportComparaison({
         </View>
 
         <View style={styles.pied} fixed>
-          <Text>{entrepriseNom || "Securionis Chantiers"}</Text>
+          <Text>{entrepriseNom || NOM_MARQUE}</Text>
           <Text
             render={({ pageNumber, totalPages }) =>
-              `Page ${pageNumber} / ${totalPages}`
+              `${MENTION_DOCUMENT} · Page ${pageNumber} / ${totalPages}`
             }
           />
         </View>

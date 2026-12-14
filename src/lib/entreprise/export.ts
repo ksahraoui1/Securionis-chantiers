@@ -3,6 +3,7 @@ import ExcelJS from "exceljs";
 import JSZip from "jszip";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { decomposerUrlStockage } from "@/lib/utils/url-signee";
+import { NOM_MARQUE } from "@/lib/marque";
 
 export interface Fichier { bucket: string; chemin: string; taille: number | null }
 type Ligne = Record<string, unknown>;
@@ -95,7 +96,7 @@ async function telecharger(service: SupabaseClient, f: Fichier): Promise<Buffer 
   }
 }
 
-const LISEZ_MOI = (partie: number, parties: number) => `EXPORT DE VOS DONNÉES — Securionis Chantiers
+const LISEZ_MOI = (partie: number, parties: number) => `EXPORT DE VOS DONNÉES — ${NOM_MARQUE}
 ${parties > 1 ? `\nPartie ${partie} sur ${parties}. Toutes les parties sont nécessaires ; les données sont dans la première.\n` : ""}
 donnees.xlsx        vos données à lire dans Excel
 donnees/            la copie complète, table par table, au format JSON

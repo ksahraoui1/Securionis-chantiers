@@ -9,6 +9,7 @@ import {
 } from "@react-pdf/renderer";
 import type { Tables } from "@/types/database";
 import { LABELS_STATUT_ECART, stripMarkdown } from "@/lib/utils/constants";
+import { COULEUR_MARINE, MENTION_DOCUMENT, NOM_MARQUE } from "@/lib/marque";
 
 const styles = StyleSheet.create({
   page: {
@@ -33,14 +34,14 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontFamily: "Helvetica-Bold",
-    color: "#1e40af",
+    color: COULEUR_MARINE,
     flex: 1,
     textAlign: "center",
   },
   headerTitleAlone: {
     fontSize: 16,
     fontFamily: "Helvetica-Bold",
-    color: "#1e40af",
+    color: COULEUR_MARINE,
     textAlign: "center",
     marginBottom: 20,
   },
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 8,
-    color: "#9ca3af",
+    color: "#575e68",
   },
   footerAddress: {
     fontSize: 7,
@@ -196,7 +197,7 @@ const styles = StyleSheet.create({
   },
   pageNumber: {
     fontSize: 8,
-    color: "#9ca3af",
+    color: "#575e68",
   },
   copieItem: {
     fontSize: 9,
@@ -333,7 +334,7 @@ export function RapportVisite({
     .filter((e) => e.delai)
     .map((e) => ({ description: e.description, delai: e.delai! }));
 
-  const footerLabel = entrepriseNom ?? "Securionis";
+  const footerLabel = entrepriseNom ?? NOM_MARQUE;
 
   return (
     <Document>
@@ -475,7 +476,7 @@ export function RapportVisite({
             <Text
               style={styles.pageNumber}
               render={({ pageNumber, totalPages }) =>
-                `Page ${pageNumber} / ${totalPages}`
+                `${MENTION_DOCUMENT} · Page ${pageNumber} / ${totalPages}`
               }
             />
           </View>

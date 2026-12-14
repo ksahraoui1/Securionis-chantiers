@@ -1,5 +1,7 @@
 import { Resend } from "resend";
 import { getAppUrl, getResendApiKey, getResendFromEmail } from "@/lib/env";
+import { piedMarque } from "@/lib/email/pied-marque";
+import { NOM_MARQUE } from "@/lib/marque";
 
 /**
  * Emails d'inscription. Ils partent vers une adresse saisie par un inconnu :
@@ -8,7 +10,7 @@ import { getAppUrl, getResendApiKey, getResendFromEmail } from "@/lib/env";
  */
 async function envoyer(to: string, subject: string, html: string): Promise<void> {
   const result = await new Resend(getResendApiKey()).emails.send({
-    from: `Securionis Chantiers <${getResendFromEmail()}>`, to: [to], subject, html,
+    from: `${NOM_MARQUE} <${getResendFromEmail()}>`, to: [to], subject, html: `${html}${piedMarque()}`,
   });
   if (result.error) throw new Error(`Resend a refusé l'envoi : ${result.error.message}`);
 }
@@ -18,13 +20,13 @@ export async function envoyerConfirmationInscription(to: string, jeton: string):
   const lien = `${getAppUrl()}/inscription/confirmer#jeton=${jeton}`;
   await envoyer(to, "Confirmez l'inscription de votre entreprise", `
     <p>Bonjour,</p>
-    <p>Une inscription à Securionis Chantiers a été demandée avec cette adresse. Pour choisir votre mot de passe et ouvrir votre espace :</p>
+    <p>Une inscription à ${NOM_MARQUE} a été demandée avec cette adresse. Pour choisir votre mot de passe et ouvrir votre espace :</p>
     <p><a href="${lien}">Confirmer l'inscription</a></p>
     <p>Ce lien est valable 24 heures. Si vous n'avez rien demandé, ignorez ce message : aucun compte n'est créé.</p>`);
 }
 
 export async function envoyerCompteExistant(to: string): Promise<void> {
-  await envoyer(to, "Vous avez déjà un compte Securionis Chantiers", `
+  await envoyer(to, `Vous avez déjà un compte ${NOM_MARQUE}`, `
     <p>Bonjour,</p>
     <p>Une inscription a été demandée avec cette adresse, qui possède déjà un compte. Rien n'a été modifié.</p>
     <p><a href="${getAppUrl()}/login">Se connecter</a> — « Mot de passe oublié ? » permet d'en choisir un nouveau.</p>
