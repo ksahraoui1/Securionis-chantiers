@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { PhotoCapture } from "./photo-capture";
 import { PhotoAiAnalysis } from "./photo-ai-analysis";
 import { LegalAssistant } from "./legal-assistant";
@@ -76,6 +76,9 @@ export function ChecklistItem({
   // Une réponse existante fait foi ; le brouillon ne sert que sans elle.
   const [remarque, setRemarque] = useState((initialValeur ? initialRemarque : brouillonRemarque) ?? "");
   const [nonConserve, setNonConserve] = useState(false);
+  // Lues après un envoi de photos : la frappe continue pendant ce temps.
+  const valeurRef = useRef(valeur);
+  const remarqueRef = useRef(remarque);
 
   const photoUpload = usePhotoUpload({
     chantierId,
@@ -111,54 +114,46 @@ export function ChecklistItem({
 
   function handleValeurChange(v: string) {
     setValeur(v);
-    emitChange(v, remarque, photoUpload.photos);
+    valeurRef.current = v;
+    emitChange(v, remarqueRef.current, photoUpload.photosCourantes());
   }
 
   function handleRemarqueChange(r: string) {
     setRemarque(r);
+    remarqueRef.current = r;
     conserver(r);
-    emitChange(valeur, r, photoUpload.photos);
+    emitChange(valeurRef.current, r, photoUpload.photosCourantes());
   }
 
   // Sans réponse, la file hors ligne ne prend rien : le brouillon le fait.
   function conserver(r: string) {
-    if (!valeur) setNonConserve(!onBrouillon(pointControle.id, r));
+    if (!valeurRef.current) setNonConserve(!onBrouillon(pointControle.id, r));
   }
 
-  async function handlePhotoCapture(file: File) {
-    const url = await photoUpload.uploadPhoto(file);
-    if (url) {
-      const newPhotos = [...photoUpload.photos, url];
-      emitChange(valeur, remarque, newPhotos);
-    }
+  function emettreCourant() {
+    emitChange(valeurRef.current, remarqueRef.current, photoUpload.photosCourantes());
+  }
+
+  async function handlePhotoCapture(fichiers: File[]) {
+    const ajoutees = await photoUpload.ajouterPhotos(fichiers);
+    if (ajoutees.length > 0) emettreCourant();
   }
 
   async function handlePhotoRemove(url: string) {
-    const newPhotos = photoUpload.photos.filter((p) => p !== url);
-    if (await photoUpload.removePhoto(url)) emitChange(valeur, remarque, newPhotos);
+    if (await photoUpload.removePhoto(url)) emettreCourant();
   }
 
   async function handleReplaceAnnotated(oldUrl: string, blob: Blob) {
-    const newUrl = await photoUpload.replacePhoto(oldUrl, blob);
-    if (newUrl) {
-      const newPhotos = photoUpload.photos.map((p) => (p === oldUrl ? newUrl : p));
-      emitChange(valeur, remarque, newPhotos);
-    }
+    if (await photoUpload.replacePhoto(oldUrl, blob)) emettreCourant();
   }
 
   function handleAiRemarque(suggested: string) {
     const cleaned = stripMarkdown(suggested);
-    const newRemarque = remarque
-      ? `${remarque}\n${cleaned}`
-      : cleaned;
-    setRemarque(newRemarque);
-    conserver(newRemarque);
-    emitChange(valeur, newRemarque, photoUpload.photos);
+    handleRemarqueChange(remarqueRef.current ? `${remarqueRef.current}\n${cleaned}` : cleaned);
   }
 
   function handleAiConformite(suggested: string) {
-    setValeur(suggested);
-    emitChange(suggested, remarque, photoUpload.photos);
+    handleValeurChange(suggested);
   }
 
   return (

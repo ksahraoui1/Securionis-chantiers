@@ -20,3 +20,8 @@ test('À traiter : un point répondu après l’activation reste affiché',()=>{
  assert.equal(S.estAffiche('a',new Set(['b']),val),false);
  assert.equal(S.estAffiche('c',new Set(['b']),val),true);
 });
+test('Lot de photos : on garde ce qui tient dans la limite',()=>{
+ assert.deepEqual(S.lotAccepte([1,2,3],8,10),{gardes:[1,2],refuses:1});
+ assert.deepEqual(S.lotAccepte([1],10,10),{gardes:[],refuses:1});
+ assert.deepEqual(S.lotAccepte([1,2],0,10),{gardes:[1,2],refuses:0});
+});

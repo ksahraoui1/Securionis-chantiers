@@ -7,6 +7,7 @@ import { useOfflineScope } from "@/components/ui/offline-provider";
 import { compressPhoto, validatePhoto } from "@/lib/utils/photo-compress";
 import { MAX_PHOTOS } from "@/lib/utils/constants";
 import { extractStoragePath } from "@/lib/utils/storage-path";
+import { lotAccepte } from "@/lib/visites/saisie";
 import { savePendingPhoto, deletePendingPhoto, getPendingPhotos } from "@/lib/offline/db";
 
 interface UsePhotoUploadOptions { chantierId: string; visiteId: string; reponseId: string; pointId: string }
@@ -14,6 +15,14 @@ type Preview = { apercu: string; idLocal: string };
 export function usePhotoUpload({ chantierId, visiteId, reponseId, pointId }: UsePhotoUploadOptions) {
   const scope = useOfflineScope();
   const [photos, setPhotos] = useState<string[]>([]);
+  // La liste à jour, y compris pendant qu'un envoi est en cours : un appelant
+  // qui reprend après `await` ne doit pas repartir de celle d'avant.
+  const photosRef = useRef<string[]>([]);
+  const majPhotos = useCallback((changer: (p: string[]) => string[]) => {
+    photosRef.current = changer(photosRef.current);
+    setPhotos(photosRef.current);
+  }, []);
+  const photosCourantes = useCallback(() => photosRef.current, []);
   const [ready, setReady] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,19 +66,28 @@ export function usePhotoUpload({ chantierId, visiteId, reponseId, pointId }: Use
     setNbEnAttente(n => n + 1);
     return url;
   }, [scope, chantierId, visiteId, reponseId, addPreview]);
-  const uploadPhoto = useCallback(async (file: File): Promise<string | null> => {
+  // Un fichier refusé ou en échec laisse passer les suivants.
+  const ajouterPhotos = useCallback(async (fichiers: File[]): Promise<string[]> => {
     setError(null);
-    if (photos.length >= MAX_PHOTOS) { setError(`Maximum de ${MAX_PHOTOS} photos atteint.`); return null; }
-    const invalid = validatePhoto(file);
-    if (invalid) { setError(invalid); return null; }
+    const { gardes, refuses } = lotAccepte(fichiers, photosRef.current.length, MAX_PHOTOS);
+    let motif = refuses ? `Maximum de ${MAX_PHOTOS} photos atteint.` : "";
+    let manquees = refuses;
+    const ajoutees: string[] = [];
     setUploading(true);
     try {
-      const url = await runOfflinePreparation(scope, async () => queuePhoto(await compressPhoto(file)));
-      setPhotos(prev => [...prev, url]);
-      return url;
-    } catch { setError("La photo n’a pas pu être sauvegardée sur cet appareil. Réessayez."); return null; }
-    finally { setUploading(false); }
-  }, [scope, photos.length, queuePhoto]);
+      for (const file of gardes) {
+        const invalid = validatePhoto(file);
+        if (invalid) { motif = invalid; manquees++; continue; }
+        try {
+          const url = await runOfflinePreparation(scope, async () => queuePhoto(await compressPhoto(file)));
+          majPhotos(prev => [...prev, url]);
+          ajoutees.push(url);
+        } catch { motif = "La photo n’a pas pu être sauvegardée sur cet appareil. Réessayez."; manquees++; }
+      }
+    } finally { setUploading(false); }
+    if (manquees) setError(fichiers.length === 1 ? motif : `${manquees} photo(s) non ajoutée(s) sur ${fichiers.length}. ${motif}`);
+    return ajoutees;
+  }, [scope, queuePhoto, majPhotos]);
   const removePhoto = useCallback(async (url: string) => {
     try {
       assertOfflineScope(scope);
@@ -77,23 +95,23 @@ export function usePhotoUpload({ chantierId, visiteId, reponseId, pointId }: Use
       if (preview) await deletePendingPhoto(scope, preview.idLocal);
       // Retirer la référence de la réponse ; conserver les originaux distants
       // susceptibles d'être présents dans une ancienne version de rapport.
-      setPhotos(prev => prev.filter(p => p !== url));
+      majPhotos(prev => prev.filter(p => p !== url));
       return true;
     } catch { setError("Impossible de retirer la photo locale."); return false; }
-  }, [scope]);
+  }, [scope, majPhotos]);
   const replacePhoto = useCallback(async (oldUrl: string, blob: Blob): Promise<string | null> => {
     setUploading(true); setError(null);
     try {
       const url = await runOfflinePreparation(scope, () => queuePhoto(blob));
       const original = previewRef.current[oldUrl];
       if (original) await deletePendingPhoto(scope, original.idLocal);
-      setPhotos(prev => prev.map(p => p === oldUrl ? url : p));
+      majPhotos(prev => prev.map(p => p === oldUrl ? url : p));
       return url;
     } catch { setError("La photo annotée n’a pas pu être sauvegardée. L’original est conservé."); return null; }
     finally { setUploading(false); }
-  }, [scope, queuePhoto]);
+  }, [scope, queuePhoto, majPhotos]);
   const initPhotos = useCallback(async (existing: string[]) => {
-    setPhotos(existing);
+    majPhotos(() => existing);
     try {
       const pending = await getPendingPhotos(scope, visiteId);
       if (!alive.current) return;
@@ -107,8 +125,8 @@ export function usePhotoUpload({ chantierId, visiteId, reponseId, pointId }: Use
         if (!restored.includes(url)) restored.push(url);
       }
       assertOfflineScope(scope);
-      if (alive.current) { setReady(true); setPhotos(restored); setNbEnAttente(pending.filter(p => Object.values(previewRef.current).some(v => v.idLocal === p.id)).length); }
+      if (alive.current) { setReady(true); majPhotos(() => restored); setNbEnAttente(pending.filter(p => Object.values(previewRef.current).some(v => v.idLocal === p.id)).length); }
     } catch { if (!scope.signal.aborted) setError("Impossible de reprendre les photos locales. Rechargez la page avant de modifier ce point."); }
-  }, [scope, visiteId, reponseId, pointId, addPreview]);
-  return { ready, photos, resoudreApercu, nbEnAttente, uploading, error, uploadPhoto, removePhoto, replacePhoto, initPhotos, canAddMore: photos.length < MAX_PHOTOS, photoCount: photos.length };
+  }, [scope, visiteId, reponseId, pointId, addPreview, majPhotos]);
+  return { ready, photos, photosCourantes, resoudreApercu, nbEnAttente, uploading, error, ajouterPhotos, removePhoto, replacePhoto, initPhotos, canAddMore: photos.length < MAX_PHOTOS, photoCount: photos.length };
 }

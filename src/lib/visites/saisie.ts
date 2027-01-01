@@ -39,3 +39,9 @@ export function estAffiche(
 ): boolean {
   return filtre === null || filtre.has(id) || !valeurs(id);
 }
+
+/** D'un lot choisi dans la galerie, ce qui tient encore sur le point. */
+export function lotAccepte<T>(fichiers: T[], dejaPresentes: number, max: number): { gardes: T[]; refuses: number } {
+  const gardes = fichiers.slice(0, Math.max(0, max - dejaPresentes));
+  return { gardes, refuses: fichiers.length - gardes.length };
+}
