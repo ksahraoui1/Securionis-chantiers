@@ -1319,3 +1319,7 @@ Aucune migration : synchronisation, clôture serveur, archives et PDF ne changen
 Corrigé au passage : à partir de 1024 px, une visite d'une seule famille tombait dans la colonne de 232 px.
 
 **Limites** : les brouillons ne suivent pas sur un autre appareil et n'entrent pas dans l'export des saisies. Rouvrir une visite sans réseau reste impossible.
+
+**Recette (1er janvier 2027)** : build local à 375, 820 et 1180 px, sur une visite d'essai non clôturée. Vérifiés : rechargement, clôture incomplète refusée, repli et filtre, lot de 3 photos avec frappe pendant l'envoi, suppression confirmée, annotation à la demande, délai retrouvé, aucun débordement. Une relecture indépendante a fait corriger les numéros du message de clôture, les photos d'un lot interrompu, le repli d'un point en cours d'envoi, « Point suivant » et le brouillon non repris par une réponse venue d'ailleurs. **Non éprouvés** : appareil photo et galerie d'un appareil réel, clôture effective, texte non envoyé retrouvé, lot interrompu.
+
+**Déploiement (1er janvier 2027)** : PR #137, `main` à `f8ec0d1`, aucune migration. Bascule en 4,0 s, image de retour `securionis-app:rollback-7ba8f6e-20270101b`. Conteneur sain, aucune erreur au journal, page de connexion publique en 200, contrôle du serveur à 0.
