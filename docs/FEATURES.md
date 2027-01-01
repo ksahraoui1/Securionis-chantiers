@@ -1301,3 +1301,5 @@ La barre mesure alors 118 px. Elle publie cette hauteur dans `--h-nav` (`globals
 Vérifié sur le composant réel rendu avec la feuille de style du build de production, de 375 à 1600 px, pour l'administrateur et l'inspecteur : aucun chevauchement, aucun débordement horizontal.
 
 **Dépendances (même livraison)** : de nouveaux avis npm faisaient échouer la CI (`ws` et `js-yaml` en gravité haute). `npm audit fix` sans changement de version majeure, plus une version corrigée de `glob` imposée au seul greffon de build Sentry (`overrides`). Les quatre exemptions de `tests/npm-audit.cjs` n'étaient plus nécessaires et sont retirées.
+
+**Déploiement (1er janvier 2027)** : PR #135, `main` à `7ba8f6e`, aucune migration. Image reconstruite sans `docker compose down`, bascule en 3,0 s, image de retour `securionis-app:rollback-f9065d9-20270101`. Conteneur sain, aucune erreur au journal, page de connexion publique en 200, `--h-nav:118px` présent dans la feuille de style servie. La barre d’une session administrateur reste à regarder sur le site.
