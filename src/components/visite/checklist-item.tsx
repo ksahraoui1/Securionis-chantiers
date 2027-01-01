@@ -93,15 +93,6 @@ export function ChecklistItem({
     pointId: pointControle.id,
   });
 
-  useEffect(() => {
-    // Une photo gardée sur l'appareil mais absente de la réponse (envoi
-    // interrompu) y est rattachée, sans quoi elle bloquerait la clôture.
-    void photoUpload.initPhotos(initialPhotos).then(() => {
-      if (valeurRef.current && photoUpload.photosCourantes().length > initialPhotos.length) emettreCourant();
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const contenuSansReponse = !valeur && (remarque.trim() !== "" || photoUpload.photos.length > 0);
   useEffect(() => {
     onContenuSansReponse(pointControle.id, contenuSansReponse);
@@ -143,6 +134,15 @@ export function ChecklistItem({
   function emettreCourant() {
     emitChange(valeurRef.current, remarqueRef.current, photoUpload.photosCourantes());
   }
+
+  useEffect(() => {
+    // Une photo gardée sur l'appareil mais absente de la réponse (envoi
+    // interrompu) y est rattachée, sans quoi elle bloquerait la clôture.
+    void photoUpload.initPhotos(initialPhotos).then(() => {
+      if (valeurRef.current && photoUpload.photosCourantes().length > initialPhotos.length) emettreCourant();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handlePhotoCapture(fichiers: File[]) {
     // Rattacher chaque photo dès qu'elle est gardée, pas à la fin du lot.
