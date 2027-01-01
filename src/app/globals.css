@@ -279,3 +279,10 @@ html {
 ::-webkit-scrollbar-thumb:hover {
   background-color: rgba(0, 40, 85, 0.45);
 }
+
+/* En-tête sur deux lignes (voir nav.tsx) : ce qui colle dessous se décale. */
+@media (min-width: 768px) {
+  :root:has(nav[data-deux-lignes]) {
+    --h-nav: 118px;
+  }
+}

@@ -15,7 +15,7 @@ interface BandeauAvancementProps {
 export function BandeauAvancement({ etats, sauvegarde }: BandeauAvancementProps) {
   const repondus = etats.filter((e) => e !== "vide").length;
   return (
-    <div className="sticky top-16 z-10 -mx-4 sm:mx-0 bg-marine text-white sm:rounded-lg px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="sticky top-[var(--h-nav,4rem)] z-10 -mx-4 sm:mx-0 bg-marine text-white sm:rounded-lg px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
       <div className="flex flex-wrap items-center gap-1 min-w-0" aria-hidden>
         {etats.map((etat, i) => (
           <SigneEtat key={i} etat={etat} taille={16} surFonce />
