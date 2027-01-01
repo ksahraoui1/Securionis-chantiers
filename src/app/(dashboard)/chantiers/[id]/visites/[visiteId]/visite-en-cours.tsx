@@ -22,6 +22,9 @@ interface VisiteEnCoursProps {
   peutCreerPoint: boolean;
 }
 
+// Les délais courants ; le champ reste libre pour une date ou une autre durée.
+const DELAIS_RAPIDES = ["Immédiat", "7 jours", "30 jours"];
+
 interface EcartDraft {
   reponse_id: string;
   description: string;
@@ -124,6 +127,12 @@ export function VisiteEnCours({
   }
 
   const currentDraft = ecartDrafts[currentEcartIndex];
+
+  function saisirDelai(delai: string) {
+    if (!currentDraft) return;
+    setDelaiInput(delai);
+    conserver((b) => ({ ...b, delais: { ...b.delais, [currentDraft.reponse_id]: delai } }));
+  }
 
   return (
     <>
@@ -234,15 +243,24 @@ export function VisiteEnCours({
               >
                 Délai de correction
               </label>
+              <div role="group" aria-label="Délais courants" className="mb-2 flex flex-wrap gap-2">
+                {DELAIS_RAPIDES.map((delai) => (
+                  <button
+                    key={delai}
+                    type="button"
+                    aria-pressed={delaiInput === delai}
+                    onClick={() => saisirDelai(delai)}
+                    className={`min-h-touch px-4 rounded-lg border-2 text-sm font-semibold ${delaiInput === delai ? "border-marine bg-blue-50 text-marine" : "border-gray-400 bg-white text-gray-800"}`}
+                  >
+                    {delai}
+                  </button>
+                ))}
+              </div>
               <input
                 id="delai"
                 type="text"
                 value={delaiInput}
-                onChange={(e) => {
-                  const delai = e.target.value;
-                  setDelaiInput(delai);
-                  conserver((b) => ({ ...b, delais: { ...b.delais, [currentDraft.reponse_id]: delai } }));
-                }}
+                onChange={(e) => saisirDelai(e.target.value)}
                 placeholder="Ex: 7 jours, 30.04.2026, immédiat..."
                 className="w-full rounded-lg border border-gray-300 px-4 py-3 min-h-[44px] text-base focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
               />
