@@ -11,3 +11,31 @@ export function sansReponse(
 ): string[] {
   return ids.filter((id) => aDuContenu.has(id) && !valeurs(id));
 }
+
+/** Un point sans suite à donner se replie ; une NC ou une remarque reste ouverte. */
+export function estRepliable(valeur: string): boolean {
+  return valeur === "conforme" || valeur === "pas_necessaire";
+}
+
+/** Prochain point sans réponse après `apres`, en revenant au début de la visite. */
+export function pointSuivant(
+  ids: string[],
+  valeurs: (id: string) => string,
+  apres: string | null,
+): string | null {
+  const depart = apres === null ? 0 : ids.indexOf(apres) + 1;
+  const tour = [...ids.slice(depart), ...ids.slice(0, depart)];
+  return tour.find((id) => !valeurs(id)) ?? null;
+}
+
+/**
+ * Filtre « À traiter » : `filtre` est figé à l'activation, pour qu'un point
+ * auquel on vient de répondre reste sous les yeux tant qu'on y écrit.
+ */
+export function estAffiche(
+  id: string,
+  filtre: ReadonlySet<string> | null,
+  valeurs: (id: string) => string,
+): boolean {
+  return filtre === null || filtre.has(id) || !valeurs(id);
+}

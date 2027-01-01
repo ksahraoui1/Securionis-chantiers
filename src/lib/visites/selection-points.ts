@@ -22,11 +22,11 @@ export interface PointSelectionnable {
   themes: { libelle: string } | null;
 }
 
-export interface GroupeCategorie {
+export interface GroupeCategorie<T extends PointSelectionnable = PointSelectionnable> {
   categorieId: string;
   libelle: string;
   famille: Famille;
-  points: PointSelectionnable[];
+  points: T[];
 }
 
 /** Minuscules sans accents : « Échafaudage » et « echafaudage » se rejoignent. */
@@ -85,8 +85,8 @@ export function filtrerPoints(
 }
 
 /** Groupes par catégorie, dans l'ordre des familles puis des libellés. */
-export function grouperParCategorie(points: PointSelectionnable[]): GroupeCategorie[] {
-  const groupes = new Map<string, GroupeCategorie>();
+export function grouperParCategorie<T extends PointSelectionnable>(points: T[]): GroupeCategorie<T>[] {
+  const groupes = new Map<string, GroupeCategorie<T>>();
   for (const p of points) {
     const id = p.categorie_id ?? "sans-categorie";
     let g = groupes.get(id);

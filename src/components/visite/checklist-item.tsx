@@ -30,6 +30,9 @@ interface ChecklistItemProps {
   numero?: number;
   /** Premier point sans réponse : encadré marine, c'est le suivant à traiter. */
   enCours?: boolean;
+  /** Réduit à une ligne ; le contenu reste monté, photos et envoi compris. */
+  replie?: boolean;
+  onDeplier: (pointId: string) => void;
   /** Remarque écrite avant la réponse, retrouvée sur l'appareil. */
   brouillonRemarque?: string;
   /** Conserve une remarque sans réponse ; `false` si l'appareil refuse. */
@@ -62,6 +65,8 @@ export function ChecklistItem({
   linkedDocs = [],
   numero,
   enCours = false,
+  replie = false,
+  onDeplier,
   brouillonRemarque,
   onBrouillon,
   onContenuSansReponse,
@@ -160,8 +165,22 @@ export function ChecklistItem({
     <fieldset
       id={`point-${pointControle.id}`}
       disabled={!photoUpload.ready}
-      className={`min-w-0 scroll-mt-40 bg-white rounded-lg p-4 sm:p-5 space-y-4 ${enCours ? "border-2 border-marine" : "border border-trait"}`}
+      className={`min-w-0 scroll-mt-40 bg-white rounded-lg ${replie ? "p-1" : "p-4 sm:p-5"} ${enCours ? "border-2 border-marine" : "border border-trait"}`}
     >
+      {replie && (
+        <button
+          type="button"
+          onClick={() => onDeplier(pointControle.id)}
+          aria-expanded={false}
+          className="w-full min-h-touch flex items-center gap-2 px-3 py-2 text-left"
+        >
+          <SigneEtat etat={etatDeValeur(valeur)} taille={16} />
+          {numero !== undefined && <span className="text-[13px] font-bold text-gray-600 whitespace-nowrap">Point {numero}</span>}
+          <span className="flex-1 min-w-0 text-sm font-semibold text-marine">{pointControle.intitule}</span>
+          <span translate="no" className="material-symbols-outlined text-gray-600">expand_more</span>
+        </button>
+      )}
+      <div hidden={replie} className="space-y-4">
       {!photoUpload.ready && <p role="status" className="text-sm text-gray-600">Reprise des photos locales…</p>}
       <div>
         <p className="flex items-center gap-2 text-[13px] font-bold text-gray-600">
@@ -311,6 +330,7 @@ export function ChecklistItem({
         }}
         onInsertRemarque={handleAiRemarque}
       />
+      </div>
     </fieldset>
   );
 }
