@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { useOfflineScope } from "@/components/ui/offline-provider";
 import { preparerCloture, envoyerCloture, ErreurCloture, type DemandeCloture } from "@/lib/offline/cloture";
 import { stripMarkdown } from "@/lib/utils/constants";
+import { offlinePreferenceKey } from "@/lib/offline/scope";
+import { lireBrouillon, modifierBrouillon, effacerBrouillon, type Brouillon } from "@/lib/visites/brouillons";
 
 interface VisiteEnCoursProps {
   visiteId: string;
@@ -40,8 +42,14 @@ export function VisiteEnCours({
   const [ecartDrafts, setEcartDrafts] = useState<EcartDraft[]>([]);
   const [currentEcartIndex, setCurrentEcartIndex] = useState(0);
   const [delaiInput, setDelaiInput] = useState("");
-  const [renseignementsPar, setRenseignementsPar] = useState("");
-  const [remarquesGenerales, setRemarquesGenerales] = useState("");
+  // Rendu dans le navigateur seulement (OfflineProvider) : lecture directe.
+  const [cleBrouillon] = useState(() => offlinePreferenceKey(scope, `visite-brouillon-${visiteId}`));
+  const [brouillon] = useState(() => lireBrouillon(localStorage, cleBrouillon));
+  const [renseignementsPar, setRenseignementsPar] = useState(brouillon.renseignements);
+  const [remarquesGenerales, setRemarquesGenerales] = useState(brouillon.remarquesGenerales);
+  const [nonConserve, setNonConserve] = useState(false);
+  const conserver = (changer: (b: Brouillon) => Brouillon) =>
+    setNonConserve(!modifierBrouillon(localStorage, cleBrouillon, changer));
   const [error, setError] = useState<string | null>(null);
 
   const empreinte = useRef<string | null>(null);
@@ -58,7 +66,8 @@ export function VisiteEnCours({
       const preparation = await preparerCloture(scope, visiteId);
       empreinte.current = preparation.empreinte;
       if (preparation.non_conformites.length) {
-        const drafts = preparation.non_conformites.map(nc => ({ reponse_id: nc.id, description: stripMarkdown(nc.description), delai: nc.delai ?? "" }));
+        const { delais } = lireBrouillon(localStorage, cleBrouillon);
+        const drafts = preparation.non_conformites.map(nc => ({ reponse_id: nc.id, description: stripMarkdown(nc.description), delai: delais[nc.id] ?? nc.delai ?? "" }));
         setEcartDrafts(drafts); setCurrentEcartIndex(0); setDelaiInput(drafts[0].delai);
         setShowDelaiModal(true); setValidating(false);
       } else { await finalizeVisite([]); }
@@ -102,6 +111,7 @@ export function VisiteEnCours({
       }
       setConfirmationIncertaine(true);
       await envoyerCloture(scope, tentative.current, reprise);
+      effacerBrouillon(localStorage, cleBrouillon);
       router.push(`/chantiers/${chantierId}/visites/${visiteId}/rapport`);
       router.refresh();
     } catch (err) {
@@ -129,7 +139,11 @@ export function VisiteEnCours({
           id="renseignements_par"
           type="text"
           value={renseignementsPar}
-          onChange={(e) => setRenseignementsPar(e.target.value)}
+          onChange={(e) => {
+            const renseignements = e.target.value;
+            setRenseignementsPar(renseignements);
+            conserver((b) => ({ ...b, renseignements }));
+          }}
           className="w-full rounded-lg border border-gray-300 px-4 py-3 min-h-[44px] text-base focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
           placeholder="Nom de la personne"
         />
@@ -147,6 +161,8 @@ export function VisiteEnCours({
           value={remarquesGenerales}
           onChange={(e) => {
             setRemarquesGenerales(e.target.value);
+            const remarquesSaisies = e.target.value;
+            conserver((b) => ({ ...b, remarquesGenerales: remarquesSaisies }));
             e.target.style.height = "auto";
             e.target.style.height = e.target.scrollHeight + "px";
           }}
@@ -159,6 +175,7 @@ export function VisiteEnCours({
           placeholder="Observations générales sur la visite, à faire figurer dans le rapport..."
         />
       </div>
+      {nonConserve && <p role="status" className="mb-4 text-sm font-bold text-amber-900">Texte non conservé sur cet appareil.</p>}
 
       </fieldset>
 
@@ -221,7 +238,11 @@ export function VisiteEnCours({
                 id="delai"
                 type="text"
                 value={delaiInput}
-                onChange={(e) => setDelaiInput(e.target.value)}
+                onChange={(e) => {
+                  const delai = e.target.value;
+                  setDelaiInput(delai);
+                  conserver((b) => ({ ...b, delais: { ...b.delais, [currentDraft.reponse_id]: delai } }));
+                }}
                 placeholder="Ex: 7 jours, 30.04.2026, immédiat..."
                 className="w-full rounded-lg border border-gray-300 px-4 py-3 min-h-[44px] text-base focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
               />

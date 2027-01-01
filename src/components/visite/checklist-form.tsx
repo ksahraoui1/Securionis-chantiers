@@ -14,6 +14,8 @@ import type { Tables } from "@/types/database";
 import { signerUrls } from "@/lib/utils/url-signee";
 import { SigneEtat, etatDeValeur } from "@/components/ui/signe-etat";
 import { BandeauAvancement } from "./bandeau-avancement";
+import { lireBrouillon, modifierBrouillon, retirerRemarque } from "@/lib/visites/brouillons";
+import { sansReponse } from "@/lib/visites/saisie";
 
 type LinkedDoc = {
   base_documentaire: { id: string; titre: string; fichier_url: string; type_fichier: string } | null;
@@ -101,6 +103,28 @@ export function ChecklistForm({
   // Réponses saisies dans cette session ; les autres viennent de la reprise.
   const [valeursSaisies, setValeursSaisies] = useState<Record<string, string>>({});
   const { save, saveStatus } = useAutosave(visiteId);
+  // L'arbre n'est rendu que dans le navigateur (OfflineProvider) : le
+  // stockage local se lit dès l'initialisation.
+  const [cleBrouillon] = useState(() => offlinePreferenceKey(scope, `visite-brouillon-${visiteId}`));
+  const [brouillonInitial] = useState(() => lireBrouillon(localStorage, cleBrouillon));
+  const [avecContenu, setAvecContenu] = useState<ReadonlySet<string>>(() => new Set());
+  const [blocage, setBlocage] = useState(false);
+
+  const handleBrouillon = useCallback(
+    (pointId: string, remarque: string) =>
+      modifierBrouillon(localStorage, cleBrouillon, (b) => ({ ...b, remarques: { ...b.remarques, [pointId]: remarque } })),
+    [cleBrouillon],
+  );
+
+  const handleContenu = useCallback((pointId: string, present: boolean) => {
+    setAvecContenu((prev) => {
+      if (prev.has(pointId) === present) return prev;
+      const next = new Set(prev);
+      if (present) next.add(pointId);
+      else next.delete(pointId);
+      return next;
+    });
+  }, []);
 
   // Load points based on current themeIds
   const loadPoints = useCallback(async (currentThemeIds: string[]) => {
@@ -110,6 +134,8 @@ export function ChecklistForm({
     for (const r of pending) restored[r.point_controle_id] = { id: existingReponses[r.point_controle_id]?.id ?? r.point_controle_id, valeur: r.valeur, remarque: r.remarque, photos: r.photos, base_revision: r.base_revision, local_revision: r.revision };
     assertOfflineScope(scope);
     setRestoredResponses(restored);
+    // Un point qui a déjà sa réponse n'a plus besoin de brouillon.
+    modifierBrouillon(localStorage, cleBrouillon, (b) => Object.keys(restored).reduce(retirerRemarque, b));
     const supabase = createClient();
 
     let query = supabase
@@ -151,7 +177,7 @@ export function ChecklistForm({
     }
     setLoading(false);
     } catch { if (!scope.signal.aborted) { setRestoreError(true); setLoading(false); } }
-  }, [scope, visiteId, categorieIds, existingReponses]);
+  }, [scope, visiteId, categorieIds, existingReponses, cleBrouillon]);
 
   // Initial load
   useEffect(() => {
@@ -224,16 +250,18 @@ export function ChecklistForm({
       origin: import("@/lib/offline/db").ResponseOrigin;
     }) => {
       setValeursSaisies((prev) => (prev[data.point_controle_id] === data.valeur ? prev : { ...prev, [data.point_controle_id]: data.valeur }));
-      save({
+      void save({
         visite_id: visiteId,
         point_controle_id: data.point_controle_id,
         valeur: data.valeur,
         remarque: data.remarque,
         photos: data.photos,
         origin: data.origin,
+      }).then((ecrit) => {
+        if (ecrit) modifierBrouillon(localStorage, cleBrouillon, (b) => retirerRemarque(b, data.point_controle_id));
       });
     },
-    [save, visiteId]
+    [save, visiteId, cleBrouillon]
   );
 
   if (restoreError) return <p role="alert" className="text-red-700">Impossible de reprendre les données locales. Rechargez la page avant de modifier cette visite.</p>;
@@ -260,6 +288,17 @@ export function ChecklistForm({
 
   const valeurDe = (id: string) => valeursSaisies[id] ?? restoredResponses[id]?.valeur ?? "";
   const suivantId = points.find((p) => valeurDe(p.id) === "")?.id;
+  const manquants = sansReponse(points.map((p) => p.id), valeurDe, avecContenu);
+  function handleValider() {
+    // Saisie figée : c'est le rejeu d'une clôture déjà demandée.
+    if (!editingDisabled && manquants.length > 0) {
+      setBlocage(true);
+      document.getElementById(`point-${manquants[0]}`)?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    setBlocage(false);
+    onValidate();
+  }
   const familles: FamilleVisite[] = [];
   for (const p of points) {
     const nom = p.famille ?? "Autres";
@@ -309,6 +348,9 @@ export function ChecklistForm({
               initialRemarque={existing?.remarque}
               initialPhotos={existing?.photos ?? []}
               onChange={handleChange}
+              brouillonRemarque={brouillonInitial.remarques[point.id]}
+              onBrouillon={handleBrouillon}
+              onContenuSansReponse={handleContenu}
               documents={point.point_controle_documents ?? []}
               linkedDocs={(point.point_controle_doc_liens ?? [])
                 .map((l) => l.base_documentaire)
@@ -356,9 +398,15 @@ export function ChecklistForm({
       </fieldset>
 
       <div className="sticky bottom-0 -mx-4 sm:mx-0 bg-white/95 backdrop-blur-sm px-4 sm:px-0 pt-3 pb-5 border-t border-trait">
+        {blocage && manquants.length > 0 && (
+          <p role="alert" className="mb-2 flex items-start gap-2 text-sm font-bold text-amber-900">
+            <SigneEtat etat="remarques" taille={16} />
+            <span>Choisissez une réponse pour : {manquants.map((id) => `Point ${points.findIndex((p) => p.id === id) + 1}`).join(", ")}</span>
+          </p>
+        )}
         <button
           type="button"
-          onClick={onValidate}
+          onClick={handleValider}
           disabled={validating}
           className="w-full py-4 min-h-[56px] bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-lg transition-colors"
         >

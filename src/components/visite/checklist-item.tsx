@@ -30,6 +30,12 @@ interface ChecklistItemProps {
   numero?: number;
   /** Premier point sans réponse : encadré marine, c'est le suivant à traiter. */
   enCours?: boolean;
+  /** Remarque écrite avant la réponse, retrouvée sur l'appareil. */
+  brouillonRemarque?: string;
+  /** Conserve une remarque sans réponse ; `false` si l'appareil refuse. */
+  onBrouillon: (pointId: string, remarque: string) => boolean;
+  /** Dit si le point porte une remarque ou une photo sans réponse. */
+  onContenuSansReponse: (pointId: string, present: boolean) => void;
   linkedDocs?: { id: string; titre: string; fichier_url: string; type_fichier: string }[];
 }
 
@@ -56,10 +62,15 @@ export function ChecklistItem({
   linkedDocs = [],
   numero,
   enCours = false,
+  brouillonRemarque,
+  onBrouillon,
+  onContenuSansReponse,
 }: ChecklistItemProps) {
   const [origin] = useState(initialOrigin);
   const [valeur, setValeur] = useState(initialValeur ?? "");
-  const [remarque, setRemarque] = useState(initialRemarque ?? "");
+  // Une réponse existante fait foi ; le brouillon ne sert que sans elle.
+  const [remarque, setRemarque] = useState((initialValeur ? initialRemarque : brouillonRemarque) ?? "");
+  const [nonConserve, setNonConserve] = useState(false);
 
   const photoUpload = usePhotoUpload({
     chantierId,
@@ -72,6 +83,11 @@ export function ChecklistItem({
     photoUpload.initPhotos(initialPhotos);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const contenuSansReponse = !valeur && (remarque.trim() !== "" || photoUpload.photos.length > 0);
+  useEffect(() => {
+    onContenuSansReponse(pointControle.id, contenuSansReponse);
+  }, [onContenuSansReponse, pointControle.id, contenuSansReponse]);
 
   const emitChange = useCallback(
     (newValeur: string, newRemarque: string, newPhotos: string[]) => {
@@ -95,7 +111,13 @@ export function ChecklistItem({
 
   function handleRemarqueChange(r: string) {
     setRemarque(r);
+    conserver(r);
     emitChange(valeur, r, photoUpload.photos);
+  }
+
+  // Sans réponse, la file hors ligne ne prend rien : le brouillon le fait.
+  function conserver(r: string) {
+    if (!valeur) setNonConserve(!onBrouillon(pointControle.id, r));
   }
 
   async function handlePhotoCapture(file: File) {
@@ -125,6 +147,7 @@ export function ChecklistItem({
       ? `${remarque}\n${cleaned}`
       : cleaned;
     setRemarque(newRemarque);
+    conserver(newRemarque);
     emitChange(valeur, newRemarque, photoUpload.photos);
   }
 
@@ -217,6 +240,13 @@ export function ChecklistItem({
         <p className="flex items-center gap-2 text-[13px] font-bold text-red-700">
           <SigneEtat etat="non_conforme" taille={14} />
           Une non-conformité sera créée à la clôture de la visite.
+        </p>
+      )}
+
+      {contenuSansReponse && (
+        <p role="status" className="flex items-center gap-2 text-[13px] font-bold text-amber-900">
+          <SigneEtat etat="remarques" taille={14} />
+          {nonConserve ? "Texte non conservé sur cet appareil — choisissez une réponse pour l’enregistrer" : "Choisissez une réponse pour enregistrer"}
         </p>
       )}
 
