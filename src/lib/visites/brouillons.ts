@@ -66,3 +66,10 @@ export function retirerRemarque(b: Brouillon, pointId: string): Brouillon {
 export function effacerBrouillon(stockage: Stockage, cle: string): void {
   try { stockage.removeItem(cle); } catch { /* rien à effacer */ }
 }
+
+/** Texte d'un brouillon que la remarque enregistrée ne reprend pas. */
+export function remarqueOrpheline(brouillon: string | undefined, remarque: string | null | undefined): string | null {
+  const texteBrouillon = brouillon?.trim();
+  if (!texteBrouillon || (remarque ?? "").includes(texteBrouillon)) return null;
+  return brouillon ?? null;
+}

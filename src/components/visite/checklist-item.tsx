@@ -5,6 +5,7 @@ import { PhotoCapture } from "./photo-capture";
 import { PhotoAiAnalysis } from "./photo-ai-analysis";
 import { LegalAssistant } from "./legal-assistant";
 import { usePhotoUpload } from "@/hooks/use-photo-upload";
+import { remarqueOrpheline } from "@/lib/visites/brouillons";
 import { VALEURS_REPONSE, LABELS_REPONSE, stripMarkdown } from "@/lib/utils/constants";
 import { SigneEtat, etatDeValeur } from "@/components/ui/signe-etat";
 import type { Tables } from "@/types/database";
@@ -33,6 +34,8 @@ interface ChecklistItemProps {
   /** Réduit à une ligne ; le contenu reste monté, photos et envoi compris. */
   replie?: boolean;
   onDeplier: (pointId: string) => void;
+  /** L'inspecteur travaille sur ce point : « Point suivant » part d'ici. */
+  onActif: (pointId: string) => void;
   /** Remarque écrite avant la réponse, retrouvée sur l'appareil. */
   brouillonRemarque?: string;
   /** Conserve une remarque sans réponse ; `false` si l'appareil refuse. */
@@ -67,6 +70,7 @@ export function ChecklistItem({
   enCours = false,
   replie = false,
   onDeplier,
+  onActif,
   brouillonRemarque,
   onBrouillon,
   onContenuSansReponse,
@@ -77,6 +81,8 @@ export function ChecklistItem({
   const [remarque, setRemarque] = useState((initialValeur ? initialRemarque : brouillonRemarque) ?? "");
   const [nonConserve, setNonConserve] = useState(false);
   // Lues après un envoi de photos : la frappe continue pendant ce temps.
+  // Brouillon qu'une réponse arrivée d'ailleurs ne reprend pas.
+  const [orphelin, setOrphelin] = useState(() => (initialValeur ? remarqueOrpheline(brouillonRemarque, initialRemarque) : null));
   const valeurRef = useRef(valeur);
   const remarqueRef = useRef(remarque);
 
@@ -88,7 +94,11 @@ export function ChecklistItem({
   });
 
   useEffect(() => {
-    photoUpload.initPhotos(initialPhotos);
+    // Une photo gardée sur l'appareil mais absente de la réponse (envoi
+    // interrompu) y est rattachée, sans quoi elle bloquerait la clôture.
+    void photoUpload.initPhotos(initialPhotos).then(() => {
+      if (valeurRef.current && photoUpload.photosCourantes().length > initialPhotos.length) emettreCourant();
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -135,8 +145,8 @@ export function ChecklistItem({
   }
 
   async function handlePhotoCapture(fichiers: File[]) {
-    const ajoutees = await photoUpload.ajouterPhotos(fichiers);
-    if (ajoutees.length > 0) emettreCourant();
+    // Rattacher chaque photo dès qu'elle est gardée, pas à la fin du lot.
+    await photoUpload.ajouterPhotos(fichiers, emettreCourant);
   }
 
   async function handlePhotoRemove(url: string) {
@@ -156,13 +166,24 @@ export function ChecklistItem({
     handleValeurChange(suggested);
   }
 
+  function reprendreOrphelin() {
+    if (!orphelin) return;
+    handleRemarqueChange(remarqueRef.current ? `${remarqueRef.current}\n${orphelin}` : orphelin);
+    setOrphelin(null);
+  }
+
+  // Un envoi en cours, une erreur ou un texte à reprendre restent visibles.
+  const reduit = replie && !photoUpload.uploading && !photoUpload.error && !orphelin;
+
   return (
     <fieldset
       id={`point-${pointControle.id}`}
       disabled={!photoUpload.ready}
-      className={`min-w-0 scroll-mt-40 bg-white rounded-lg ${replie ? "p-1" : "p-4 sm:p-5"} ${enCours ? "border-2 border-marine" : "border border-trait"}`}
+      onClickCapture={() => onActif(pointControle.id)}
+      onFocusCapture={() => onActif(pointControle.id)}
+      className={`min-w-0 scroll-mt-40 bg-white rounded-lg ${reduit ? "p-1" : "p-4 sm:p-5"} ${enCours ? "border-2 border-marine" : "border border-trait"}`}
     >
-      {replie && (
+      {reduit && (
         <button
           type="button"
           onClick={() => onDeplier(pointControle.id)}
@@ -175,7 +196,7 @@ export function ChecklistItem({
           <span translate="no" className="material-symbols-outlined text-gray-600">expand_more</span>
         </button>
       )}
-      <div hidden={replie} className="space-y-4">
+      <div hidden={reduit} className="space-y-4">
       {!photoUpload.ready && <p role="status" className="text-sm text-gray-600">Reprise des photos locales…</p>}
       <div>
         <p className="flex items-center gap-2 text-[13px] font-bold text-gray-600">
@@ -262,6 +283,23 @@ export function ChecklistItem({
           <SigneEtat etat="remarques" taille={14} />
           {nonConserve ? "Texte non conservé sur cet appareil — choisissez une réponse pour l’enregistrer" : "Choisissez une réponse pour enregistrer"}
         </p>
+      )}
+
+      {orphelin && (
+        <div role="status" className="rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 space-y-2">
+          <p className="font-bold">Texte non envoyé, resté sur cet appareil :</p>
+          <p className="whitespace-pre-wrap">{orphelin}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={reprendreOrphelin} className="bouton-secondaire">Ajouter à la remarque</button>
+            <button
+              type="button"
+              onClick={() => { onBrouillon(pointControle.id, ""); setOrphelin(null); }}
+              className="min-h-touch px-3 font-semibold underline"
+            >
+              Ignorer
+            </button>
+          </div>
+        </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start">

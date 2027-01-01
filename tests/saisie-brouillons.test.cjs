@@ -22,3 +22,10 @@ test('Stockage refusé : false, sans exception',()=>{
  assert.equal(B.modifierBrouillon(s,'k',b=>({...b,renseignements:'M. Rey'})),false);
  assert.doesNotThrow(()=>B.effacerBrouillon(s,'k'));
 });
+test('Brouillon absent de la réponse : signalé ; déjà repris ou vide : non',()=>{
+ assert.equal(B.remarqueOrpheline('lisse absente','vu avec le chef'),'lisse absente');
+ assert.equal(B.remarqueOrpheline('lisse absente',null),'lisse absente');
+ assert.equal(B.remarqueOrpheline(' lisse absente ','Constat : lisse absente.'),null);
+ assert.equal(B.remarqueOrpheline('   ','x'),null);
+ assert.equal(B.remarqueOrpheline(undefined,'x'),null);
+});

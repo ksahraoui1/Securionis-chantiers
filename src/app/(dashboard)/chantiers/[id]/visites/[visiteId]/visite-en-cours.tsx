@@ -167,6 +167,8 @@ export function VisiteEnCours({
         </label>
         <textarea
           id="remarques_generales"
+          // Un texte retrouvé doit se lire en entier, sans toucher le champ.
+          ref={(el) => { if (el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } }}
           value={remarquesGenerales}
           onChange={(e) => {
             setRemarquesGenerales(e.target.value);

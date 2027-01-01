@@ -67,7 +67,7 @@ export function usePhotoUpload({ chantierId, visiteId, reponseId, pointId }: Use
     return url;
   }, [scope, chantierId, visiteId, reponseId, addPreview]);
   // Un fichier refusé ou en échec laisse passer les suivants.
-  const ajouterPhotos = useCallback(async (fichiers: File[]): Promise<string[]> => {
+  const ajouterPhotos = useCallback(async (fichiers: File[], onAjoutee?: () => void): Promise<string[]> => {
     setError(null);
     const { gardes, refuses } = lotAccepte(fichiers, photosRef.current.length, MAX_PHOTOS);
     let motif = refuses ? `Maximum de ${MAX_PHOTOS} photos atteint.` : "";
@@ -82,6 +82,7 @@ export function usePhotoUpload({ chantierId, visiteId, reponseId, pointId }: Use
           const url = await runOfflinePreparation(scope, async () => queuePhoto(await compressPhoto(file)));
           majPhotos(prev => [...prev, url]);
           ajoutees.push(url);
+          onAjoutee?.();
         } catch { motif = "La photo n’a pas pu être sauvegardée sur cet appareil. Réessayez."; manquees++; }
       }
     } finally { setUploading(false); }

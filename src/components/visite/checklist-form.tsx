@@ -14,7 +14,7 @@ import type { Tables } from "@/types/database";
 import { signerUrls } from "@/lib/utils/url-signee";
 import { SigneEtat, etatDeValeur } from "@/components/ui/signe-etat";
 import { BandeauAvancement } from "./bandeau-avancement";
-import { lireBrouillon, modifierBrouillon, retirerRemarque } from "@/lib/visites/brouillons";
+import { lireBrouillon, modifierBrouillon, retirerRemarque, remarqueOrpheline } from "@/lib/visites/brouillons";
 import { sansReponse, estRepliable, pointSuivant, estAffiche } from "@/lib/visites/saisie";
 
 type LinkedDoc = {
@@ -143,7 +143,8 @@ export function ChecklistForm({
     // À la réouverture, les points sans suite à donner arrivent repliés.
     setReplies(new Set(Object.entries(restored).filter(([, r]) => estRepliable(r.valeur)).map(([id]) => id)));
     // Un point qui a déjà sa réponse n'a plus besoin de brouillon.
-    modifierBrouillon(localStorage, cleBrouillon, (b) => Object.keys(restored).reduce(retirerRemarque, b));
+    modifierBrouillon(localStorage, cleBrouillon, (b) => Object.entries(restored).reduce(
+      (acc, [id, r]) => (remarqueOrpheline(acc.remarques[id], r.remarque) ? acc : retirerRemarque(acc, id)), b));
     const supabase = createClient();
 
     let query = supabase
@@ -257,7 +258,6 @@ export function ChecklistForm({
       photos: string[];
       origin: import("@/lib/offline/db").ResponseOrigin;
     }) => {
-      setCurseur(data.point_controle_id);
       setValeursSaisies((prev) => (prev[data.point_controle_id] === data.valeur ? prev : { ...prev, [data.point_controle_id]: data.valeur }));
       void save({
         visite_id: visiteId,
@@ -267,7 +267,8 @@ export function ChecklistForm({
         photos: data.photos,
         origin: data.origin,
       }).then((ecrit) => {
-        if (ecrit) modifierBrouillon(localStorage, cleBrouillon, (b) => retirerRemarque(b, data.point_controle_id));
+        if (ecrit) modifierBrouillon(localStorage, cleBrouillon, (b) =>
+          remarqueOrpheline(b.remarques[data.point_controle_id], data.remarque) ? b : retirerRemarque(b, data.point_controle_id));
       });
     },
     [save, visiteId, cleBrouillon]
@@ -300,8 +301,8 @@ export function ChecklistForm({
   const groupes = grouperParCategorie(points);
   const ordre = groupes.flatMap((g) => g.points);
   const ids = ordre.map((p) => p.id);
-  const suivantId = curseur && !valeurDe(curseur) ? curseur : pointSuivant(ids, valeurDe, null);
   const prochain = pointSuivant(ids, valeurDe, curseur);
+  const suivantId = curseur && !valeurDe(curseur) ? curseur : prochain;
   const affiches = new Set(ids.filter((id) => estAffiche(id, filtre, valeurDe)));
   // L'intertitre accompagne le premier point affiché de son groupe.
   const intertitres = new Map<string, string>();
@@ -313,6 +314,7 @@ export function ChecklistForm({
   // Rouvre le point visé, puis l'amène sous le bandeau, quelle que soit sa hauteur.
   function allerA(id: string) {
     if (!affiches.has(id)) setFiltre(null);
+    setCurseur(id);
     setReplies((prev) => new Set([...prev].filter((x) => x !== id)));
     requestAnimationFrame(() => {
       const cible = document.getElementById(`point-${id}`);
@@ -326,7 +328,6 @@ export function ChecklistForm({
   function handleSuivant() {
     if (!prochain) return;
     setReplies(new Set(ids.filter((id) => estRepliable(valeurDe(id)))));
-    setCurseur(prochain);
     allerA(prochain);
   }
 
@@ -346,6 +347,8 @@ export function ChecklistForm({
     const nom = familleDuPoint(p);
     let f = familles.find((x) => x.nom === nom);
     if (!f) { f = { nom, premierId: p.id, repondus: 0, total: 0 }; familles.push(f); }
+    // La pastille vise le premier point affiché, sans lever le filtre.
+    else if (affiches.has(p.id) && !affiches.has(f.premierId)) f.premierId = p.id;
     f.total += 1;
     if (valeurDe(p.id) !== "") f.repondus += 1;
   }
@@ -386,6 +389,7 @@ export function ChecklistForm({
             {titre && <h2 className="pt-2 text-sm font-bold text-gray-700">{titre}</h2>}
             <ChecklistItem
               replie={replies.has(point.id)}
+              onActif={setCurseur}
               onDeplier={allerA}
               numero={index + 1}
               enCours={point.id === suivantId}
@@ -458,7 +462,7 @@ export function ChecklistForm({
         {blocage && manquants.length > 0 && (
           <p role="alert" className="mb-2 flex items-start gap-2 text-sm font-bold text-amber-900">
             <SigneEtat etat="remarques" taille={16} />
-            <span>Choisissez une réponse pour : {manquants.map((id) => `Point ${points.findIndex((p) => p.id === id) + 1}`).join(", ")}</span>
+            <span>Choisissez une réponse pour : {manquants.slice(0, 5).map((id) => `Point ${ids.indexOf(id) + 1}`).join(", ")}{manquants.length > 5 && ` et ${manquants.length - 5} autres`}</span>
           </p>
         )}
         <button
@@ -485,7 +489,7 @@ interface FamilleVisite { nom: string; premierId: string; repondus: number; tota
 function FamillesVisite({ familles, onAller }: { familles: FamilleVisite[]; onAller: (id: string) => void }) {
   if (familles.length < 2) return null;
   return (
-    <nav aria-label="Familles de la visite" className="min-w-0 lg:sticky lg:top-[136px] rounded-lg bg-fond border border-trait p-2">
+    <nav aria-label="Familles de la visite" className="min-w-0 lg:sticky lg:top-[calc(var(--h-nav,4rem)+5.5rem)] rounded-lg bg-fond border border-trait p-2">
       <p className="hidden lg:block px-2 pt-1 pb-2 text-[13px] font-bold text-gray-700">Familles de la visite</p>
       <ul className="flex gap-2 overflow-x-auto lg:block">
         {familles.map((f) => {
