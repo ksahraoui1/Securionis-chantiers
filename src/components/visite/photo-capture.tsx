@@ -9,7 +9,7 @@ interface PhotoCaptureProps {
   uploading: boolean;
   error: string | null;
   canAddMore: boolean;
-  onCapture: (file: File) => void;
+  onCapture: (fichiers: File[]) => void;
   onRemove: (url: string) => void;
   onReplaceAnnotated?: (oldUrl: string, blob: Blob) => void;
   /**
@@ -35,51 +35,19 @@ export function PhotoCapture({
 }: PhotoCaptureProps) {
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
 
-  // Annotation state: photo to annotate before upload
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
-  const [pendingUrl, setPendingUrl] = useState<string | null>(null);
-
-  // Annotation of existing photo
+  // Annotation d'une photo déjà prise, à la demande
   const [annotatingPhoto, setAnnotatingPhoto] = useState<string | null>(null);
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (file) {
-      // Open annotator with the new photo
-      setPendingFile(file);
-      setPendingUrl(URL.createObjectURL(file));
-      e.target.value = "";
-    }
+    // Copier avant de vider le champ : la liste du navigateur suit sa valeur.
+    const fichiers = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (fichiers.length > 0) onCapture(fichiers);
   }
 
-  function handleAnnotateSave(blob: Blob) {
-    // Convert blob to File and upload
-    const file = new File([blob], `annotated-${Date.now()}.jpg`, { type: "image/jpeg" });
-    onCapture(file);
-    if (pendingUrl) URL.revokeObjectURL(pendingUrl);
-    setPendingFile(null);
-    setPendingUrl(null);
-  }
-
-  function handleAnnotateCancel() {
-    // Upload original file without annotations
-    if (pendingFile) {
-      onCapture(pendingFile);
-    }
-    if (pendingUrl) URL.revokeObjectURL(pendingUrl);
-    setPendingFile(null);
-    setPendingUrl(null);
-  }
-
-  function handleSkipAnnotation() {
-    if (pendingFile) {
-      onCapture(pendingFile);
-    }
-    if (pendingUrl) URL.revokeObjectURL(pendingUrl);
-    setPendingFile(null);
-    setPendingUrl(null);
+  function supprimer(url: string) {
+    if (window.confirm("Supprimer cette photo ?")) onRemove(url);
   }
 
   function handleExistingAnnotateSave(blob: Blob) {
@@ -104,33 +72,36 @@ export function PhotoCapture({
       </div>
 
       {photos.length > 0 && (
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
           {photos.map((url) => (
-            <div key={url} className="relative group aspect-square">
+            <div key={url} className="space-y-1">
               <img
                 src={resoudreApercu ? resoudreApercu(url) : url}
                 alt="Photo contrôle"
-                className="w-full h-full object-cover rounded-lg"
+                className="w-full aspect-square object-cover rounded-lg"
               />
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors rounded-lg flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100">
+              <div className="flex gap-1">
                 {onReplaceAnnotated && (
                   <button
                     type="button"
                     onClick={() => setAnnotatingPhoto(url)}
-                    className="bg-white text-gray-800 rounded-full w-8 h-8 flex items-center justify-center text-xs shadow"
+                    aria-label="Annoter la photo"
                     title="Annoter"
+                    className="flex-1 min-h-touch min-w-touch flex items-center justify-center rounded-lg border border-gray-400 bg-white text-marine"
                   >
-                    <span translate="no" className="material-symbols-outlined text-base">draw</span>
+                    <span translate="no" className="material-symbols-outlined text-xl">draw</span>
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => supprimer(url)}
+                  aria-label="Supprimer la photo"
+                  title="Supprimer"
+                  className="flex-1 min-h-touch min-w-touch flex items-center justify-center rounded-lg border border-red-600 bg-white text-red-700"
+                >
+                  <span translate="no" className="material-symbols-outlined text-xl">delete</span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => onRemove(url)}
-                className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs opacity-80 hover:opacity-100"
-              >
-                &times;
-              </button>
             </div>
           ))}
         </div>
@@ -149,13 +120,7 @@ export function PhotoCapture({
           <input
             ref={galleryRef}
             type="file"
-            accept="image/jpeg,image/png,image/heic"
-            onChange={handleFile}
-            className="hidden"
-          />
-          <input
-            ref={fileRef}
-            type="file"
+            multiple
             accept="image/jpeg,image/png,image/heic"
             onChange={handleFile}
             className="hidden"
@@ -194,22 +159,12 @@ export function PhotoCapture({
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      {/* Annotator for new photo (before upload) */}
-      {pendingUrl && (
-        <div className="fixed inset-0 z-50">
-          <PhotoAnnotator
-            imageUrl={pendingUrl}
-            onSave={handleAnnotateSave}
-            onCancel={handleSkipAnnotation}
-          />
-        </div>
-      )}
-
       {/* Annotator for existing photo */}
       {annotatingPhoto && (
         <div className="fixed inset-0 z-50">
           <PhotoAnnotator
-            imageUrl={annotatingPhoto}
+            // Une photo en attente n'existe que dans son aperçu local.
+            imageUrl={resoudreApercu ? resoudreApercu(annotatingPhoto) : annotatingPhoto}
             onSave={handleExistingAnnotateSave}
             onCancel={() => setAnnotatingPhoto(null)}
           />

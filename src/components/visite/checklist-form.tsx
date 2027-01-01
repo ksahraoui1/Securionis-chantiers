@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useOfflineScope } from "@/components/ui/offline-provider";
 import { offlinePreferenceKey, assertOfflineScope } from "@/lib/offline/scope";
@@ -8,24 +8,28 @@ import { getUnsyncedResponses } from "@/lib/offline/db";
 import { ChecklistItem } from "./checklist-item";
 import { PointSelector } from "./point-selector";
 import { SelecteurPoints } from "./selecteur-points";
-import { deduireRattachements, type PointSelectionnable } from "@/lib/visites/selection-points";
+import { deduireRattachements, familleDuPoint, grouperParCategorie, type PointSelectionnable } from "@/lib/visites/selection-points";
 import { useAutosave } from "@/hooks/use-autosave";
 import type { Tables } from "@/types/database";
 import { signerUrls } from "@/lib/utils/url-signee";
 import { SigneEtat, etatDeValeur } from "@/components/ui/signe-etat";
 import { BandeauAvancement } from "./bandeau-avancement";
+import { lireBrouillon, modifierBrouillon, retirerRemarque, remarqueOrpheline } from "@/lib/visites/brouillons";
+import { sansReponse, estRepliable, pointSuivant, estAffiche } from "@/lib/visites/saisie";
 
 type LinkedDoc = {
   base_documentaire: { id: string; titre: string; fichier_url: string; type_fichier: string } | null;
 };
 
 type PointWithDocs = Tables<"points_controle"> & {
+  categories: { libelle: string } | null;
+  themes: { libelle: string } | null;
   point_controle_documents?: Tables<"point_controle_documents">[];
   point_controle_doc_liens?: LinkedDoc[];
 };
 
 const SELECT_POINT_CHECKLIST =
-  "*, themes(libelle), point_controle_documents(*), point_controle_doc_liens(base_documentaire(id, titre, fichier_url, type_fichier))";
+  "*, themes(libelle), categories(libelle), point_controle_documents(*), point_controle_doc_liens(base_documentaire(id, titre, fichier_url, type_fichier))";
 
 // Bucket privé (SEC-03) : les fiches jointes aux points de contrôle
 // (documents propres et base documentaire) se servent par URL signée.
@@ -101,6 +105,32 @@ export function ChecklistForm({
   // Réponses saisies dans cette session ; les autres viennent de la reprise.
   const [valeursSaisies, setValeursSaisies] = useState<Record<string, string>>({});
   const { save, saveStatus } = useAutosave(visiteId);
+  // L'arbre n'est rendu que dans le navigateur (OfflineProvider) : le
+  // stockage local se lit dès l'initialisation.
+  const [cleBrouillon] = useState(() => offlinePreferenceKey(scope, `visite-brouillon-${visiteId}`));
+  const [brouillonInitial] = useState(() => lireBrouillon(localStorage, cleBrouillon));
+  const [avecContenu, setAvecContenu] = useState<ReadonlySet<string>>(() => new Set());
+  const [blocage, setBlocage] = useState(false);
+  const [replies, setReplies] = useState<ReadonlySet<string>>(() => new Set());
+  const [filtre, setFiltre] = useState<ReadonlySet<string> | null>(null);
+  const [curseur, setCurseur] = useState<string | null>(null);
+  const bandeau = useRef<HTMLDivElement>(null);
+
+  const handleBrouillon = useCallback(
+    (pointId: string, remarque: string) =>
+      modifierBrouillon(localStorage, cleBrouillon, (b) => ({ ...b, remarques: { ...b.remarques, [pointId]: remarque } })),
+    [cleBrouillon],
+  );
+
+  const handleContenu = useCallback((pointId: string, present: boolean) => {
+    setAvecContenu((prev) => {
+      if (prev.has(pointId) === present) return prev;
+      const next = new Set(prev);
+      if (present) next.add(pointId);
+      else next.delete(pointId);
+      return next;
+    });
+  }, []);
 
   // Load points based on current themeIds
   const loadPoints = useCallback(async (currentThemeIds: string[]) => {
@@ -110,6 +140,11 @@ export function ChecklistForm({
     for (const r of pending) restored[r.point_controle_id] = { id: existingReponses[r.point_controle_id]?.id ?? r.point_controle_id, valeur: r.valeur, remarque: r.remarque, photos: r.photos, base_revision: r.base_revision, local_revision: r.revision };
     assertOfflineScope(scope);
     setRestoredResponses(restored);
+    // À la réouverture, les points sans suite à donner arrivent repliés.
+    setReplies(new Set(Object.entries(restored).filter(([, r]) => estRepliable(r.valeur)).map(([id]) => id)));
+    // Un point qui a déjà sa réponse n'a plus besoin de brouillon.
+    modifierBrouillon(localStorage, cleBrouillon, (b) => Object.entries(restored).reduce(
+      (acc, [id, r]) => (remarqueOrpheline(acc.remarques[id], r.remarque) ? acc : retirerRemarque(acc, id)), b));
     const supabase = createClient();
 
     let query = supabase
@@ -151,7 +186,7 @@ export function ChecklistForm({
     }
     setLoading(false);
     } catch { if (!scope.signal.aborted) { setRestoreError(true); setLoading(false); } }
-  }, [scope, visiteId, categorieIds, existingReponses]);
+  }, [scope, visiteId, categorieIds, existingReponses, cleBrouillon]);
 
   // Initial load
   useEffect(() => {
@@ -224,16 +259,19 @@ export function ChecklistForm({
       origin: import("@/lib/offline/db").ResponseOrigin;
     }) => {
       setValeursSaisies((prev) => (prev[data.point_controle_id] === data.valeur ? prev : { ...prev, [data.point_controle_id]: data.valeur }));
-      save({
+      void save({
         visite_id: visiteId,
         point_controle_id: data.point_controle_id,
         valeur: data.valeur,
         remarque: data.remarque,
         photos: data.photos,
         origin: data.origin,
+      }).then((ecrit) => {
+        if (ecrit) modifierBrouillon(localStorage, cleBrouillon, (b) =>
+          remarqueOrpheline(b.remarques[data.point_controle_id], data.remarque) ? b : retirerRemarque(b, data.point_controle_id));
       });
     },
-    [save, visiteId]
+    [save, visiteId, cleBrouillon]
   );
 
   if (restoreError) return <p role="alert" className="text-red-700">Impossible de reprendre les données locales. Rechargez la page avant de modifier cette visite.</p>;
@@ -259,12 +297,58 @@ export function ChecklistForm({
   }
 
   const valeurDe = (id: string) => valeursSaisies[id] ?? restoredResponses[id]?.valeur ?? "";
-  const suivantId = points.find((p) => valeurDe(p.id) === "")?.id;
+  // Ordre de tournée : famille, catégorie, intitulé.
+  const groupes = grouperParCategorie(points);
+  const ordre = groupes.flatMap((g) => g.points);
+  const ids = ordre.map((p) => p.id);
+  const prochain = pointSuivant(ids, valeurDe, curseur);
+  const suivantId = curseur && !valeurDe(curseur) ? curseur : prochain;
+  const affiches = new Set(ids.filter((id) => estAffiche(id, filtre, valeurDe)));
+  // L'intertitre accompagne le premier point affiché de son groupe.
+  const intertitres = new Map<string, string>();
+  for (const g of groupes) {
+    const premier = g.points.find((p) => affiches.has(p.id));
+    if (premier) intertitres.set(premier.id, `${g.famille} · ${g.libelle}`);
+  }
+
+  // Rouvre le point visé, puis l'amène sous le bandeau, quelle que soit sa hauteur.
+  function allerA(id: string) {
+    if (!affiches.has(id)) setFiltre(null);
+    setCurseur(id);
+    setReplies((prev) => new Set([...prev].filter((x) => x !== id)));
+    requestAnimationFrame(() => {
+      const cible = document.getElementById(`point-${id}`);
+      if (!cible) return;
+      const barre = bandeau.current;
+      if (barre) cible.style.scrollMarginTop = `${(parseFloat(getComputedStyle(barre).top) || 0) + barre.offsetHeight + 8}px`;
+      cible.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  function handleSuivant() {
+    if (!prochain) return;
+    setReplies(new Set(ids.filter((id) => estRepliable(valeurDe(id)))));
+    allerA(prochain);
+  }
+
+  const manquants = sansReponse(ids, valeurDe, avecContenu);
+  function handleValider() {
+    // Saisie figée : c'est le rejeu d'une clôture déjà demandée.
+    if (!editingDisabled && manquants.length > 0) {
+      setBlocage(true);
+      allerA(manquants[0]);
+      return;
+    }
+    setBlocage(false);
+    onValidate();
+  }
   const familles: FamilleVisite[] = [];
-  for (const p of points) {
-    const nom = p.famille ?? "Autres";
+  for (const p of ordre) {
+    const nom = familleDuPoint(p);
     let f = familles.find((x) => x.nom === nom);
     if (!f) { f = { nom, premierId: p.id, repondus: 0, total: 0 }; familles.push(f); }
+    // La pastille vise le premier point affiché, sans lever le filtre.
+    else if (affiches.has(p.id) && !affiches.has(f.premierId)) f.premierId = p.id;
     f.total += 1;
     if (valeurDe(p.id) !== "") f.repondus += 1;
   }
@@ -279,12 +363,16 @@ export function ChecklistForm({
   return (
     <div className="space-y-4">
       <BandeauAvancement
-        etats={points.map((p) => etatDeValeur(valeurDe(p.id)))}
+        ref={bandeau}
+        etats={ordre.map((p) => etatDeValeur(valeurDe(p.id)))}
         sauvegarde={etatSauvegarde}
+        filtreActif={filtre !== null}
+        onFiltre={() => setFiltre(filtre ? null : new Set(ids.filter((id) => !valeurDe(id))))}
+        onSuivant={prochain ? handleSuivant : null}
       />
 
-      <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-6 lg:items-start">
-      <FamillesVisite familles={familles} />
+      <div className={familles.length > 1 ? "space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-6 lg:items-start" : ""}>
+      <FamillesVisite familles={familles} onAller={allerA} />
       <div className="min-w-0 space-y-4">
       <fieldset disabled={editingDisabled} className="min-w-0 space-y-4">
       {points.length === 0 ? (
@@ -293,11 +381,16 @@ export function ChecklistForm({
           <p className="mt-1 text-sm">Ajoutez les points à contrôler avec le bouton ci-dessous.</p>
         </div>
       ) : (
-        points.map((point, index) => {
+        ordre.map((point, index) => {
           const existing = restoredResponses[point.id];
+          const titre = intertitres.get(point.id);
           return (
+            <div key={point.id} hidden={!affiches.has(point.id)} className="space-y-2">
+            {titre && <h2 className="pt-2 text-sm font-bold text-gray-700">{titre}</h2>}
             <ChecklistItem
-              key={point.id}
+              replie={replies.has(point.id)}
+              onActif={setCurseur}
+              onDeplier={allerA}
               numero={index + 1}
               enCours={point.id === suivantId}
               pointControle={point}
@@ -309,13 +402,23 @@ export function ChecklistForm({
               initialRemarque={existing?.remarque}
               initialPhotos={existing?.photos ?? []}
               onChange={handleChange}
+              brouillonRemarque={brouillonInitial.remarques[point.id]}
+              onBrouillon={handleBrouillon}
+              onContenuSansReponse={handleContenu}
               documents={point.point_controle_documents ?? []}
               linkedDocs={(point.point_controle_doc_liens ?? [])
                 .map((l) => l.base_documentaire)
                 .filter((d): d is NonNullable<typeof d> => d !== null)}
             />
+            </div>
           );
         })
+      )}
+
+      {points.length > 0 && affiches.size === 0 && (
+        <p role="status" className="rounded-lg border border-trait bg-white px-4 py-6 text-center text-sm font-semibold text-marine">
+          Tous les points ont une réponse.
+        </p>
       )}
 
       {/* Ajout de points existants ou nouveaux */}
@@ -356,9 +459,15 @@ export function ChecklistForm({
       </fieldset>
 
       <div className="sticky bottom-0 -mx-4 sm:mx-0 bg-white/95 backdrop-blur-sm px-4 sm:px-0 pt-3 pb-5 border-t border-trait">
+        {blocage && manquants.length > 0 && (
+          <p role="alert" className="mb-2 flex items-start gap-2 text-sm font-bold text-amber-900">
+            <SigneEtat etat="remarques" taille={16} />
+            <span>Choisissez une réponse pour : {manquants.slice(0, 5).map((id) => `Point ${ids.indexOf(id) + 1}`).join(", ")}{manquants.length > 5 && ` et ${manquants.length - 5} autres`}</span>
+          </p>
+        )}
         <button
           type="button"
-          onClick={onValidate}
+          onClick={handleValider}
           disabled={validating}
           className="w-full py-4 min-h-[56px] bg-up text-nuit font-bold rounded-lg hover:bg-amber-400 disabled:opacity-50 text-lg transition-colors"
         >
@@ -374,20 +483,24 @@ export function ChecklistForm({
 interface FamilleVisite { nom: string; premierId: string; repondus: number; total: number }
 
 /**
- * Colonne des familles (à partir de 1024 px) : le repère de progression d'une
- * longue visite. Chaque famille mène à son premier point.
+ * Familles de la visite : colonne à partir de 1024 px, rangée défilante en
+ * dessous. Chaque famille mène à son premier point.
  */
-function FamillesVisite({ familles }: { familles: FamilleVisite[] }) {
+function FamillesVisite({ familles, onAller }: { familles: FamilleVisite[]; onAller: (id: string) => void }) {
   if (familles.length < 2) return null;
   return (
-    <nav aria-label="Familles de la visite" className="hidden lg:block lg:sticky lg:top-[136px] rounded-lg bg-fond border border-trait p-2">
-      <p className="px-2 pt-1 pb-2 text-[13px] font-bold text-gray-700">Familles de la visite</p>
-      <ul>
+    <nav aria-label="Familles de la visite" className="min-w-0 lg:sticky lg:top-[calc(var(--h-nav,4rem)+5.5rem)] rounded-lg bg-fond border border-trait p-2">
+      <p className="hidden lg:block px-2 pt-1 pb-2 text-[13px] font-bold text-gray-700">Familles de la visite</p>
+      <ul className="flex gap-2 overflow-x-auto lg:block">
         {familles.map((f) => {
           const complete = f.repondus === f.total;
           return (
-            <li key={f.nom}>
-              <a href={`#point-${f.premierId}`} className="flex items-center gap-2 min-h-touch px-2 rounded-md text-sm font-semibold text-marine hover:bg-white">
+            <li key={f.nom} className="shrink-0">
+              <a
+                href={`#point-${f.premierId}`}
+                onClick={(e) => { e.preventDefault(); onAller(f.premierId); }}
+                className="flex items-center gap-2 min-h-touch px-3 lg:px-2 rounded-md bg-white lg:bg-transparent whitespace-nowrap lg:whitespace-normal text-sm font-semibold text-marine hover:bg-white"
+              >
                 <SigneEtat etat={complete ? "conforme" : "vide"} taille={14} titre={complete ? "Famille complète" : undefined} />
                 <span className="flex-1 min-w-0 leading-tight">{f.nom}</span>
                 <span className="text-[13px] font-bold text-gray-700 tabular-nums">{f.repondus} / {f.total}</span>

@@ -15,7 +15,10 @@ export function useAutosave(visiteId: string) {
   const sequence = useRef(0);
   const [editorId] = useState(() => crypto.randomUUID());
   useEffect(() => () => { sequence.current++; if (timer.current) clearTimeout(timer.current); }, [scope]);
-  const save = useCallback(async (data: AutosaveData) => {
+  // Rend `true` dès que la saisie est écrite sur l'appareil, copie de
+  // récupération comprise : c'est ce qui autorise à jeter son brouillon.
+  const save = useCallback(async (data: AutosaveData): Promise<boolean> => {
+    let ecrit = false;
     const current = ++sequence.current;
     if (timer.current) clearTimeout(timer.current);
     setSaveStatus("saving");
@@ -27,9 +30,10 @@ export function useAutosave(visiteId: string) {
         visite_id: data.visite_id, point_controle_id: data.point_controle_id, valeur: data.valeur,
         remarque: data.remarque ?? null, photos: canoniserUrlsStockage(data.photos ?? []), updated_at: new Date().toISOString(),
       }, { ...data.origin, editor_id: editorId });
-      if (current !== sequence.current || scope.signal.aborted) return;
+      ecrit = true;
+      if (current !== sequence.current || scope.signal.aborted) return ecrit;
       setSaveStatus(record.local_conflict || record.base_revision === undefined ? "conflict" : "saved-offline");
-      if (!navigator.onLine) return;
+      if (!navigator.onLine) return ecrit;
       timer.current = setTimeout(async () => {
         try {
           const result = await syncPendingData(scope);
@@ -38,6 +42,7 @@ export function useAutosave(visiteId: string) {
         } catch { if (current === sequence.current) setSaveStatus("saved-offline"); }
       }, AUTOSAVE_DEBOUNCE_MS);
     } catch { if (current === sequence.current) setSaveStatus("error"); }
+    return ecrit;
   }, [scope, visiteId, editorId]);
   return { save, saveStatus };
 }

@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { useOfflineScope } from "@/components/ui/offline-provider";
 import { preparerCloture, envoyerCloture, ErreurCloture, type DemandeCloture } from "@/lib/offline/cloture";
 import { stripMarkdown } from "@/lib/utils/constants";
+import { offlinePreferenceKey } from "@/lib/offline/scope";
+import { lireBrouillon, modifierBrouillon, effacerBrouillon, type Brouillon } from "@/lib/visites/brouillons";
 
 interface VisiteEnCoursProps {
   visiteId: string;
@@ -19,6 +21,9 @@ interface VisiteEnCoursProps {
   >;
   peutCreerPoint: boolean;
 }
+
+// Les délais courants ; le champ reste libre pour une date ou une autre durée.
+const DELAIS_RAPIDES = ["Immédiat", "7 jours", "30 jours"];
 
 interface EcartDraft {
   reponse_id: string;
@@ -40,8 +45,14 @@ export function VisiteEnCours({
   const [ecartDrafts, setEcartDrafts] = useState<EcartDraft[]>([]);
   const [currentEcartIndex, setCurrentEcartIndex] = useState(0);
   const [delaiInput, setDelaiInput] = useState("");
-  const [renseignementsPar, setRenseignementsPar] = useState("");
-  const [remarquesGenerales, setRemarquesGenerales] = useState("");
+  // Rendu dans le navigateur seulement (OfflineProvider) : lecture directe.
+  const [cleBrouillon] = useState(() => offlinePreferenceKey(scope, `visite-brouillon-${visiteId}`));
+  const [brouillon] = useState(() => lireBrouillon(localStorage, cleBrouillon));
+  const [renseignementsPar, setRenseignementsPar] = useState(brouillon.renseignements);
+  const [remarquesGenerales, setRemarquesGenerales] = useState(brouillon.remarquesGenerales);
+  const [nonConserve, setNonConserve] = useState(false);
+  const conserver = (changer: (b: Brouillon) => Brouillon) =>
+    setNonConserve(!modifierBrouillon(localStorage, cleBrouillon, changer));
   const [error, setError] = useState<string | null>(null);
 
   const empreinte = useRef<string | null>(null);
@@ -58,7 +69,8 @@ export function VisiteEnCours({
       const preparation = await preparerCloture(scope, visiteId);
       empreinte.current = preparation.empreinte;
       if (preparation.non_conformites.length) {
-        const drafts = preparation.non_conformites.map(nc => ({ reponse_id: nc.id, description: stripMarkdown(nc.description), delai: nc.delai ?? "" }));
+        const { delais } = lireBrouillon(localStorage, cleBrouillon);
+        const drafts = preparation.non_conformites.map(nc => ({ reponse_id: nc.id, description: stripMarkdown(nc.description), delai: delais[nc.id] ?? nc.delai ?? "" }));
         setEcartDrafts(drafts); setCurrentEcartIndex(0); setDelaiInput(drafts[0].delai);
         setShowDelaiModal(true); setValidating(false);
       } else { await finalizeVisite([]); }
@@ -102,6 +114,7 @@ export function VisiteEnCours({
       }
       setConfirmationIncertaine(true);
       await envoyerCloture(scope, tentative.current, reprise);
+      effacerBrouillon(localStorage, cleBrouillon);
       router.push(`/chantiers/${chantierId}/visites/${visiteId}/rapport`);
       router.refresh();
     } catch (err) {
@@ -114,6 +127,12 @@ export function VisiteEnCours({
   }
 
   const currentDraft = ecartDrafts[currentEcartIndex];
+
+  function saisirDelai(delai: string) {
+    if (!currentDraft) return;
+    setDelaiInput(delai);
+    conserver((b) => ({ ...b, delais: { ...b.delais, [currentDraft.reponse_id]: delai } }));
+  }
 
   return (
     <>
@@ -129,7 +148,11 @@ export function VisiteEnCours({
           id="renseignements_par"
           type="text"
           value={renseignementsPar}
-          onChange={(e) => setRenseignementsPar(e.target.value)}
+          onChange={(e) => {
+            const renseignements = e.target.value;
+            setRenseignementsPar(renseignements);
+            conserver((b) => ({ ...b, renseignements }));
+          }}
           className="w-full rounded-lg border border-gray-300 px-4 py-3 min-h-[44px] text-base focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
           placeholder="Nom de la personne"
         />
@@ -144,9 +167,13 @@ export function VisiteEnCours({
         </label>
         <textarea
           id="remarques_generales"
+          // Un texte retrouvé doit se lire en entier, sans toucher le champ.
+          ref={(el) => { if (el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } }}
           value={remarquesGenerales}
           onChange={(e) => {
             setRemarquesGenerales(e.target.value);
+            const remarquesSaisies = e.target.value;
+            conserver((b) => ({ ...b, remarquesGenerales: remarquesSaisies }));
             e.target.style.height = "auto";
             e.target.style.height = e.target.scrollHeight + "px";
           }}
@@ -159,6 +186,7 @@ export function VisiteEnCours({
           placeholder="Observations générales sur la visite, à faire figurer dans le rapport..."
         />
       </div>
+      {nonConserve && <p role="status" className="mb-4 text-sm font-bold text-amber-900">Texte non conservé sur cet appareil.</p>}
 
       </fieldset>
 
@@ -217,11 +245,24 @@ export function VisiteEnCours({
               >
                 Délai de correction
               </label>
+              <div role="group" aria-label="Délais courants" className="mb-2 flex flex-wrap gap-2">
+                {DELAIS_RAPIDES.map((delai) => (
+                  <button
+                    key={delai}
+                    type="button"
+                    aria-pressed={delaiInput === delai}
+                    onClick={() => saisirDelai(delai)}
+                    className={`min-h-touch px-4 rounded-lg border-2 text-sm font-semibold ${delaiInput === delai ? "border-marine bg-blue-50 text-marine" : "border-gray-400 bg-white text-gray-800"}`}
+                  >
+                    {delai}
+                  </button>
+                ))}
+              </div>
               <input
                 id="delai"
                 type="text"
                 value={delaiInput}
-                onChange={(e) => setDelaiInput(e.target.value)}
+                onChange={(e) => saisirDelai(e.target.value)}
                 placeholder="Ex: 7 jours, 30.04.2026, immédiat..."
                 className="w-full rounded-lg border border-gray-300 px-4 py-3 min-h-[44px] text-base focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
               />

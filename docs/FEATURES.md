@@ -1303,3 +1303,19 @@ Vérifié sur le composant réel rendu avec la feuille de style du build de prod
 **Dépendances (même livraison)** : de nouveaux avis npm faisaient échouer la CI (`ws` et `js-yaml` en gravité haute). `npm audit fix` sans changement de version majeure, plus une version corrigée de `glob` imposée au seul greffon de build Sentry (`overrides`). Les quatre exemptions de `tests/npm-audit.cjs` n'étaient plus nécessaires et sont retirées.
 
 **Déploiement (1er janvier 2027)** : PR #135, `main` à `7ba8f6e`, aucune migration. Image reconstruite sans `docker compose down`, bascule en 3,0 s, image de retour `securionis-app:rollback-f9065d9-20270101`. Conteneur sain, aucune erreur au journal, page de connexion publique en 200, `--h-nav:118px` présent dans la feuille de style servie. La barre d’une session administrateur reste à regarder sur le site.
+
+## 57. Saisie sur le terrain (1er janvier 2027)
+
+Aucune migration : synchronisation, clôture serveur, archives et PDF ne changent pas.
+
+**Ne plus perdre de saisie** (`src/lib/visites/brouillons.ts`, `localStorage` dans le périmètre du compte) : remarque écrite avant la réponse, « Renseignements donnés par », « Remarques générales » et délais sont retrouvés après un rechargement, puis effacés après une clôture confirmée. Un point rempli sans réponse est signalé, et « Valider la visite » s'arrête en le nommant : auparavant la remarque disparaissait et la photo bloquait la clôture sans dire où.
+
+**Moins de gestes** :
+- Points groupés par famille puis catégorie ; la numérotation à l'écran suit. Le PDF ne change pas.
+- Bandeau : « À traiter » et « Point suivant ». Les points « Conforme » et « Pas nécessaire » se replient avec « Point suivant » et à la réouverture. Sous 1024 px, les familles sont des pastilles défilantes.
+- Photos enregistrées dès la prise de vue, plusieurs à la fois depuis la galerie, annotation à la demande, « Annoter » et « Supprimer » toujours visibles, suppression confirmée.
+- Délais « Immédiat », « 7 jours », « 30 jours » en un toucher.
+
+Corrigé au passage : à partir de 1024 px, une visite d'une seule famille tombait dans la colonne de 232 px.
+
+**Limites** : les brouillons ne suivent pas sur un autre appareil et n'entrent pas dans l'export des saisies. Rouvrir une visite sans réseau reste impossible.
