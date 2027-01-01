@@ -1299,3 +1299,5 @@ Sur une seule ligne, « Retour », le logo, les six liens et la zone utilisateur
 La barre mesure alors 118 px. Elle publie cette hauteur dans `--h-nav` (`globals.css`), que suit le bandeau d'avancement collé dessous pendant une visite.
 
 Vérifié sur le composant réel rendu avec la feuille de style du build de production, de 375 à 1600 px, pour l'administrateur et l'inspecteur : aucun chevauchement, aucun débordement horizontal.
+
+**Dépendances (même livraison)** : de nouveaux avis npm faisaient échouer la CI (`ws` et `js-yaml` en gravité haute). `npm audit fix` sans changement de version majeure, plus une version corrigée de `glob` imposée au seul greffon de build Sentry (`overrides`). Les quatre exemptions de `tests/npm-audit.cjs` n'étaient plus nécessaires et sont retirées.
