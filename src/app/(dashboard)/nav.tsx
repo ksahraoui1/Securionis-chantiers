@@ -61,37 +61,33 @@ export function DashboardNav({
   /**
    * La barre horizontale est affichée dès 768 px pour **tous** les rôles.
    *
-   * Elle était auparavant repoussée à 1280 px pour l'administrateur, faute de
-   * place pour ses 6 libellés (mesuré : 638 px de liens, 1030 px au total avec
-   * le logo et la zone utilisateur). En tablette, tout le menu passait donc
-   * sous le bouton burger et il fallait l'ouvrir à chaque page.
-   *
-   * Ce sont désormais les **libellés** qui cèdent, pas la barre : entre 768 et
-   * 1280 px les liens d'un rôle chargé se réduisent à leur icône, ce qui ramène
-   * les 638 px à environ 265 px. Le menu déroulant ne subsiste qu'en dessous de
-   * 768 px, où aucune barre horizontale ne tient.
+   * Quand elle est chargée (administrateur), les liens occupent leur propre
+   * ligne : sur une seule, le conteneur (1152 px au plus) ne loge pas Retour,
+   * logo, 6 libellés et la zone utilisateur, qui se chevauchaient. Sous
+   * 1024 px les liens se réduisent à leur icône. Le menu déroulant ne subsiste
+   * qu'en dessous de 768 px.
    */
   const barreChargee = links.length > 3;
   // Littéraux Tailwind : ces classes doivent rester écrites en entier, jamais
   // assemblées — le scanner lit le source en texte brut.
-  const etiquette = barreChargee ? "hidden xl:inline" : "inline";
+  const etiquette = barreChargee ? "hidden lg:inline" : "inline";
   // ⚠️ La classe de visibilité porte sur un span *enveloppe*, jamais sur le
   // `.material-symbols-outlined` lui-même : sa règle est écrite hors couche
   // dans `globals.css` et son `display: inline-block` l'emporte donc sur les
-  // utilitaires Tailwind, qui sont, eux, dans une couche. `xl:hidden` posée
+  // utilitaires Tailwind, qui sont, eux, dans une couche. `lg:hidden` posée
   // directement sur l'icône reste sans effet.
-  const icone = barreChargee ? "inline xl:hidden" : "hidden";
+  const icone = barreChargee ? "flex lg:hidden" : "hidden";
 
   return (
-    <nav className="bg-white border-b border-trait sticky top-0 z-20">
+    <nav data-deux-lignes={barreChargee || undefined} className="bg-white border-b border-trait sticky top-0 z-20">
       <Modal isOpen={logoutPending !== null} onClose={() => setLogoutPending(null)} title="Déconnexion de cet appareil">
         <p className="mb-4 text-sm text-gray-700">{logoutError ? "La sauvegarde locale n’a pas pu être vérifiée. Les modifications non enregistrées peuvent être perdues en quittant cette page." : `${logoutPending} modification(s) attendent l’envoi. Elles seront conservées sur cet appareil et ne pourront être reprises qu’avec ce compte et cette entreprise.`}</p>
         <div className="flex gap-3"><button className="rounded-lg border-2 border-marine px-4 min-h-[44px] font-semibold text-marine" onClick={() => setLogoutPending(null)}>Rester connecté</button><button className="ml-auto rounded-lg bg-white border border-red-600 px-4 min-h-[44px] font-semibold text-red-700" disabled={logoutBusy} onClick={finishLogout}>Se déconnecter</button></div>
       </Modal>
       <div className="max-w-6xl mx-auto px-4">
-        <div className="flex items-center justify-between gap-3 h-16">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 min-h-16">
           {/* Retour + logo */}
-          <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+          <div className="flex items-center gap-1 sm:gap-2 min-w-0 h-16">
             <BoutonRetour />
             <a href="/dashboard" className="flex items-center shrink-0 rounded-lg min-h-[44px] px-1" aria-label="Tableau de bord">
               <LogoMarque />
@@ -99,7 +95,7 @@ export function DashboardNav({
           </div>
 
           {/* Barre horizontale */}
-          <div className="hidden md:flex gap-1">
+          <div className={`hidden md:flex gap-1 ${barreChargee ? "order-last w-full border-t border-trait py-1" : ""}`}>
             {links.map((link) => {
               const actif = pathname.startsWith(link.href);
               return (

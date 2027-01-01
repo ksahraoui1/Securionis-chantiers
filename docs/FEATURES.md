@@ -1291,3 +1291,13 @@ Le douzième portait sur les textes de marque : « La plateforme suisse du chant
 **Déploiement (14 décembre 2026, suite)** : PR #133, `main` à `55bb4f9`, aucune migration. Bascule en 2,4 s, image de retour `securionis-app:rollback-0aece47-20261214b`. Conteneur sain, exécuté par `node`, contrôle du serveur à 0, aucune erreur au journal. Pied d'email et mention des PDF présents dans le code déployé, plus aucune occurrence de l'ancien nom. **Non éprouvé en production** : un envoi réel et un PDF réel, pour ne rien écrire ni envoyer pendant la livraison. À regarder au prochain rapport envoyé.
 
 **Limites** : orange porte trois sens (action, remarque, plan EXE). Les écrans de comparaison gardent leurs palettes fonctionnelles (annotations, écarts).
+
+## 56. Barre de navigation de l'administrateur sur deux lignes (1er janvier 2027)
+
+Sur une seule ligne, « Retour », le logo, les six liens et la zone utilisateur ne tenaient pas dans le conteneur (1152 px au plus) : les liens recouvraient le logo. Dès 768 px, les liens d'un rôle chargé occupent leur propre ligne, en icônes sous 1024 px et avec leur libellé au-delà. Les autres rôles et le menu mobile ne changent pas.
+
+La barre mesure alors 118 px. Elle publie cette hauteur dans `--h-nav` (`globals.css`), que suit le bandeau d'avancement collé dessous pendant une visite.
+
+Vérifié sur le composant réel rendu avec la feuille de style du build de production, de 375 à 1600 px, pour l'administrateur et l'inspecteur : aucun chevauchement, aucun débordement horizontal.
+
+**Dépendances (même livraison)** : de nouveaux avis npm faisaient échouer la CI (`ws` et `js-yaml` en gravité haute). `npm audit fix` sans changement de version majeure, plus une version corrigée de `glob` imposée au seul greffon de build Sentry (`overrides`). Les quatre exemptions de `tests/npm-audit.cjs` n'étaient plus nécessaires et sont retirées.
